@@ -1,0 +1,14 @@
+commit-msg:
+  jobs:
+    - run: bun x commitlint --edit {1}
+
+pre-commit:
+  jobs:
+    - run: bun x ultracite fix {staged_files}
+      glob: "*.{js,ts,scss,json,md,yml}"
+      stage_fixed: true
+
+post-merge:
+  jobs:
+    - run: bun install --frozen-lockfile
+      glob: "{package.json,bun.lock}"

@@ -1,8 +1,4 @@
-# Changelog
-
-## Unreleased
-
-- If the script is installed twice, only one copy runs. Two copies drew everything twice.
+# proxmox-tweaks
 
 ## v0.2.3
 

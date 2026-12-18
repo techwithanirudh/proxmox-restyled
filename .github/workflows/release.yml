@@ -1,39 +1,69 @@
-# A version tag publishes: a GitHub release with the script attached, then the install page that Tampermonkey updates from.
+# Changesets on main open a pull request with the next version. Merging it publishes that version.
 name: Release
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
 permissions:
   contents: read
 concurrency:
   group: release
 jobs:
-  build:
+  version:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      tag: ${{ steps.next.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - id: changesets
+        uses: changesets/action@v2
+        with:
+          version-script: bun run version
+          pr-title: "chore(release): next version"
+          commit-message: "chore(release): next version"
+      - name: Find a version that is not published yet
+        id: next
+        if: steps.changesets.outputs.has-changesets == 'false'
+        run: |
+          tag="v$(bun -p 'require("./package.json").version')"
+          git rev-parse -q --verify "refs/tags/$tag" || echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: version
+    if: needs.version.outputs.tag
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - name: The tag must match package.json
-        run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
-      - run: npm ci
-      - run: npm run build && node --check dist/proxmox-tweaks.user.js
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run build && node --check dist/proxmox-tweaks.user.js
       - name: Create the release
         run: |
-          node release.mjs notes "$GITHUB_REF_NAME" > notes.md
-          gh release create "$GITHUB_REF_NAME" dist/proxmox-tweaks.user.js --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+          awk -v v="## ${TAG#v}" '$0 == v { on = 1; next } /^## / { on = 0 } on && !/^### /' CHANGELOG.md > notes.md
+          gh release create "$TAG" dist/proxmox-tweaks.user.js --title "$TAG" --notes-file notes.md --target "$GITHUB_SHA"
         env:
           GH_TOKEN: ${{ github.token }}
-      - run: mkdir _site && cp site/* dist/proxmox-tweaks.user.js LICENSE _site/ && cp node_modules/@fontsource-variable/inter/LICENSE _site/LICENSE-Inter.txt && cp node_modules/@phosphor-icons/core/LICENSE _site/LICENSE-Phosphor.txt
+          TAG: ${{ needs.version.outputs.tag }}
+      - name: Build the install page
+        run: |
+          mkdir _site
+          cp site/* dist/proxmox-tweaks.user.js LICENSE _site/
+          cp node_modules/@fontsource-variable/inter/LICENSE _site/LICENSE-Inter.txt
+          cp node_modules/@phosphor-icons/core/LICENSE _site/LICENSE-Phosphor.txt
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+
   deploy:
-    needs: build
+    needs: publish
     runs-on: ubuntu-latest
     permissions:
       pages: write

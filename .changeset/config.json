@@ -1,0 +1,8 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@4.1.0/schema.json",
+  "access": "restricted",
+  "baseBranch": "main",
+  "changelog": "./changelog.mjs",
+  "commit": false,
+  "privatePackages": { "tag": false, "version": true }
+}

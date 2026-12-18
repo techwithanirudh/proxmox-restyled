@@ -39,24 +39,25 @@ Each part installs separately. If one fails on a newer Proxmox, the stock contro
 
 ## Develop
 
+You need [Bun](https://bun.sh).
+
 ```sh
-npm install
-npm run build   # writes dist/proxmox-tweaks.user.js
-npm run watch
+bun install
+bun run build      # writes dist/proxmox-tweaks.user.js
+bun run watch
+bun run check      # lint and formatting, with Ultracite
+bun run fix
 ```
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org). A Git hook checks them and formats what you commit.
 
 `crawl/` opens every page, menu and dialog on a test server and reports layout faults. It blocks requests that would change something, but point it at a test server anyway.
 
 ### Releases
 
-A push to `main` only checks that the script builds. A version tag publishes it: a GitHub release with the script attached, and the install page that Tampermonkey updates from.
+Run `bun run changeset` with each change people will notice and describe it in a sentence. On `main`, a pull request collects those notes with the next version number. Merging it publishes the release: a Git tag, a GitHub release with the script attached, and the install page that Tampermonkey updates from.
 
-```sh
-npm run release -- patch        # or minor, or a version number
-npm run release -- back v0.2.0  # publish an older version again, under a new number
-```
-
-Write what changed under Unreleased in [CHANGELOG.md](CHANGELOG.md) first.
+To go back to an older version, run `git checkout v0.2.3 -- src`, add a changeset and release as usual. Tampermonkey only installs higher version numbers.
 
 ## License
 
