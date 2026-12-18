@@ -253,7 +253,7 @@ export const PLANS = {
       "Retention",
       "prune-backups",
       200,
-      (v, r, stock) => sub(retention(v, r) || stock),
+      (v, r, stock) => sub(retention(v, r) || say("Set by the storage", stock)),
     ],
     ["Comment", "comment", 170, (v) => sub(v)],
     ["Enabled", "enabled", 100, null, { align: "right" }],
