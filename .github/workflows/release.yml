@@ -56,7 +56,7 @@ jobs:
 
   website:
     needs: [version, publish]
-    if: ${{ !cancelled() && !failure() }}
+    if: ${{ !github.event.repository.private && !cancelled() && !failure() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
