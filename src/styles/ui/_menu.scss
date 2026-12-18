@@ -1,0 +1,31 @@
+@use "../theme/mixins" as *;
+@mixin panel { background: var(--base); border: 0; border-radius: 8px; box-shadow: var(--ring), var(--float); }
+[data-mode="dark"] { .pt-menu, .x-menu { background: var(--control); } }
+.pt-menu {
+  position: fixed; z-index: 100000; box-sizing: border-box; min-width: 144px; padding: 6px; max-height: calc(100vh - 16px); overflow: hidden auto; outline: none; color: var(--text); @include panel; @include type(14px, 400, 21px);
+  transition: opacity .15s var(--ease), transform .15s var(--ease); @starting-style { opacity: 0; transform: scale(.97); }
+}
+.pt-menu-item { display: flex; align-items: center; gap: 8px; height: 33px; padding: 6px 8px; border-radius: 6px; cursor: pointer; outline: none; white-space: nowrap; user-select: none; &:focus { background: var(--tint); } &.danger { color: var(--text-danger); } &.off { opacity: .5; cursor: not-allowed; } .end { margin-left: auto; } > span + .end { margin-left: max(auto, 24px); } }
+.pt-menu-sep { height: 1px; margin: 4px -4px; background: var(--hairline); }
+
+.pt {
+  .x-menu { @include panel; padding: 6px; .x-menu-body, .x-panel-body { background: none; border: 0; padding: 0; } .x-menu-icon-separator { display: none; } }
+  // Right-click menus carry the name of what was clicked.
+  .x-menu .x-menu-header { background: none; border: 0; padding: 6px 8px; .x-title-text { padding: 0; color: var(--text); text-transform: none; @include type(14px, 600, 21px); } }
+  .x-menu-item.pt-danger { .x-menu-item-text, .x-menu-item-icon { color: var(--text-danger); } &:is(.x-menu-item-active, .x-menu-item-focus) .x-menu-item-link { background: color-mix(in oklab, var(--danger), transparent 95%); } }
+  .x-menu-item { margin: 0; border: 0; background: none; border-radius: 6px; }
+  .x-menu-item-link { display: flex; align-items: center; gap: 8px; padding: 0 8px; line-height: 33px; height: 33px; border-radius: 6px; } .x-menu-item-active .x-menu-item-link, .x-menu-item-focus .x-menu-item-link { background: var(--tint); }
+  .x-menu-item-text { @include type(14px, 400, 33px); color: var(--text); margin: 0; padding: 0 8px 0 0; } .x-menu-item-disabled { opacity: .5; }
+  .x-menu-item-icon-default, .x-menu-item-icon { position: static; width: 16px; height: 16px; line-height: 16px; font-size: 14px; color: var(--subtle); margin: 0; text-align: center; flex: none; }
+  .x-menu-item-icon { order: -1; } .x-hmenu-sort-asc, .x-hmenu-sort-desc, .x-cols-icon { background: none; &::before { content: ""; display: block; width: 16px; height: 16px; } } .x-hmenu-sort-asc::before { @include icon(arrow-up, 16px); } .x-hmenu-sort-desc::before { @include icon(arrow-down, 16px); } .x-cols-icon::before { @include icon(columns, 16px); }
+  // An item that is on or off: the check sits in the indent.
+  .x-menu-item-link:has(> .x-menu-item-checkbox) { position: relative; padding-left: 32px; } .x-menu-item-checkbox { position: absolute; left: 8px; top: 0; bottom: 0; margin: auto 0; width: 14px; height: 14px; background: none !important; &::before { content: ""; display: none; } } .x-menu-item-checked .x-menu-item-checkbox::before { display: block; margin: 1px; @include icon(check-bold, 12px, var(--text)); }
+  .x-menu-item-separator { background: var(--hairline); border: 0; height: 1px; margin: 4px -4px; padding: 0; } .x-menu-item-arrow-default { position: static; margin-left: auto; width: 12px; height: 12px; background: none; &::before { content: ""; display: block; @include icon(caret-right, 12px, var(--subtle)); } }
+  // Pickers that are tables: storage, node, file.
+  .x-grid.x-layer { @include panel; overflow: hidden; margin-top: 4px; .x-grid-header-ct, .x-column-header { background: var(--base); } .x-column-header-inner, .x-grid-cell-inner { padding-left: 8px; padding-right: 8px; } .x-column-header-first .x-column-header-inner, .x-grid-cell-first .x-grid-cell-inner { padding-left: 14px; } .x-grid-empty { padding: 12px 14px; color: var(--subtle); @include type(14px, 400, 21px); } .x-grid-item-selected .x-grid-cell, .x-grid-item-over .x-grid-cell { background: var(--tint); } }
+  .pt-search { .x-panel-body, .x-grid-view, .x-grid-item { background: none; } .x-grid-cell-inner { padding: 0 !important; min-height: 0; } .x-grid-item .x-grid-cell { background: none !important; } .x-grid-item-over .pt-hit, .x-grid-item-selected .pt-hit { background: var(--tint); } .x-grid-empty { padding: 6px 8px !important; } }
+  .pt-hit { display: flex; align-items: center; gap: 8px; height: 33px; box-sizing: border-box; padding: 0 8px; border-radius: 6px; cursor: pointer; color: var(--text); @include type(14px, 400, 21px); .pt-i { flex: none; color: var(--subtle); } b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; } .meta, .end { color: var(--subtle); } .end { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; > i { flex: none; width: 6px; } } }
+  .x-boundlist { @include panel; padding: 6px; margin-top: 4px; } .x-boundlist-item { @include type(14px, 400, 21px); color: var(--text); padding: 6px 8px; border: 0; border-radius: 6px; } .x-boundlist-item-over, .x-boundlist-selected { background: var(--tint); }
+  .x-shadow, .x-css-shadow { display: none !important; }
+  .x-tip { background: var(--contrast); border: 0; border-radius: 6px; padding: 4px 8px; .x-tip-body, .x-tip-header-title { color: var(--on-contrast); @include type(12px, 400, 16px); padding: 0; } .x-tip-anchor { display: none; } }
+}

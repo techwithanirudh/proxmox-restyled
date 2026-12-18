@@ -1,0 +1,30 @@
+@use "sass:list"; @use "sass:map"; @use "sass:selector";
+// Proxmox draws its icons with Font Awesome. Each one is redrawn with the Phosphor icon Kumo uses, at the size and colour of the text beside it.
+$icons: (
+  refresh: arrows-clockwise, trash-o: trash, trash: trash, hdd-o: hard-drive, gear: gear, gears: gear, cogs: gear,
+  exclamation-triangle: warning, warning: warning, shield: shield, play: play, unlock: lock-open, lock: lock, stop: stop,
+  plus-circle: plus, plus: plus, send-o: paper-plane-tilt, download: download-simple, cloud-download: cloud-arrow-down, desktop: monitor, tv: monitor,
+  th: squares-four, th-large: squares-four, terminal: terminal-window, pencil: pencil-simple, pencil-square-o: pencil-simple, info-circle: info, info: info,
+  clipboard: clipboard, book: note, times: x, power-off: power, globe: globe, floppy-o: floppy-disk, file-o: file,
+  exclamation-circle: warning-circle, exclamation: warning-circle, exchange: swap, check: check, bars: list, user: user, user-o: user,
+  users: users, group: users, list: list, history: clock-counter-clockwise, heartbeat: heartbeat, folder: folder, folder-o: folder,
+  folder-open-o: folder-open, cube: cube, clone: copy, files-o: copy, circle-o: circle, th-list: list-bullets, server: hard-drives,
+  retweet: repeat, question-circle: question, question-circle-o: question, question: question, list-ol: list-numbers, filter: funnel, external-link: arrow-square-out,
+  database: database, clock-o: clock, circle: circle-fill, chevron-right: caret-right, building: buildings, building-o: buildings, bell-o: bell,
+  bell: bell, bell-slash: bell-slash, bar-chart: chart-bar, upload: upload-simple, times-circle: x-circle, road: path, network-wired: network,
+  list-alt: list-dashes, key: key, bolt: lightning, address-book-o: address-book, usb: usb, undo: arrow-u-up-left, tags: tag,
+  tag: tag, stop-circle: stop-circle, sticky-note-o: note, square-o: square, reorder: list, print: printer, play-circle: play-circle,
+  pause-circle: pause-circle, pause: pause, file-text-o: file-text, envelope-o: envelope, ellipsis-v: dots-three-vertical, cloud: cloud, check-circle: check-circle,
+  certificate: certificate, archive: archive, volume-up: speaker-high, unlink: link-break, link: link, tasks: list-checks, support: lifebuoy,
+  snowflake-o: snowflake, sitemap: tree-structure, sign-out: sign-out, search: magnifying-glass, plus-square: plus-square, minus-square: minus-square, minus-circle: minus-circle,
+  microchip: cpu, map-signs: signpost, map: map-trifold, language: translate, handshake-o: handshake, file-zip-o: file-zip, file-code-o: file-code,
+  eye-slash: eye-slash, eye: eye, comments-o: chats, calendar-o: calendar-blank, ban: prohibit, magic: magic-wand,
+  arrow-circle-up: arrow-circle-up, arrow-circle-down: arrow-circle-down, yahoo: key, plug: plug, wrench: wrench, crosshairs: crosshair, plus-square-o: plus-square, minus-square-o: minus-square, bullseye: target,
+  window-restore: app-window, long-arrow-up: arrow-up, male: user, cubes: cube, square: square, paint-brush: paint-brush, hourglass-half: hourglass, eraser: eraser, shower: shower, bath: bathtub, caret-right: caret-right, caret-down: caret-down, spinner: circle-notch
+);
+$all: ();
+@each $fa, $name in $icons {
+  $all: list.append($all, ".pt .fa-#{$fa}::before", comma);
+  .pt .fa-#{$fa}::before { -webkit-mask-image: var(--i-#{$name}); mask-image: var(--i-#{$name}); }
+}
+#{$all} { content: "" !important; display: inline-block; width: 1.15em; height: 1.15em; min-width: 1.15em; vertical-align: -.2em; background: currentColor; -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }

@@ -1,0 +1,21 @@
+@use "../theme/mixins" as *;
+@mixin plate { position: absolute; left: 0; top: 0; height: 100%; border-radius: 6px; background: var(--base); box-shadow: var(--ring), var(--lift-tab); opacity: 0; transition: transform .2s var(--ease), width .2s var(--ease); }
+.pt-tabs {
+  position: relative; display: inline-flex; height: 32px; border-radius: 6px; background: var(--recessed); box-shadow: 0 0 0 1px color-mix(in oklab, var(--hairline), transparent 30%); flex: none;
+  .ind { @include plate; }
+  &.sm { height: 22px; border-radius: 4px; .ind { border-radius: 4px; } .pt-tab { padding: 0 8px; font-size: 12px; line-height: 16px; border-radius: 4px; } }
+}
+.pt-tab {
+  appearance: none; position: relative; border: 0; background: none; margin: 0; padding: 0 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; color: var(--subtle); display: inline-flex; align-items: center; transition: color .12s; @include type(14px, 500, 21px);
+  > span { display: flex; align-items: center; gap: 4px; }
+  &[aria-selected="true"], &:hover, &.open { color: var(--text); } &:focus-visible { @include focus; outline-offset: -2px; }
+}
+
+// Ext tab panels inside pages and dialogs get the same segmented bar.
+.pt .x-tab-bar {
+  background: none; border: 0; padding: 0; .x-tab-bar-body { padding: 0; background: none; border: 0; } .x-tab-bar-strip { display: none; }
+  .x-box-inner { height: 32px !important; overflow: visible; } .x-box-target { display: inline-flex; width: auto !important; height: 32px !important; background: var(--recessed); border-radius: 6px; box-shadow: 0 0 0 1px color-mix(in oklab, var(--hairline), transparent 30%); > .x-tab { position: relative !important; left: auto !important; top: auto !important; } > .ind { @include plate; } }
+  .x-tab { overflow: visible; border: 0 !important; background: none !important; outline: none; border-radius: 6px; margin: 0; padding: 0 10px; height: 32px; box-shadow: none !important; .x-tab-wrap, .x-tab-button { height: 32px; } .x-tab-inner { @include type(14px, 500, 32px); color: var(--subtle); padding: 0; } .x-tab-icon-el { display: none; } }
+  .x-tab-active .x-tab-inner, .x-tab-over .x-tab-inner { color: var(--text); } .x-tab-inner { transition: color .12s; } .x-tab-disabled { opacity: 1; cursor: default; .x-tab-inner { opacity: 1; color: var(--subtle); } }
+}
+.pt .x-tab:focus-visible { @include focus; outline-offset: -2px; }

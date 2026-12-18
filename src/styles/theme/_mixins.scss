@@ -1,0 +1,21 @@
+$sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+$mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+@mixin type($size: 14px, $weight: 400, $line: 1.5) { font-family: $sans; font-size: $size; font-weight: $weight; line-height: $line; } // longhands: the shorthand would reset tabular numbers
+@mixin icon($name, $size: 16px, $color: currentColor) {
+  width: $size; height: $size; background: $color; -webkit-mask: var(--i-#{$name}) center / contain no-repeat; mask: var(--i-#{$name}) center / contain no-repeat;
+}
+// Kumo's raised button: lighter at the top, one bright hairline inside the edge, a darker ring outside.
+@mixin raised($color) {
+  color: #fff; background: linear-gradient(color-mix(in oklab, #{$color}, #fff 15%), #{$color}); text-shadow: none;
+  box-shadow: 0 0 0 1px color-mix(in oklab, #{$color}, #000 10%), inset 0 1px 0 color-mix(in oklab, #{$color}, #fff 30%), var(--lift);
+  &:hover { background: linear-gradient(color-mix(in oklab, #{$color}, #fff 8%), color-mix(in oklab, #{$color}, #000 6%)); }
+}
+@mixin outline { background: var(--base); box-shadow: var(--ring), var(--lift); color: var(--text); &:hover { background: var(--tint); } }
+@mixin press { transition: transform .16s var(--ease), background-color .12s, opacity .12s; &:active { transform: scale(.98); } }
+@mixin focus { outline: 2px solid var(--focus); outline-offset: 2px; }
+@mixin squircle { border-radius: 5px; @supports (corner-shape: squircle) { border-radius: 10px; corner-shape: squircle; } }
+@mixin switch($w, $h) {
+  position: relative; display: inline-block; vertical-align: middle; width: $w; height: $h; @include squircle; background: var(--switch-off); box-shadow: 0 0 0 1px var(--switch-off-ring); transition: background-color .15s;
+  &::before, &::after { content: ""; display: none; } &::after { display: block; position: absolute; inset: 0 auto auto 0; width: $h; height: $h; @include squircle; background: var(--switch-thumb-off); -webkit-mask: none; mask: none; box-shadow: 0 0 1px .5px var(--shadow-edge), 0 1px 2px var(--shadow-drop); transition: transform .15s var(--ease), background-color .15s; }
+}
+@mixin switch-on($h) { background: var(--switch); box-shadow: 0 0 0 1px var(--switch-ring); &::after { inset: 0 auto auto 0; width: $h; height: $h; background: var(--switch-thumb); transform: translateX($h); } }

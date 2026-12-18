@@ -1,0 +1,34 @@
+name: Publish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # The run number makes every build newer, which is how Tampermonkey notices an update.
+      - run: VERSION="0.1.${{ github.run_number }}" node build.mjs && node --check dist/proxmox-tweaks.user.js
+      - run: mkdir _site && cp site/* dist/proxmox-tweaks.user.js LICENSE _site/ && cp node_modules/@fontsource-variable/inter/LICENSE _site/LICENSE-Inter.txt && cp node_modules/@phosphor-icons/core/LICENSE _site/LICENSE-Phosphor.txt
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,16 @@
+@use "mixins" as *;
+html.pt, html.pt body { overflow: hidden; } // a scrollbar before Ext's first layout makes every region 15px too narrow
+[hidden] { display: none !important; }
+html.pt:not(.pt-ready) .x-viewport { opacity: 0; }
+html.pt, html.pt body, html.pt .x-body { background: var(--canvas); color: var(--text); @include type; font-feature-settings: "calt", "cv02", "cv03", "cv04"; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+.pt *, .pt *::before, .pt *::after { font-feature-settings: inherit; }
+// Ext sets its own font on these one by one.
+.pt :is(.x-grid-empty, .x-toolbar-text, .x-grid-cell, .x-grid-cell-inner, .x-panel-body, .x-window-body, .x-form-item, .x-tip-body, .x-tip-header-text, .x-progress-text, .x-menu-item-text, .x-grid-row-summary) { font-family: $sans; } .pt .x-toolbar-text { color: var(--subtle); font-size: 14px; }
+.pt-gone, .pt-off { display: none !important; }
+.pt ::selection { background: color-mix(in oklab, var(--brand), transparent 72%); }
+.pt-i { flex: none; display: block; }
+.pt .dim { opacity: .6; }
+:where(.pt) :where(button, input) { font: inherit; letter-spacing: inherit; } :where(.pt) a { color: var(--brand); }
+.pt :focus-visible { outline-offset: 2px; }
+.pt *, .pt *::before { scrollbar-width: thin; scrollbar-color: var(--interact) transparent; }
+@media (prefers-reduced-motion: reduce) { .pt *, .pt *::before, .pt *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }

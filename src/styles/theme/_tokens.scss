@@ -1,0 +1,18 @@
+// Kumo's tokens, light and dark. Every other file uses these and nothing else for colour.
+@mixin light {
+  --canvas: oklch(.9875 0 0); --elevated: oklch(.98 0 0); --recessed: oklch(.965 0 0); --base: #fff; --tint: oklch(.97 0 0); --contrast: oklch(.12 0 0); --on-contrast: oklch(.97 0 0); --control: #fff;
+  --interact: oklch(.87 0 0); --fill: oklch(.922 0 0); --line: oklch(.145 0 0 / .1); --hairline: oklch(.935 0 0); --focus: oklch(.15 0 0); --shadow-edge: oklch(0 0 0 / .12); --shadow-drop: oklch(0 0 0 / .08);
+  --brand: oklch(.5772 .2324 260); --warning: oklch(.739 .177 58.2); --warning-tint: oklch(.931 .107 94.6 / .2); --danger: oklch(.637 .237 25.331); --danger-tint: oklch(.936 .032 17.7 / .42); --success: oklch(.596 .145 163.225);
+  --text: oklch(.205 0 0); --subtle: oklch(.556 0 0); --inactive: oklch(.87 0 0); --placeholder: oklch(.708 0 0); --text-danger: oklch(.505 .213 27.518); --text-warning: oklch(.597 .144 57.5); --text-success: oklch(.432 .095 166.913);
+  --badge: oklch(.965 0 0); --badge-text: oklch(.269 0 0); --switch: oklch(.623 .214 259.815); --switch-ring: oklch(.546 .245 262.881); --switch-thumb: #fff; --switch-thumb-off: #fff; --switch-off: oklch(.922 0 0); --switch-off-ring: oklch(.87 0 0); --grid: rgb(111 111 111 / .2); --mask: oklch(.9875 0 0 / .8);
+  --lift: 0 1px 2px rgb(0 0 0 / .05); --lift-tab: 0 1px 3px rgb(0 0 0 / .1), 0 1px 2px -1px rgb(0 0 0 / .1); --float: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1); --modal: 0 20px 25px -5px rgb(0 0 0 / .03), 0 8px 10px -6px rgb(0 0 0 / .03);
+}
+@mixin dark {
+  --canvas: oklch(.1 0 0); --elevated: oklch(.12 0 0); --recessed: oklch(.15 0 0); --base: oklch(.17 0 0); --tint: oklch(.269 0 0); --contrast: oklch(.985 0 0); --on-contrast: oklch(.12 0 0); --control: oklch(.205 0 0);
+  --interact: oklch(.371 0 0); --fill: oklch(.269 0 0); --line: oklch(.32 0 0); --hairline: oklch(.269 0 0); --focus: oklch(.935 0 0); --shadow-edge: oklch(1 0 0 / .1); --shadow-drop: oklch(0 0 0 / .3);
+  --brand: oklch(.51948 .20916 260); --warning: oklch(.645 .168 50); --warning-tint: oklch(.353 .079 65 / .37); --danger: oklch(.577 .245 27.325); --danger-tint: oklch(.429 .176 28.7 / .17); --success: oklch(.765 .177 163.223);
+  --text: oklch(.97 0 0); --subtle: oklch(.708 0 0); --inactive: oklch(.439 0 0); --placeholder: oklch(.556 0 0); --text-danger: oklch(.704 .191 22.216); --text-warning: oklch(.75 .183 55.934); --text-success: oklch(.905 .093 164.15);
+  --switch: oklch(.546 .245 262.881); --switch-ring: oklch(.623 .214 259.815); --switch-thumb: oklch(.809 .105 251.813); --switch-thumb-off: oklch(.17 0 0); --switch-off: oklch(.371 0 0); --switch-off-ring: oklch(.439 0 0); --badge: oklch(.269 0 0); --badge-text: oklch(.922 0 0); --grid: rgb(200 200 200 / .16); --mask: oklch(.1 0 0 / .8);
+}
+:root { @include light; --ease: cubic-bezier(.23, 1, .32, 1); --ring: 0 0 0 1px var(--line); --ring-fill: 0 0 0 1px var(--fill); color-scheme: light; }
+:root[data-mode="dark"] { @include dark; color-scheme: dark; }

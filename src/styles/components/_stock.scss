@@ -1,0 +1,22 @@
+@use "../theme/mixins" as *;
+// Panels the mockup does not cover: flat, same type, same card edges.
+.pt {
+  .x-panel-header { background: none; border: 0; padding: 8px 0; .x-title-text, .x-panel-header-title { color: var(--text); @include type(14px, 500, 21px); } }
+  .x-panel-default, .x-panel-body-default { background: none; border: 0; color: var(--text); @include type(14px); }
+  .x-progress-default { background: var(--fill); border: 0; border-radius: 99px; overflow: hidden; .x-progress-bar-default { background: var(--brand); border-radius: 99px; } .x-progress-text { color: var(--text); } }
+  .x-splitter { background: none; }
+  // Pages that are text: notes, support, cluster status.
+  .pt-text-page > .x-panel-bodyWrap > .x-panel-body, .pt-part-text > .x-panel-bodyWrap > .x-panel-body { background: var(--base); border-radius: 8px; box-shadow: 0 0 0 1px var(--hairline); @include type(14px, 400, 21px); p { margin: 0 0 8px; &:last-child { margin: 0; } } h1 { margin: 0 0 8px; @include type(16px, 600, 24px); } a { color: var(--link, var(--brand)); } }
+  .pt-text-page > .x-panel-bodyWrap > .x-panel-body { height: auto !important; max-height: calc(100% - 72px); }
+  .pt-stack > .x-panel-bodyWrap > .x-panel-body, .pt-stack { overflow-x: hidden !important; } &.pt .pt-stack.pt-page > .x-panel-bodyWrap > .x-toolbar-docked-top { padding: 24px 24px 16px; } .pt-stack.pt-page.pt-inset-page .x-box-inner:not(.x-scroller) { overflow: visible !important; }
+  .pt-part-tabs > .x-panel-bodyWrap { overflow: visible; > .x-panel-body { overflow: clip !important; overflow-clip-margin: 2px; } }
+  .pt-part-tabs.x-item-disabled { opacity: 1; > .x-mask { background: var(--canvas); &::after { content: "Select a VNet to see its rules."; position: absolute; top: 96px; width: 100%; text-align: center; color: var(--subtle); @include type(14px, 400, 21px); } } }
+  .pt-part-text.x-panel, .pt-part-text > .x-panel-bodyWrap { overflow: visible; }
+  // What the selected row holds, beside the table.
+  .pt-detail { overflow: visible; > .x-panel-bodyWrap, > .x-panel-bodyWrap > .x-panel-body, .x-panel-bodyWrap { overflow: visible; } .x-tab-bar { padding: 0 0 12px; } .x-toolbar-docked-top { padding: 0 0 12px !important; } .x-panel-header { display: none; } .x-panel { overflow: visible; } > .x-panel-bodyWrap > .x-panel-body { overflow: clip auto !important; overflow-clip-margin: 3px; padding: 1px; } }
+  .pmx-apt-history-summary { padding: 0 0 16px; @include type(14px, 400, 24px); color: var(--subtle); .pmx-apt-history-status { color: var(--text); } .pmx-apt-history-command-text { color: var(--text); font: 13px/24px $mono; } .fa { color: var(--subtle); } }
+  .pt-clip > .x-panel-bodyWrap > .x-panel-body { overflow: clip !important; overflow-clip-margin: 3px; }
+  .pt-monitor { .x-border-layout-ct > .x-panel { overflow: visible; .x-panel-bodyWrap { overflow: visible; } .x-panel-body { background: var(--surface); box-shadow: 0 0 0 1px var(--hairline); border-radius: 8px; padding: 12px 20px; } pre { margin: 0; @include type(13px, 400, 20px); font-family: inherit; } } }
+  // Ceph asks to be installed: an empty state in place of the page.
+  &:has(.x-window.install-mask) body > .x-mask, body:has(> .x-window.install-mask) > .x-mask { background: var(--canvas); box-shadow: 0 0 0 2px var(--canvas); /* and the outlines of what it covers, but not the line above it */ clip-path: inset(0 -2px -2px); } .x-window.install-mask { .x-btn { width: auto !important; left: 50% !important; transform: translateX(-50%); padding: 0 12px; } background: none; box-shadow: none !important; padding: 0; text-align: center; .x-window-body, .x-panel-body { background: none !important; box-shadow: none; } p { margin: 0 0 12px; padding: 0; background: none; @include type(14px, 400, 21px); color: var(--subtle); } }
+}

@@ -1,0 +1,25 @@
+@use "../theme/mixins" as *;
+// Small pieces that sit inside cards and tables.
+.pt-dot { flex: none; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--interact); &.on { background: var(--success); } &.warn { background: var(--warning); } &.error { background: var(--danger); } &.none { background: none; } }
+.pt-sub, .pt-num { color: var(--subtle); } .pt-num, .pt-tab-num { font-variant-numeric: tabular-nums; } .pt-strong { font-weight: 500; }
+.pt-named { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 500; .pt-i { opacity: .4; } > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+.pt-state { display: flex; align-items: center; gap: 8px; min-width: 0; > span { overflow: hidden; text-overflow: ellipsis; } }
+.pt-inset { display: block; padding-left: 8px; }
+.pt-badge { display: inline-flex; max-width: 100%; box-sizing: border-box; align-items: center; padding: 2px 8px; border-radius: 99px; vertical-align: middle; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; @include type(12px, 500, 16px); background: var(--badge); color: var(--badge-text); &.warning { background: var(--warning-tint); color: var(--text-warning); } &.error { background: var(--danger-tint); color: var(--text-danger); display: block; width: fit-content; } }
+.pt-meter { position: relative; display: block; height: 6px; border-radius: 99px; background: var(--fill); overflow: hidden; > i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--brand); transition: width .5s var(--ease); } &.high > i { background: var(--warning); } &.thin { width: 64px; height: 4px; flex: none; } }
+.pt-usage { display: flex; align-items: center; gap: 12px; }
+// Kumo's switch: squircle corners, 32x16 in tables and 36x18 beside a label.
+.pt-switch, .pt .x-grid-checkcolumn { @include switch(32px, 16px); cursor: pointer; } .pt-switch[aria-checked="true"], .pt .x-grid-checkcolumn-checked { @include switch-on(16px); }
+// choosing rows is a checkbox, turning something on is a switch
+.pt .x-selmodel-checkbox .x-grid-checkcolumn, .pt .x-column-header-checkbox .x-column-header-checkbox { position: relative; display: inline-block; vertical-align: middle; width: 16px; height: 16px; border-radius: 4px; corner-shape: round; background: var(--base); box-shadow: var(--ring); cursor: pointer; &::before, &::after { content: ""; display: none; } }
+.pt .x-selmodel-checkbox .x-grid-checkcolumn-checked, .pt .x-grid-item-selected .x-selmodel-checkbox .x-grid-checkcolumn, .pt .x-grid-hd-checker-on .x-column-header-checkbox { background: var(--contrast); box-shadow: 0 0 0 1px var(--contrast); &::after { display: block; position: absolute; inset: 2px; width: 12px; height: 12px; transform: none; border-radius: 0; box-shadow: none; @include icon(check-bold, 12px, var(--on-contrast)); } }
+.pt .x-selmodel-checkbox, .pt .x-selmodel-checkbox .x-grid-cell-inner, .pt .x-selmodel-column, .pt .x-selmodel-column :is(.x-column-header-inner, .x-column-header-text-container) { overflow: visible; text-overflow: clip; }
+.pt-go { display: block; @include icon(caret-right, 12px, var(--subtle)); }
+
+// Kumo LayerCard: grey outer card, white card inside it.
+.pt-card { display: flex; flex-direction: column; border-radius: 8px; background: var(--elevated); box-shadow: 0 0 0 1px var(--hairline); min-width: 0;
+  > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 37px; padding: 0 20px; color: var(--subtle); h3 { margin: 0; color: inherit; @include type(14px, 500, 21px); } .act { display: flex; align-items: center; gap: 8px; } }
+  > .in { position: relative; flex: 1; min-width: 0; border-radius: 8px; background: var(--base); box-shadow: var(--ring-fill); padding: 16px 20px; }
+}
+.pt-empty-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 64px 40px; border-radius: 12px; background: var(--base); border: 1px solid var(--fill); box-sizing: border-box; text-align: center; color: var(--text); white-space: normal; > .pt-i { color: var(--inactive); } > div { display: flex; flex-direction: column; align-items: center; gap: 10px; } h2 { margin: 0; @include type(20px, 600, 28px); } p { margin: 0; color: var(--subtle); max-width: 560px; @include type(14px, 400, 21px); text-wrap: pretty; } }
+.pt-banner > div { > div { flex: 1; } .pt-btn { align-self: center; color: inherit; } display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-radius: 8px; background: var(--warning-tint); color: var(--text-warning); .pt-i { margin-top: 2.6px; } p { margin: 0; @include type(14px, 500, 19.25px); } p + p { margin-top: 2px; @include type(13px, 400, 17.875px); } }

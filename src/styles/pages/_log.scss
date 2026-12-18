@@ -1,0 +1,5 @@
+@use "../theme/mixins" as *;
+.pt-logbar > div:only-child, .pt-logbar { box-sizing: border-box; } .pt .pt-logbar { display: flex; align-items: center; gap: 8px; height: 72px; padding: 24px 0 16px; h2 { flex: 1; margin: 0; @include type(16px, 600, 24px); } }
+.pt .pt-log > .x-panel-bodyWrap > .x-panel-body { background: var(--base); border-radius: 8px; box-shadow: var(--ring), var(--lift); box-sizing: border-box; .x-autocontainer-innerCt { padding: 16px 20px !important; } .x-component { font: 13px/24px $mono !important; white-space: normal !important; } }
+.pt .pt-log-plain > .x-panel-bodyWrap > .x-panel-body .x-component { white-space: pre !important; line-height: 24px !important; }
+.pt .pt-log .row { display: grid; grid-template-columns: 144px 176px 1fr; gap: 16px; font: 13px/24px $mono; color: var(--text); > span:not(:last-child) { color: var(--subtle); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } > span:last-child { white-space: pre-wrap; overflow-wrap: anywhere; } &.bad > span:last-child { color: var(--text-danger); } &.only { display: block; } &[hidden] { display: none; } }

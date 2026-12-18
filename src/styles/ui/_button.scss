@@ -1,0 +1,30 @@
+@use "../theme/mixins" as *;
+.pt-btn {
+  appearance: none; border: 0; margin: 0; padding: 0 12px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; cursor: pointer; user-select: none;
+  @include type(14px, 500, 20px); @include outline; @include press;
+  &:has(> .pt-i:first-child) { padding-left: 10px; }
+  &.square, &.square:has(> .pt-i:first-child) { width: 32px; padding: 0; } &.lg { height: 36px; }
+  &.primary { @include raised(var(--brand)); }
+  &.ghost { background: none; box-shadow: none; color: var(--subtle); &:hover, &.open { background: var(--tint); color: var(--text); } }
+  &.sm, &.sm:has(> .pt-i:first-child) { padding: 0 8px; } &.sm { height: 26px; border-radius: 6px; gap: 4px; font-size: 13px; line-height: 18.5714px; } &.sm.square { width: 26px; padding: 0 !important; }
+  &.flush { margin: -4px 0; font-size: 12px; line-height: 16px; color: var(--text); }
+  &:focus-visible { @include focus; }
+}
+
+// Ext's own buttons. The markup is fixed, so the look goes on the outer element and the inner ones are neutral.
+.pt .x-btn {
+  border: 0; padding: 0; border-radius: 8px; height: 32px; box-sizing: border-box; @include outline; @include press;
+  .x-btn-wrap, .x-btn-button { height: 100%; } .x-btn-button { padding: 0 12px; display: flex; align-items: center; justify-content: center; }
+  .x-btn-inner { @include type(14px, 500, 20px); color: inherit; padding: 0; display: inline-flex; align-items: center; gap: 6px; }
+  .x-btn-arrow-right::after { display: none; } .x-btn-wrap { padding: 0; }
+  .x-btn-icon-el { color: inherit; font-size: 14px; line-height: 20px; min-width: 0; height: auto; &.x-btn-icon-el-default-toolbar-small, &.x-btn-icon-el-default-small { width: auto; } }
+  &.x-btn-icon .x-btn-button, &:not(:has(.x-btn-inner:not(:empty))) .x-btn-button { padding: 0 9px; }
+  .x-btn-icon-left > .x-btn-icon-el + .x-btn-inner { padding-left: 6px; }
+  &.x-btn-pressed, &.x-btn-menu-active { background: var(--tint); }
+  &.x-btn-focus, &.x-btn-over { color: var(--text); } &.x-btn-focus:focus-visible { @include focus; }
+  &.x-btn-disabled.x-btn-disabled:not(.pt-dlg-primary, .pt-dlg-danger, .pt-dlg-plain, .pt-dlg-cancel) { background: var(--base); } &.x-btn-disabled { opacity: .5; &, & .x-btn-inner { cursor: not-allowed; } .x-btn-inner { opacity: .7; } &:hover { background: var(--base); } &:active { transform: none; } }
+  &.pt-danger .x-btn-inner { color: var(--text-danger); }
+  &.pt-plain .x-btn-split-right::after, &.pt-plain .x-btn-arrow-el { display: none; }
+  &.pt-b .x-btn-icon-el { display: none; }
+}
+.pt .x-segmented-button { .x-btn { border-radius: 6px; background: none; box-shadow: none; color: var(--subtle); &.x-btn-pressed { background: var(--base); color: var(--text); box-shadow: var(--ring), var(--lift-tab); } } background: var(--recessed); border-radius: 6px; box-shadow: 0 0 0 1px color-mix(in oklab, var(--hairline), transparent 30%); }
