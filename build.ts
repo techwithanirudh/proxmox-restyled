@@ -1,4 +1,3 @@
-// Bundles src/ into one userscript: styles, icons and the Inter font are embedded, nothing loads from the network.
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
@@ -34,7 +33,6 @@ const mask = (name: string) => {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 };
 
-/** Every distinct first group of `pattern` in `text`, in order of appearance. */
 const names = (text: string, pattern: RegExp) => [
   ...new Set([...text.matchAll(pattern)].map((match) => match[1])),
 ];
@@ -44,7 +42,6 @@ const scripts = () =>
     .map((file) => readFileSync(join(root, "src/js", file), "utf-8"))
     .join("\n");
 
-/** The icons the scripts name as "ph:gear-six". */
 const buildIcons = () =>
   Object.fromEntries(
     names(scripts(), /"ph:([a-z0-9-]+)"/gu)
@@ -57,14 +54,12 @@ const buildCss = () => {
     style: "compressed",
     charset: false, // the byte order mark it would add breaks the rule after it
   });
-  // A misspelled color name is valid CSS that draws nothing, so it is caught here. The scripts set a few themselves.
   const unknown = names(css, /var\(--(?!i-)([a-z0-9-]+)/gu).filter(
     (name) => !css.includes(`--${name}:`) && !scripts().includes(`--${name}`)
   );
   if (unknown.length) {
     throw new Error(`Undefined in the styles: --${unknown.join(", --")}`);
   }
-  // i(name) in SCSS becomes var(--i-name), declared once.
   const icons = names(css, /var\(--i-([a-z0-9-]+)\)/gu)
     .map((name) => `--i-${name}:${mask(name)}`)
     .join(";");
@@ -89,12 +84,10 @@ const virtual: Plugin = {
   name: "virtual",
   setup(build) {
     // esbuild runs these filters in Go, which has no u flag.
-    // oxlint-disable-next-line require-unicode-regexp
     build.onResolve({ filter: /^virtual:/ }, ({ path }) => ({
       namespace: "virtual",
       path,
     }));
-    // oxlint-disable-next-line require-unicode-regexp
     build.onLoad({ filter: /./, namespace: "virtual" }, ({ path }) => ({
       contents: `export default ${JSON.stringify(path === "virtual:icons" ? buildIcons() : buildCss())}`,
       watchDirs,
@@ -102,11 +95,17 @@ const virtual: Plugin = {
   },
 };
 
+const icon = readFileSync(
+  join(root, "website/public/icon.svg"),
+  "utf-8"
+).trim();
+
 const banner = `// ==UserScript==
 // @name         Proxmox Restyled
 // @namespace    proxmox-restyled
 // @version      ${version}
-// @description  A clean, flat interface for Proxmox VE
+// @description  Restyles the Proxmox VE web interface, in light and dark
+// @icon         data:image/svg+xml,${encodeURIComponent(icon)}
 // @homepageURL  ${site}/
 // @downloadURL  ${site}/proxmox-restyled.user.js
 // @updateURL    ${site}/proxmox-restyled.user.js

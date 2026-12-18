@@ -3,6 +3,7 @@ import { defineDocs } from "fumadocs-mdx/macro";
 import { createPress, selectTreeRoot } from "fumapress";
 import { metaSchema, pageSchema } from "fumapress/schema";
 
+import { asset } from "./src/components/asset";
 import { Logo } from "./src/components/logo";
 
 interface Node {
@@ -48,6 +49,15 @@ export default app.config({
       ],
       nav: { title: <Logo /> },
     },
+    renderRoot: ({ head, children }) => (
+      <html lang="en" suppressHydrationWarning>
+        <head>
+          {head}
+          <link rel="icon" type="image/svg+xml" href={asset("icon.svg")} />
+        </head>
+        <body className="flex min-h-screen flex-col">{children}</body>
+      </html>
+    ),
     renderPage(props) {
       return props.renderDefault({
         layout: "notebook",
