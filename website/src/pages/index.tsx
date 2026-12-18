@@ -9,8 +9,7 @@ import { Features } from "../components/features";
 export function getConfig() {
   return {
     data: {
-      description:
-        "A userscript that restyles the Proxmox VE web interface, in light and dark.",
+      description: "A userscript that restyles the Proxmox VE web interface.",
       title: "Proxmox Restyled",
     },
   } satisfies WakuRouteConfig;
@@ -43,21 +42,6 @@ const STEPS = [
   },
 ];
 
-const PROMISES = [
-  {
-    name: "Nothing on the server",
-    text: "The script runs in your browser. It makes no requests of its own.",
-  },
-  {
-    name: "Same requests",
-    text: "Forms send what the stock interface sends, and the server still checks your permissions.",
-  },
-  {
-    name: "Stock as a fallback",
-    text: "If a part fails on a newer Proxmox, you see the stock control in its place.",
-  },
-];
-
 export default function Home() {
   return (
     <div className="mx-auto w-full max-w-(--fd-layout-width) px-4 pt-18 text-base/relaxed">
@@ -65,8 +49,7 @@ export default function Home() {
         Proxmox Restyled
       </h1>
       <p className="text-kumo-subtle mt-2 max-w-[60ch] text-lg/relaxed text-pretty">
-        A userscript that restyles the Proxmox VE web interface, in light and
-        dark.
+        A userscript that restyles the Proxmox VE web interface.
       </p>
       <div className="mt-6 mb-10 flex flex-wrap gap-2">
         <LinkButton
@@ -82,17 +65,6 @@ export default function Home() {
       </div>
       <Compare />
       <Features />
-      <section className="mt-24 grid gap-x-8 gap-y-6 sm:grid-cols-3">
-        <h2 className="text-2xl/tight font-semibold tracking-[-0.015em] sm:col-span-3">
-          What stays the same
-        </h2>
-        {PROMISES.map(({ name, text }) => (
-          <div key={name} className="border-kumo-hairline border-t pt-4">
-            <h3 className="font-semibold">{name}</h3>
-            <p className="text-kumo-subtle mt-1 text-pretty">{text}</p>
-          </div>
-        ))}
-      </section>
       <section className="mt-24">
         <h2 className="text-2xl/tight font-semibold tracking-[-0.015em]">
           Install
