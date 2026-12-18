@@ -6,7 +6,7 @@ const KEY = "pt-manual";
 const ABOUT = {
   "chapter-ha-manager": [
     "ph:heartbeat",
-    "Restart guests on another node when theirs fails",
+    "Restart guests when their node fails",
   ],
   "chapter-notifications": [
     "ph:bell",
@@ -43,10 +43,7 @@ const ABOUT = {
   "chapter-pvesr": ["ph:copy", "Keep copies of guest disks on another node"],
   "chapter-pveum": ["ph:users", "Users, roles, tokens and login realms"],
   "chapter-qm": ["ph:desktop", "Create, configure and migrate VMs"],
-  "chapter-sysadmin": [
-    "ph:hard-drives",
-    "Updates, networking, disks, ZFS and certificates",
-  ],
+  "chapter-sysadmin": ["ph:hard-drives", "Updates, networking, disks and ZFS"],
   "chapter-vzdump": ["ph:archive", "Back guests up and restore them"],
 };
 const GROUPS = ["Guide", "Commands", "Services", "Configuration files"];

@@ -1,7 +1,7 @@
 import { chartCard } from "./chart.js";
 import { attempt, block, esc, icon, q, strip } from "./dom.js";
 import { mountLog } from "./log.js";
-import { say, sentence } from "./strings.js";
+import { english, say, sentence } from "./strings.js";
 
 const VERB = { Create: "Create", Add: "Add", Edit: "Edit", Remove: "Remove" };
 const ROLE = {
@@ -678,7 +678,7 @@ function fitWizard(win) {
 /** Per-dialog field wording and order, applied once Proxmox has built its fields. */
 function tune(win) {
   const words = win.ptWords;
-  if (!words?.fields || say(1, 0) !== 1) {
+  if (!words?.fields || !english()) {
     return;
   }
   const field = (name) => win.down(`field[name=${name}]`);
@@ -716,9 +716,13 @@ const pack = (grid) => {
           : [e]
       )
       .filter((e) => e.checkVisibility());
-  let changed = false;
+  const three =
+    cells.length === 3 && grid.getWidth() > 600 && !!grid.up("[cls~=pt-group]"); // three short fields fit one row
+  let changed = inner.classList.contains("pt-three") !== three;
+  inner.classList.toggle("pt-three", three);
+  inner.classList.toggle("pt-none", !cells.length);
   cells.forEach((e, i) => {
-    const wide = i === cells.length - 1 && i % 2 === 0;
+    const wide = !three && i === cells.length - 1 && i % 2 === 0;
     if (e.classList.contains("pt-wide") !== wide) {
       e.classList.toggle("pt-wide", wide);
       changed = true;
@@ -804,10 +808,89 @@ export function rows(left, right) {
   ].filter((g) => g.items.length);
 }
 const flatList = (l) => [].concat(l ?? []).filter(Boolean);
+
+/** Fields that belong together, by name. A group needs two of its fields in the form. */
+const GROUPS = [
+  ["Start and shutdown", ["onboot", "order", "up", "down"]],
+  ["Sign-in", ["password", "confirmpw", "ssh-public-keys", "file"]],
+  ["Contact details", ["firstname", "lastname", "email"]],
+  ["Connection", ["server1", "server2", "port", "mode", "verify"], /LDAP|AD/],
+  [
+    "Mail server",
+    ["server", "mode", "port", "authentication", "username", "password"],
+    /Smtp/,
+  ],
+  ["Addresses", ["cidr", "gateway", "cidr6", "gateway6"]],
+  [
+    "Override device IDs",
+    ["vendor-id", "device-id", "sub-vendor-id", "sub-device-id"],
+  ],
+];
+/** A heading with nothing under it, because Proxmox hid the fields, goes away with them. */
+const hideEmpty = (group) => {
+  const [title, ...rest] = group.items.items,
+    empty = !rest.some(
+      (c) =>
+        c.isVisible() &&
+        (!c.items || c.query("component").some((f) => f.isVisible(true)))
+    );
+  title.el.setDisplayed(!empty);
+};
+const group = (title, items) => ({
+  xtype: "container",
+  cls: "pt-group",
+  layout: "anchor",
+  defaultType: "container",
+  items: [{ xtype: "box", cls: "pt-group-title", html: title }, ...items],
+  listeners: { afterlayout: hideEmpty },
+});
+/** Splits a pair of columns into the named groups and the rest. */
+function split(panel, left, right, alone) {
+  const columns = [flatList(left), flatList(right)],
+    names = new Set(columns.flat().map((c) => c.name)),
+    found = GROUPS.filter(
+      ([, list, where]) =>
+        (!where || where.test(panel.$className)) &&
+        list.filter((n) => names.has(n)).length > 1
+    ),
+    place = new Map(); // field → its group and its position in it
+  for (const l of columns) {
+    let last = null;
+    for (const c of l) {
+      if (c.name || !/button|hidden/.test(c.xtype ?? "")) {
+        const own = found.find(([, list]) => list.includes(c.name));
+        last = own ? { at: own[1].indexOf(c.name), own } : null;
+      }
+      place.set(c, last);
+    } // a part without a name, such as an upload button, belongs to the field above it
+  }
+  const groups = found.map((g) => {
+      const list = columns
+          .flat()
+          .filter((c) => place.get(c)?.own === g)
+          .toSorted((x, y) => place.get(x).at - place.get(y).at),
+        fields = rows(list, []);
+      return group(
+        english() ? g[0] : "",
+        isCheck(list[0]) ? fields.toReversed() : fields
+      ); // a switch that the fields depend on comes before them
+    }),
+    rest = columns.map((l) => l.filter((c) => !place.get(c)));
+  // One group that holds the whole form would only repeat the dialog's title.
+  return alone || groups.length > 1 || rest.flat().length
+    ? { groups, rest }
+    : { groups: [], rest: columns };
+}
 function weave(panel) {
   if (!panel.items && panel.column1 && !panel.column4) {
     const below = flatList(panel.columnB),
-      grids = rows(panel.column1, panel.column2),
+      { groups, rest: own } = split(
+        panel,
+        panel.column1,
+        panel.column2,
+        !!panel.columnT
+      ),
+      grids = rows(...own),
       checks = grids.filter((g) => /checks/.test(g.cls)),
       fields = grids.filter((g) => !checks.includes(g));
     const rest = below.findIndex(
@@ -823,15 +906,31 @@ function weave(panel) {
       ...below.slice(0, cut),
       ...checks,
       ...below.slice(cut),
+      ...groups,
     ];
   }
-  if (
-    !panel.advancedItems &&
-    (panel.advancedColumn1 || panel.advancedColumn2)
-  ) {
+  if (panel.advancedItems) {
     panel.advancedItems = [
-      ...rows(panel.advancedColumn1, panel.advancedColumn2),
-      ...flatList(panel.advancedColumnB),
+      group(gettext("Advanced"), flatList(panel.advancedItems)),
+    ];
+  } else if (
+    panel.advancedColumn1 ||
+    panel.advancedColumn2 ||
+    panel.advancedColumnB
+  ) {
+    const { groups, rest } = split(
+        panel,
+        panel.advancedColumn1,
+        panel.advancedColumn2,
+        true
+      ),
+      more = [
+        ...(rest.flat().length ? rows(...rest) : []),
+        ...flatList(panel.advancedColumnB),
+      ];
+    panel.advancedItems = [
+      ...groups,
+      ...(more.length ? [group(gettext("Advanced"), more)] : []),
     ];
   }
 }
@@ -889,6 +988,9 @@ export function installDialogs() {
     const p = cls.prototype,
       before = p.beforeRender;
     p.beforeRender = function () {
+      if (this.userCls === "pmx-hint" && typeof this.value === "string") {
+        this.setValue(this.value.replaceAll(/\.(?=[A-Z][a-z]+ )/g, ". "));
+      } // Proxmox glues some sentences together
       if (
         (this.labelAlign !== "top" &&
           this.up("window") &&

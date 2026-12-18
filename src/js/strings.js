@@ -1,5 +1,5 @@
 // Proxmox writes Title Case. We use sentence case, and only for English: other languages pass through untouched.
-const english = () =>
+export const english = () =>
   !/PVELangCookie=(?!en|__default__)/.test(document.cookie) &&
   /^en/.test(window.Proxmox?.defaultLang || "en");
 const NAMES = new Set([

@@ -240,6 +240,12 @@
       padding: 0 0 20px;
     }
   }
+  .pt-form-grid > .x-autocontainer-outerCt > .pt-none {
+    padding: 0;
+  }
+  .pt-form-grid > .x-autocontainer-outerCt > .pt-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
   .pt-form-grid.checks > .x-autocontainer-outerCt > .x-autocontainer-innerCt {
     row-gap: 12px;
   }
@@ -257,6 +263,23 @@
   }
   .x-window .x-panel hr {
     display: none;
+  }
+  // Proxmox leaves a read-only value blank when there is none, which looks like a missing field.
+  .x-window
+    .x-form-item:not(.x-form-item-no-label)
+    .x-form-display-field:empty::before {
+    content: "–";
+    color: var(--subtle);
+  }
+  // Related fields under one heading, set off from the fields above by a line.
+  .pt-group-title {
+    margin-bottom: 14px;
+    padding-top: 18px;
+    border-top: 1px solid var(--hairline);
+    @include type(15px, 600, 20px);
+    &:empty {
+      margin-bottom: 0;
+    }
   }
   // Proxmox's storage picker is several fields in one box. Inside a form grid each takes its own cell.
   .x-window .pt-form-grid .pt-stack {
@@ -342,7 +365,7 @@
   .x-window.pt-scrolls.pt-dlg .x-toolbar-footer .x-box-target > .pt-dlg-adv {
     left: 16px !important;
     width: calc(100% - 32px) !important;
-    height: 38px !important;
+    height: 40px !important;
     padding: 8px 2px 0;
     box-sizing: border-box;
     background: var(--base);

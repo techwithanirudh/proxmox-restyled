@@ -13,7 +13,7 @@ import { dressHistory } from "./history.js";
 import { mountLog } from "./log.js";
 import { openMenu } from "./menu.js";
 import { title } from "./sections.js";
-import { say, sentence } from "./strings.js";
+import { english, say, sentence } from "./strings.js";
 import { mountSummary } from "./summary.js";
 
 /* Toolbar buttons shown per page, in order. The rest go in a ⋯ menu so nothing is lost. "@search" and "@field" are fields. */
@@ -197,10 +197,10 @@ function pageBar(host, name) {
     )
     .forEach((c) => c.addCls("pt-gone")); // "Group:", "No pool selected": the title and the selected row say it
   const combo = items.find((c) => c.isXType("combobox"));
-  const english =
+  const known =
       (list &&
         list.every((l) => l[0] === "@" || [...key.values()].includes(l))) ||
-      (list && say(1, 0)),
+      (list && english()),
     rank = (c) => {
       if (c === search) {
         return -2;
@@ -208,7 +208,7 @@ function pageBar(host, name) {
       if (c === combo) {
         return -1;
       }
-      const i = english ? list.indexOf(key.get(c)) : -1;
+      const i = known ? list.indexOf(key.get(c)) : -1;
       return i >= 0
         ? i
         : c.isButton
@@ -235,11 +235,11 @@ function pageBar(host, name) {
       return false;
     }
     if (c === search) {
-      return !english || list.includes("@search")
+      return !known || list.includes("@search")
         ? true
         : (c.addCls("pt-gone"), extra.push(c), false);
     }
-    if (c === combo && english) {
+    if (c === combo && known) {
       return list.includes("@field")
         ? (c.setFieldLabel?.(""),
           (c.hideLabel = true),
@@ -249,7 +249,7 @@ function pageBar(host, name) {
         : true;
     }
     if (
-      english &&
+      known &&
       (c.isButton || c.isXType("checkbox")) &&
       !list.includes(key.get(c))
     ) {
