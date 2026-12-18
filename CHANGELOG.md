@@ -1,5 +1,13 @@
 # proxmox-restyled
 
+## v0.4.1
+
+### Improved and fixed
+
+- Dragging the edge of a column shows one blue line at that edge instead of two black ones. Short numbers on a chart's axis are no longer cut off.
+- Every status in the resource list has its dot, red for a zone that failed. Questions say "Shut down", and the titles for Active Directory and OpenID Connect keep their capitals. The script has an icon.
+- Dialogs grow when a choice adds options. In the AMD SEV and Intel TDX dialogs the last options overlapped or were out of reach. The Add button for tag colors is no longer cut off, and the schedule simulator says what to do first.
+
 ## v0.4.0
 
 ### New
