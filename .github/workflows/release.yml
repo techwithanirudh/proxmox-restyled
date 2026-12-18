@@ -47,7 +47,7 @@ jobs:
       - run: bun run build && node --check dist/proxmox-restyled.user.js
       - name: Create the release
         run: |
-          awk -v v="## ${TAG#v}" '$0 == v { on = 1; next } /^## / { on = 0 } on && !/^### /' CHANGELOG.md > notes.md
+          awk -v v="## $TAG" '$0 == v { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > notes.md
           gh release create "$TAG" dist/proxmox-restyled.user.js --title "$TAG" --notes-file notes.md --target "$GITHUB_SHA"
         env:
           GH_TOKEN: ${{ github.token }}

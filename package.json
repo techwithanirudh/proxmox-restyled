@@ -12,7 +12,7 @@
     "fix": "ultracite fix",
     "typecheck": "tsc --noEmit",
     "changeset": "changeset",
-    "version": "changeset version && ultracite fix CHANGELOG.md package.json",
+    "version": "bun version.ts",
     "parity": "python3 tests/parity/parity.py",
     "prepare": "lefthook install"
   },

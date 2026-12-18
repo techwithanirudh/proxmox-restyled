@@ -1,4 +1,4 @@
-// The changelog is read by people who use the script, so it has no commit hashes.
+// The changelog is read by people who use the script, so it has no commit hashes. "bun run version" names its sections.
 export default {
   getDependencyReleaseLine: () => "",
   getReleaseLine: ({ summary }) =>
