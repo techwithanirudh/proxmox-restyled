@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.2.0
+
 First tagged version.
 
 - Restyles every page, table, dialog and menu in light and dark.
