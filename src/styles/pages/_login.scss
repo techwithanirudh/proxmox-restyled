@@ -1,7 +1,79 @@
 @use "../theme/mixins" as *;
-.pt .pt-login > .x-mask { border-radius: 8px; }
-.pt .pt-login.x-window { padding: 24px; border-radius: 8px; background: var(--base); box-shadow: var(--ring), var(--lift), 0 0 0 100vmax var(--canvas) !important; /* covers the empty page behind it, and an error can still dim both */ overflow: visible; .x-window-body { background: none; box-shadow: none; border-radius: 0; clip-path: none; overflow: visible; } .x-window-body .x-panel, .x-window-body .x-panel-body, .x-window-body .x-panel-bodyWrap { overflow: visible; background: none; }
-  .x-panel, .x-container, .x-autocontainer-outerCt, .x-window-body:not(.x-scroller) { overflow: visible !important; } .pt-check { margin-bottom: 20px !important; } .x-btn.pt-login-go { margin-bottom: 0 !important; }
-  .pt-login-logo { position: absolute; top: -76px; left: 0; right: 0; margin: 0 auto; height: 20px; } h1 { margin: 0; @include type(16px, 600, 24px); } p { margin: 0 0 20px; color: var(--subtle); @include type(14px, 400, 21px); }
-  .pt-login-go { height: 36px; width: 100%; } .pt-login-lang { position: absolute !important; left: 0 !important; right: 0; margin: 0 auto; top: auto !important; bottom: -82px; .x-form-text { height: 26px; font-size: 12px; padding: 0 8px; } .x-form-trigger-wrap { border-radius: 6px; } .x-form-item-body { min-width: 0; } }
+.pt .pt-login > .x-mask {
+  border-radius: 8px;
+}
+.pt .pt-login.x-window {
+  padding: 24px;
+  border-radius: 8px;
+  background: var(--base);
+  box-shadow:
+    var(--ring),
+    var(--lift),
+    0 0 0 100vmax var(--canvas) !important; /* covers the empty page behind it, and an error can still dim both */
+  overflow: visible;
+  .x-window-body {
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+    clip-path: none;
+    overflow: visible;
+  }
+  .x-window-body .x-panel,
+  .x-window-body .x-panel-body,
+  .x-window-body .x-panel-bodyWrap {
+    overflow: visible;
+    background: none;
+  }
+  .x-panel,
+  .x-container,
+  .x-autocontainer-outerCt,
+  .x-window-body:not(.x-scroller) {
+    overflow: visible !important;
+  }
+  .pt-check {
+    margin-bottom: 20px !important;
+  }
+  .x-btn.pt-login-go {
+    margin-bottom: 0 !important;
+  }
+  .pt-login-logo {
+    position: absolute;
+    top: -76px;
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    height: 20px;
+  }
+  h1 {
+    margin: 0;
+    @include type(16px, 600, 24px);
+  }
+  p {
+    margin: 0 0 20px;
+    color: var(--subtle);
+    @include type(14px, 400, 21px);
+  }
+  .pt-login-go {
+    height: 36px;
+    width: 100%;
+  }
+  .pt-login-lang {
+    position: absolute !important;
+    left: 0 !important;
+    right: 0;
+    margin: 0 auto;
+    top: auto !important;
+    bottom: -82px;
+    .x-form-text {
+      height: 26px;
+      font-size: 12px;
+      padding: 0 8px;
+    }
+    .x-form-trigger-wrap {
+      border-radius: 6px;
+    }
+    .x-form-item-body {
+      min-width: 0;
+    }
+  }
 }

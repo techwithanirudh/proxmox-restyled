@@ -1,6 +1,19 @@
 // tokens -> base -> ui parts -> bars and sidebar -> pages
-@use "theme/tokens"; @use "theme/base";
-@use "components/stock"; @use "ui/icon";
-@use "ui/button"; @use "ui/tabs"; @use "ui/menu"; @use "ui/field"; @use "ui/data"; @use "ui/table"; @use "ui/dialog"; @use "ui/loading"; @use "ui/date";
-@use "components/bars"; @use "sidebar/sidebar";
-@use "pages/summary"; @use "pages/log"; @use "pages/login";
+@use "theme/tokens";
+@use "theme/base";
+@use "components/stock";
+@use "ui/icon";
+@use "ui/button";
+@use "ui/tabs";
+@use "ui/menu";
+@use "ui/field";
+@use "ui/data";
+@use "ui/table";
+@use "ui/dialog";
+@use "ui/loading";
+@use "ui/date";
+@use "components/bars";
+@use "sidebar/sidebar";
+@use "pages/summary";
+@use "pages/log";
+@use "pages/login";
