@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.2.2
+
 - The page appears in one go after a reload. Proxmox's own layout no longer flashes first and nothing jumps around.
 - Logs keep everything in one row: dates and filters open from their buttons instead of pushing the log down. The service log window looks the same as the System log page.
 - An empty log says why: still loading, nothing logged, nothing matches, or Proxmox didn't answer in time.
