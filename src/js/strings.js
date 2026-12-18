@@ -71,10 +71,18 @@ const RENAME = {
   "CT Templates": "CT templates",
   "2nd Factor": "Two factor",
   "Two Factor": "Two factor",
+  "Allow Key-Sharing": "Allow key sharing",
+  "E-Mail": "Email",
+  "Method/URL": "Method and URL",
+  "No Account available.": "No ACME account yet",
+  "Using Account:": "Account",
+  "Guests to Include": "Guests to include",
+  "Guests to Exclude": "Guests to exclude",
   "Intel Trust Domain Extension (TDX)": "Intel Trust Domain Extension (TDX)",
   "AMD Secure Encrypted Virtualization (SEV)":
     "AMD Secure Encrypted Virtualization (SEV)",
 };
+export const renamed = (s) => (english() && RENAME[s]) || s;
 export const sentence = (s) => {
   if (!s || !english()) {
     return s;

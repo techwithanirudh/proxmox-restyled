@@ -95,6 +95,26 @@ const EMPTY = {
     "No directories",
     "Create one to store files on an unused disk.",
   ],
+  pveACMEView: [
+    "ph:key",
+    "No domains",
+    "Add an ACME account and a domain to get a trusted certificate.",
+  ],
+  pveSDNControllerView: [
+    "ph:tree-structure",
+    "No controllers",
+    "Only EVPN zones need one, to share routes between nodes.",
+  ],
+  pveSDNDnsView: [
+    "ph:tree-structure",
+    "No DNS servers",
+    "Add a PowerDNS server to register guest names.",
+  ],
+  vmselector: [
+    "ph:cube",
+    "No guests match",
+    "Change the search or the filters to see more.",
+  ],
   pveZFSList: [
     "ph:hard-drives",
     "No ZFS pools",
@@ -641,7 +661,49 @@ function emptyWords() {
   };
 }
 
+const GUEST_TYPE = { qemu: "VM", lxc: "Container" };
+const FOLDERS = {
+  qemu: "Virtual machines",
+  lxc: "Containers",
+  pool: "Resource pools",
+};
+
+function installNames() {
+  const groups = PVE.tree.ResourceTree.typeDefaults;
+  for (const [type, name] of Object.entries(FOLDERS)) {
+    groups[type].text = say(name, groups[type].text);
+  }
+  const gateway = PVE.sdn.DhcpTree?.prototype.columns.find(
+    (c) => c.dataIndex === "gateway"
+  );
+  if (gateway) {
+    gateway.renderer = (v) => (v ? yes(v) : "–");
+  }
+  const WIDTH = {
+    vmid: 64,
+    node: 88,
+    status: 88,
+    pool: 80,
+    type: 104,
+    hastate: 112,
+  };
+  for (const c of PVE.form.VMSelector.prototype.columnsDeclaration) {
+    if (WIDTH[c.dataIndex]) {
+      c.width = WIDTH[c.dataIndex];
+      c.flex = undefined;
+    }
+    if (c.dataIndex === "name") {
+      c.flex = 2;
+    }
+    if (c.dataIndex === "type") {
+      const { renderer } = c;
+      c.renderer = (v) => say(GUEST_TYPE[v], renderer(v)) ?? "";
+    }
+  }
+}
+
 export function installGrids() {
+  attempt("names", installNames);
   attempt("empty words", emptyWords);
   const M = Ext.state.Manager,
     own = (id) => (/^(grid|tree|pve-grid)-/.test(id) ? `pt-${id}` : id);

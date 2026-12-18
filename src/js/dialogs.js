@@ -1,7 +1,7 @@
 import { chartCard } from "./chart.js";
 import { attempt, block, esc, icon, q, strip } from "./dom.js";
 import { mountLog } from "./log.js";
-import { english, say, sentence } from "./strings.js";
+import { english, say, sentence, renamed } from "./strings.js";
 
 const VERB = { Create: "Create", Add: "Add", Edit: "Edit", Remove: "Remove" };
 const ROLE = {
@@ -390,6 +390,7 @@ function settle(win) {
     }
     if (win instanceof PVE.window.BulkAction) {
       win.height = 760;
+      attempt("bulk", () => bulk(win));
     }
     if (!grids && !(win.width >= 460) && win.down("field")) {
       win.width = 460;
@@ -520,6 +521,60 @@ function settle(win) {
       place();
     }
   });
+}
+
+const pull = (c) => {
+  c.ownerCt.remove(c, false);
+  c.anchor = c.flex = c.width = undefined;
+  c.setMargin(0);
+  c.setStyle({ padding: 0 });
+  return c;
+};
+
+const FILTERS = [
+  "namefilter",
+  "statusfilter",
+  "typefilter",
+  "poolfilter",
+  "hastatefilter",
+  "includetagfilter",
+  "excludetagfilter",
+  "clearBtn",
+];
+function bulk(win) {
+  const form = win.formPanel,
+    table = win.down("vmselector"),
+    set = form.down("#filters"),
+    filters = FILTERS.map((id) => set?.down(`#${id}`)),
+    lines = form.query("> fieldcontainer");
+  if (!table || !filters.every(Boolean)) {
+    return;
+  }
+  const all = lines.flatMap((c) => c.query("> field")),
+    warning = all.filter((f) => f.itemId === "lxcwarning"),
+    fields = all.filter((f) => !warning.includes(f)),
+    force = fields.find((f) => f.name === "force-stop");
+  if (force) {
+    force.hideLabel = true;
+  }
+  fields.forEach(pull);
+  for (const f of warning) {
+    f.ownerCt.remove(f, false);
+    f.flex = undefined;
+    f.setMargin("0 0 16 0");
+  }
+  lines.forEach((c) => form.remove(c));
+  form.insert(0, [...rows(fields, []), ...warning]);
+  filters.forEach(pull);
+  set.removeAll();
+  set.setLayout("auto");
+  set.add({
+    xtype: "container",
+    cls: "pt-form-grid pt-filters",
+    layout: "auto",
+    items: filters,
+  });
+  table.minHeight = 180;
 }
 
 function sides(form) {
@@ -1064,6 +1119,18 @@ export function installDialogs() {
       return add.apply(this, arguments);
     };
   }
+  patch(PVE.ClusterJoinNodeWindow, undefined, (w) => {
+    const pair = w.down("field[name=hostname]").ownerCt;
+    pair.width = undefined;
+    pair.margin = "0 0 10 0";
+    pair.items.each((c, i) => {
+      c.margin = i ? "0 0 20 8" : "0 8 20 0";
+    });
+  });
+  const setText = Ext.toolbar.TextItem.prototype.setText;
+  Ext.toolbar.TextItem.prototype.setText = function (t) {
+    return setText.call(this, renamed(t));
+  };
   patch(PVE.form.DiskStorageSelector, (c) => {
     c.defaults = { ...c.defaults, margin: "0 0 20 0" };
     c.cls = `${c.cls ?? ""} pt-stack`;

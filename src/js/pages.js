@@ -13,7 +13,7 @@ import { dressHistory } from "./history.js";
 import { mountLog } from "./log.js";
 import { openMenu } from "./menu.js";
 import { title } from "./sections.js";
-import { english, say, sentence } from "./strings.js";
+import { english, say, sentence, renamed } from "./strings.js";
 import { mountSummary } from "./summary.js";
 
 const BARS = {
@@ -61,6 +61,9 @@ function secondRow(tb) {
     tb.items.items.some((c) => c.isXType("displayfield")) &&
     !tb.down("textfield");
   tb.ptFilters = !info;
+  if (info) {
+    tb.query("displayfield").forEach((c) => c.setValue(renamed(c.value)));
+  }
   tb.addCls(info ? "pt-info" : "pt-filters");
   labelFields(tb);
   const labels = tb.query("field,fieldcontainer").some((f) => f.fieldLabel);

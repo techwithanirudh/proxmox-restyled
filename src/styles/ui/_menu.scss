@@ -273,12 +273,15 @@
     .x-grid-item {
       background: none;
     }
-    .x-grid-cell-inner {
+    .x-grid-item .x-grid-cell .x-grid-cell-inner {
       padding: 0 !important;
       min-height: 0;
     }
     .x-grid-item .x-grid-cell {
       background: none !important;
+      &::before {
+        content: none;
+      }
     }
     .x-grid-item-over .pt-hit,
     .x-grid-item-selected .pt-hit {

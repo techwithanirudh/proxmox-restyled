@@ -244,6 +244,15 @@
   .pt-form-grid > .x-autocontainer-outerCt > .pt-three {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  .pt-filters > .x-autocontainer-outerCt > .x-autocontainer-innerCt {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    padding-bottom: 16px;
+    > .x-btn {
+      align-self: end;
+      justify-self: end;
+    }
+  }
   .pt-form-grid.checks > .x-autocontainer-outerCt > .x-autocontainer-innerCt {
     row-gap: 12px;
   }
@@ -258,6 +267,12 @@
   }
   .x-window .pt-form-grid .x-form-item {
     margin-bottom: 0 !important;
+  }
+  .pt-form-grid
+    > .x-autocontainer-outerCt
+    > .x-autocontainer-innerCt
+    > .x-form-item {
+    margin: 0 !important;
   }
   .x-window .x-panel hr {
     display: none;
@@ -680,6 +695,11 @@
       color: inherit;
       font-size: inherit;
     }
+  }
+  .x-window .pmx-hint .pmx-hint {
+    margin: 0;
+    padding: 0;
+    background: none;
   }
   .x-window-body
     > .x-autocontainer-outerCt

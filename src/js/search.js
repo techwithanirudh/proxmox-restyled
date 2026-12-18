@@ -57,6 +57,10 @@ export function installSearch() {
     });
     init.apply(this, arguments);
     attempt("search", () => {
+      const { showBy } = this.grid;
+      this.grid.showBy = function (target, position) {
+        return showBy.call(this, target, position, [0, 4]);
+      };
       const load = this.loadValues;
       this.loadValues = function () {
         const s = this.grid.store;
