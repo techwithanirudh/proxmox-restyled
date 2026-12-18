@@ -1,5 +1,6 @@
 import { attempt, block, esc, icon, on, tip, whenRendered } from "./dom.js";
 import { labelFields } from "./fields.js";
+import { clearSkeleton, logSkeleton } from "./skeleton.js";
 import { say } from "./strings.js";
 import { slider } from "./tabs.js";
 
@@ -213,7 +214,11 @@ function states(page, ctl, vm, body) {
             );
     const box = page.body.dom;
     box.dataset.note = text === "wait" ? "" : text;
-    box.classList.toggle("pt-log-wait", text === "wait");
+    if (text === "wait") {
+      logSkeleton(box);
+    } else {
+      clearSkeleton(box);
+    }
   });
   const view = ctl.updateView,
     filter = ctl.onFilterChange;

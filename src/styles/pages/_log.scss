@@ -236,13 +236,3 @@
   pointer-events: none;
   @include type(14px, 400, 20px);
 }
-.pt .pt-log .pt-log-wait::after {
-  content: "";
-  position: absolute;
-  inset: calc(50% - 12px) auto auto calc(50% - 12px);
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  background: var(--loader) center / contain no-repeat;
-  animation: pt-wait 0.2s ease 0.3s backwards;
-}

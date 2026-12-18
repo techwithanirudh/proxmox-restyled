@@ -2,6 +2,7 @@ import { named, none, strong, usage, yes } from "./cells.js";
 import { LOOSE, PLANS, planColumns } from "./columns.js";
 import { attempt, esc, icon, strip } from "./dom.js";
 import { asking, whenAnswered } from "./loading.js";
+import { clearSkeleton, remember, tableSkeleton } from "./skeleton.js";
 import { say, sentence } from "./strings.js";
 
 const HARDWARE = [
@@ -264,6 +265,25 @@ function widen(grid) {
   Ext.resumeLayouts(true);
 }
 
+function waiting(grid) {
+  const height = tableSkeleton(grid);
+  if (grid.hasCls("pt-auto") && height && !grid.ptHeld) {
+    grid.ptHeld = true;
+    grid.setMinHeight(height + 20);
+  }
+}
+
+function answered(grid) {
+  if (!grid.hasCls("pt-wait")) {
+    return;
+  }
+  grid.removeCls("pt-wait");
+  clearSkeleton(grid.el.dom);
+  if (grid.ptHeld) {
+    grid.setMinHeight(0);
+  }
+}
+
 function fit(grid) {
   const view = grid.getView?.(),
     body = grid.body?.dom,
@@ -319,7 +339,7 @@ function fit(grid) {
       .forEach((e) => e.remove());
   }
   if (count || empty || loaded) {
-    grid.el.removeCls("pt-wait");
+    answered(grid);
   }
   grid.el.toggleCls("pt-empty", empty);
   grid.el.toggleCls("pt-static", off);
@@ -354,12 +374,12 @@ function fit(grid) {
   if (count && !empty && !grid.ptPlanned) {
     attempt("widths", () => widen(grid));
   }
-  body.style.setProperty(
-    "--pt-rows",
-    count && rows && !off
-      ? `${Math.ceil(rows.getBoundingClientRect().height)}px`
-      : "none"
-  );
+  const height =
+    count && rows && !off ? Math.ceil(rows.getBoundingClientRect().height) : 0;
+  body.style.setProperty("--pt-rows", height ? `${height}px` : "none");
+  if (height) {
+    remember(grid, count, height);
+  }
 }
 
 function pin(grid, starts) {
@@ -702,8 +722,41 @@ function installNames() {
   }
 }
 
+/** A list that never loaded shows why in a card. One that loaded before keeps its rows under Proxmox's own box. */
+function installFailures() {
+  const U = Proxmox.Utils,
+    { setErrorMask } = U;
+  U.setErrorMask = function (cmp, msg) {
+    const live = cmp?.el?.dom && cmp.ptTable,
+      failed = live && typeof msg === "string" && !!msg && !cmp.ptLoaded;
+    if (live) {
+      cmp.ptLoaded ||= !msg;
+      cmp.toggleCls("pt-failed", failed);
+    }
+    if (!failed) {
+      return setErrorMask.call(this, cmp, msg);
+    }
+    answered(cmp);
+    cmp.el.dom.style.setProperty(
+      "--pt-top",
+      `${cmp.body.dom.getBoundingClientRect().top - cmp.headerCt.getHeight() - cmp.el.dom.getBoundingClientRect().top}px`
+    );
+    const words = strip(msg);
+    return setErrorMask.call(
+      this,
+      cmp,
+      card([
+        "ph:warning",
+        say("This didn’t load", gettext("Error")),
+        words.charAt(0).toUpperCase() + words.slice(1),
+      ])
+    );
+  };
+}
+
 export function installGrids() {
   attempt("names", installNames);
+  attempt("failures", installFailures);
   attempt("empty words", emptyWords);
   const M = Ext.state.Manager,
     own = (id) => (/^(grid|tree|pve-grid)-/.test(id) ? `pt-${id}` : id);
@@ -860,9 +913,10 @@ export function installGrids() {
           return;
         }
         grid.addCls("pt-table pt-asking");
+        grid.ptTable = true;
         if (!grid.getView().getNodes().length) {
           grid.addCls("pt-wait");
-          Ext.defer(() => grid.destroyed || grid.removeCls("pt-wait"), 8000);
+          Ext.defer(() => grid.destroyed || answered(grid), 8000);
         }
         if (plan) {
           grid.addCls("pt-planned");
@@ -877,12 +931,15 @@ export function installGrids() {
             10
           )),
           view = grid.getView();
-        grid.on("afterlayout", () =>
+        grid.on("afterlayout", () => {
           grid.body?.dom.style.setProperty(
             "--pt-room",
             grid.body.dom.style.height || "100%"
-          )
-        );
+          );
+          if (grid.hasCls("pt-wait")) {
+            attempt("skeleton", () => waiting(grid));
+          }
+        });
         view.on({
           refresh: again,
           itemadd: again,
