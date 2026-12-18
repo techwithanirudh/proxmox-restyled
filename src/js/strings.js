@@ -71,6 +71,9 @@ const RENAME = {
   "CT Templates": "CT templates",
   "2nd Factor": "Two factor",
   "Two Factor": "Two factor",
+  "Intel Trust Domain Extension (TDX)": "Intel Trust Domain Extension (TDX)",
+  "AMD Secure Encrypted Virtualization (SEV)":
+    "AMD Secure Encrypted Virtualization (SEV)",
 };
 export const sentence = (s) => {
   if (!s || !english()) {

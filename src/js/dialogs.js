@@ -157,7 +157,7 @@ const titleOf = (t) => {
     return sentence(s);
   }
   const rest = sentence(m[2]);
-  return `${VERB[m[1]]} ${/^[A-Z][a-z]+$/.test(rest.split(" ")[0]) && !/^(Active|Linux|Ceph|Let|Debian|Proxmox)/.test(rest) ? rest[0].toLowerCase() + rest.slice(1) : rest}`;
+  return `${VERB[m[1]]} ${/^[A-Z][a-z]+$/.test(rest.split(" ")[0]) && !/^(Active|Linux|Ceph|Let|Debian|Proxmox|Intel)/.test(rest) ? rest[0].toLowerCase() + rest.slice(1) : rest}`;
 };
 const header = (title, note) =>
   `<span class="pt-dlg-title">${esc(title)}</span>${note ? `<span class="pt-dlg-note">${esc(note)}</span>` : ""}`;
@@ -818,7 +818,10 @@ const hideEmpty = (group) => {
         c.isVisible() &&
         (!c.items || c.query("component").some((f) => f.isVisible(true)))
     );
-  title.el.setDisplayed(!empty);
+  if (title.el.isVisible() === empty) {
+    title.el.setDisplayed(!empty);
+    requestAnimationFrame(() => !group.destroyed && group.updateLayout());
+  }
 };
 const group = (title, items) => ({
   xtype: "container",
@@ -1019,6 +1022,13 @@ export function installDialogs() {
       });
     }
   );
+  patch(PVE.window.ScheduleSimulator, undefined, (w) => {
+    w.lookup("grid").ptCard = [
+      "ph:calendar-blank",
+      say("No runs to show", gettext("No simulation done")),
+      say("Choose a schedule, then Simulate.", ""),
+    ];
+  });
   patch(PVE.form.CorosyncLinkSelector, undefined, (p) => {
     p.bodyPadding = "4 1";
     const [shown, number, net, remove, text] = p.items.items;

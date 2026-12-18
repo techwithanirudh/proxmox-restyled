@@ -28,7 +28,16 @@ export function installTagColors() {
         html: say("Color overrides", gettext("Color Overrides")),
       },
       { xtype: "tbfill" },
-      { text: gettext("Add"), handler: "addLine" },
+      {
+        text: gettext("Add"),
+        handler: "addLine",
+        listeners: {
+          boxready: (button) =>
+            requestAnimationFrame(
+              () => !button.destroyed && button.updateLayout()
+            ),
+        },
+      },
     ];
     grid.columns = [
       ...grid.columns,
