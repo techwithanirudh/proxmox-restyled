@@ -12,7 +12,10 @@ export default async function Layout({
   const { nav, links, githubUrl, themeSwitch, searchToggle } =
     await getPressContext<typeof app>().getLayoutProps({ lang });
   return (
-    <HomeLayout {...{ githubUrl, links, nav, searchToggle, themeSwitch }}>
+    <HomeLayout
+      className="[--fd-layout-width:960px]"
+      {...{ githubUrl, links, nav, searchToggle, themeSwitch }}
+    >
       {children}
     </HomeLayout>
   );

@@ -3,7 +3,7 @@ title: Contributing
 description: Build the script, test it and send a change.
 ---
 
-You need [Bun](https://bun.sh).
+You need [Bun](https://bun.sh), and [Node.js](https://nodejs.org) 24 or newer for the website.
 
 ```bash
 git clone https://github.com/techwithanirudh/proxmox-restyled
@@ -25,16 +25,16 @@ To try a build, open the file from `dist` in your browser with the manager insta
 
 ## Test
 
-`tests/crawl` opens every page, menu and dialog on a test server and reports layout faults. It blocks requests that would change something, but point it at a test server anyway.
+`tests/crawl` opens every page, menu and dialog on a Proxmox server and reports layout faults. It blocks requests that would change something. Use a test server anyway.
 
 ## Send a change
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org). A Git hook checks them and formats what you commit.
 
-If people will notice the change, run `bun run changeset` and describe it in a sentence. It ends up in the [changelog](/docs/changelog).
+If people will notice the change, run `bun run changeset` and describe it in one sentence. The next release adds that sentence to the [changelog](/docs/changelog).
 
 ## Release
 
-On `main`, a pull request collects those notes with the next version number. Merging it publishes the release: a Git tag, a GitHub release with the script attached, and this site, which userscript managers update from.
+A workflow on `main` opens a pull request with those sentences and the next version number. When you merge it, the workflow creates the Git tag and a GitHub release with the script attached. It also puts the new script on this site, where userscript managers look for updates.
 
 To go back to an older version, run `git checkout v0.3.0 -- src`, add a changeset and release as usual. Managers only install higher version numbers.

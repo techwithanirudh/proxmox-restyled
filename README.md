@@ -1,9 +1,9 @@
 # Proxmox Restyled
 
-A clean, flat interface for Proxmox VE, in light and dark.
+A userscript that restyles the Proxmox VE web interface, in light and dark.
 
 > [!NOTE]
-> This is a personal project and not affiliated with Proxmox Server Solutions GmbH. Give the code a quick read before you install it on a server you care about.
+> This is a personal project and not affiliated with Proxmox Server Solutions GmbH. Read the code before you install it on a server you care about.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="website/public/shots/after-dark.jpg">
@@ -13,19 +13,20 @@ A clean, flat interface for Proxmox VE, in light and dark.
 ## Install
 
 1. Install [Tampermonkey](https://www.tampermonkey.net) or [Violentmonkey](https://violentmonkey.github.io).
-2. Open **[proxmox-restyled.user.js](https://techwithanirudh.github.io/proxmox-restyled/proxmox-restyled.user.js)** and confirm.
+2. Open [proxmox-restyled.user.js](https://techwithanirudh.github.io/proxmox-restyled/proxmox-restyled.user.js) and confirm.
 3. Reload Proxmox.
 
-The [docs](https://techwithanirudh.github.io/proxmox-restyled/docs) cover other ports and domains, updates, removing it and what to do when something looks wrong.
+The [docs](https://techwithanirudh.github.io/proxmox-restyled/docs) explain how to use another port or domain, how to update or remove the script, and what to check when something looks wrong.
 
-## What it does
+## What it changes
 
-- Restyles every page, table, dialog and menu in light and dark, with the look of Cloudflare's [Kumo](https://github.com/cloudflare/kumo).
-- Moves the second sidebar into tabs, and the page buttons into one row.
-- Redraws the summary pages and their charts.
-- Keeps what Proxmox does. It sends the same requests and checks the same permissions.
+- Pages, tables, dialogs and menus use the colors and sizes of Cloudflare's [Kumo](https://github.com/cloudflare/kumo).
+- The second sidebar is a row of tabs, and the page buttons share one row.
+- The summary pages have new cards and charts.
 
-Tested on Proxmox VE 9.2 and 9.3. Windows narrower than about 1100 px are not designed for.
+The script sends the same requests as the stock interface, and the server still checks your permissions.
+
+I test it on Proxmox VE 9.2 and 9.3. It needs a window at least 1100 px wide.
 
 ## Develop
 
@@ -37,7 +38,7 @@ bun run build   # writes dist/proxmox-restyled.user.js
 bun run website # runs the site
 ```
 
-[How it works](https://techwithanirudh.github.io/proxmox-restyled/docs/how-it-works) and [Contributing](https://techwithanirudh.github.io/proxmox-restyled/docs/contributing) have the rest.
+[How it works](https://techwithanirudh.github.io/proxmox-restyled/docs/how-it-works) explains the code, and [Contributing](https://techwithanirudh.github.io/proxmox-restyled/docs/contributing) explains tests and releases.
 
 ## License
 

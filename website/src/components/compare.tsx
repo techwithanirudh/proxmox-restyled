@@ -1,48 +1,29 @@
 "use client";
+import { LayerCard } from "@cloudflare/kumo/components/layer-card";
+import { ArrowsHorizontalIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
-import { asset } from "./asset";
-
-const shot = (name: string, alt: string, className: string) =>
-  ["light", "dark"].map((theme) => (
-    <img
-      key={theme}
-      src={asset(`shots/${name}-${theme}.jpg`)}
-      alt={alt}
-      width={1440}
-      height={900}
-      draggable={false}
-      className={`${theme === "light" ? "dark:hidden" : "hidden dark:block"} w-full ${className}`}
-    />
-  ));
+import { Shot } from "./shot";
 
 /** The stock page and the restyled one, with a divider to drag between them. */
 export function Compare() {
   const [at, setAt] = useState(50);
   return (
     <figure>
-      <div className="has-focus-visible:ring-fd-ring relative overflow-hidden rounded-lg border select-none has-focus-visible:ring-2">
-        {shot("after", "The same page with Proxmox Restyled", "")}
+      <LayerCard className="has-focus-visible:ring-kumo-brand relative select-none has-focus-visible:ring-2">
+        <Shot name="after" alt="The same page with Proxmox Restyled" />
         <div
           className="absolute inset-0"
           style={{ clipPath: `inset(0 ${100 - at}% 0 0)` }}
         >
-          {shot("before", "A node's summary page in stock Proxmox", "")}
+          <Shot name="before" alt="A node's summary page in stock Proxmox" />
         </div>
         <div
-          className="bg-fd-primary pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2"
+          className="bg-kumo-brand pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2"
           style={{ left: `${at}%` }}
         >
-          <span className="bg-fd-primary text-fd-primary-foreground absolute top-1/2 left-1/2 flex size-9 -translate-1/2 items-center justify-center rounded-full shadow-md">
-            <svg viewBox="0 0 16 16" className="size-4" fill="none" aria-hidden>
-              <path
-                d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+          <span className="bg-kumo-base text-kumo-default ring-kumo-line absolute top-1/2 left-1/2 flex size-9 -translate-1/2 items-center justify-center rounded-lg shadow-md ring">
+            <ArrowsHorizontalIcon size={18} />
           </span>
         </div>
         <input
@@ -54,8 +35,8 @@ export function Compare() {
           onChange={(event) => setAt(Number(event.target.value))}
           className="absolute inset-0 size-full cursor-ew-resize touch-pan-y opacity-0"
         />
-      </div>
-      <figcaption className="text-fd-muted-foreground mt-3 flex justify-between text-sm">
+      </LayerCard>
+      <figcaption className="text-kumo-subtle mt-2 flex justify-between text-sm">
         <span>Stock Proxmox VE 9.3</span>
         <span>Restyled</span>
       </figcaption>
