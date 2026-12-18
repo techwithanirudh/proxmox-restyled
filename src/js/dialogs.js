@@ -23,6 +23,20 @@ const WORDS = {
 
 /** Proxmox 9.3 builds "Add storage" as a wizard of its own class. */
 const isWizard = (w) => w instanceof PVE.window.Wizard || (!!PVE.storage?.AddWizard && w instanceof PVE.storage.AddWizard);
+// "Confirm / Are you sure you want to remove X / Yes" becomes "Remove X? / Remove". Takes and returns Proxmox's own escaped HTML; the answer it sends stays the same.
+const ASK = "Apply|Arm|Delete|Detach|Disable|Disarm|Enable|Reboot|Remove|Reset|Send|Shutdown|Unlock|Wipe", GUEST_VERB = /^(Destroy|Hibernate|Pause|Reboot|Reset|Restore|Resume|Rollback|Shutdown|Start|Stop|Suspend)$/;
+const question = (html) => {
+  const guest = html.match(/^((?:VM|CT) [^<]+?) - (.+)$/s);
+  if (guest) {
+    const [, name, tail] = guest, verb = Object.values(Proxmox.Utils.task_desc_table).map((d) => Array.isArray(d) && d[1]).filter((v) => v && tail.startsWith(v)).sort((a, b) => b.length - a.length)[0]; if (!verb) return null;
+    const [, to, rest] = tail.slice(verb.length).match(/^(?: ('.+?'|&#39;.+?&#39;))?[.?]?\s*(.*)$/s);
+    const become = verb.match(/^Convert( to .+)$/); if (become) return { verb: "Convert", rest, title: `Convert ${name}${become[1]}?` };
+    return { verb, rest, title: GUEST_VERB.test(verb) ? `${verb} ${name}${to ? ` to ${to}` : ""}?` : `${name} - ${verb}${to ? ` ${to}` : ""}` }; // other languages keep Proxmox's word order
+  }
+  const plain = html.match(/^(?:(?:Are you sure you want|Do you want) to )?([^<?]+)\??$/), line = plain && plain[1][0].toUpperCase() + plain[1].slice(1), verb = line?.match(new RegExp(`^(${ASK})\\b`))?.[1];
+  if (line && !/\. /.test(line) && strip(line).length <= 110 && (verb || html.endsWith("?"))) return { title: `${line}?`, verb, rest: "" };
+  const late = html.match(new RegExp(`want to (${ASK})\\b`, "i"))?.[1]; return late ? { verb: late[0].toUpperCase() + late.slice(1) } : null;
+};
 const titleOf = (t) => { const s = strip(t), m = s.match(/^(Create|Add|Edit|Remove): (.+)$/); if (!m) return sentence(s); const rest = sentence(m[2]); return `${VERB[m[1]]} ${/^[A-Z][a-z]+$/.test(rest.split(" ")[0]) && !/^(Linux|Ceph|Let|Debian|Proxmox)/.test(rest) ? rest[0].toLowerCase() + rest.slice(1) : rest}`; };
 const header = (title, note) => `<span class="pt-dlg-title">${esc(title)}</span>${note ? `<span class="pt-dlg-note">${esc(note)}</span>` : ""}`;
 const flat = (b) => [].concat(b ?? []).flatMap((x) => (x?.items && !x.isComponent && !x.menu ? [].concat(x.items) : [x])).filter(Boolean);
@@ -89,9 +103,10 @@ function settle(win) {
   win.query("button").forEach((b) => { if (!b.up("toolbar[cls~=pt-dlg-foot]") && typeof b.text === "string" && b.text) b.setText(sentence(b.text)); });
   if (!wizard) win.query("tabpanel").forEach((t) => { if (!t.bodyPadding && t.items.items.some((c) => c.isXType("tablepanel"))) t.getTabBar().addCls("pt-gap"); });
   // Ext measures a new dialog before its fields have their final size, and it grows while its data loads. Keep it centred until someone drags it, and never taller than the page.
-  let moved = false, capped = false; const place = () => { const max = Ext.getBody().getHeight() - 32; if (win.getHeight() > max) { if (edit) { win.setScrollable("y"); win.addCls("pt-scrolls"); capped = true; } win.setHeight(max); } if (!moved) win.center(); };
+  let moved = false, touched = false, capped = false; const inside = (y) => Math.max(16, Math.min(y, Ext.getBody().getHeight() - 16 - win.getHeight()));
+  const place = () => { const max = Ext.getBody().getHeight() - 32; if (win.getHeight() > max) { if (edit) { win.setScrollable("y"); win.addCls("pt-scrolls"); capped = true; } win.setHeight(max); } if (moved) return; if (wizard) win.setPosition(Math.round((Ext.getBody().getWidth() - win.getWidth()) / 2), inside(64)); else if (touched) win.setY(inside(win.getY())); else win.center(); }; // once in use it grows downwards, so nothing moves under the pointer
   if (edit) win.formPanel.on("resize", (f, w, h) => { if (capped && h + win.getHeight() - win.body.getHeight() < Ext.getBody().getHeight() - 32) { capped = false; win.removeCls("pt-scrolls"); setTimeout(() => !win.destroyed && win.setHeight(null), 0); } }); // fits again once the advanced fields are gone
-  win.on("show", () => { const own = () => { moved = true; }; win.dd?.on("dragstart", own); win.resizer?.on("beforeresize", own); place(); }); win.on("resize", () => { if (win.isVisible()) place(); });
+  win.on("show", () => { const own = () => { moved = true; }; win.dd?.on("dragstart", own); win.resizer?.on("beforeresize", own); for (const e of ["mousedown", "keydown"]) win.el.dom.addEventListener(e, () => { touched = true; }, true); place(); }); win.on("resize", () => { if (win.isVisible()) place(); });
 }
 
 /** Two stacks of fields Proxmox set side by side by hand (Clone, Migrate) fill row by row like every other form. */
@@ -100,7 +115,7 @@ function sides(form) {
   const take = (c) => c.items.getRange().map((f) => { c.remove(f, false); f.anchor = undefined; return f; }), grids = rows(take(a), take(b)); form.removeAll(); form.setLayout("auto"); form.add(grids);
 }
 
-/** Wizards open as tall as their step needs, like the mockup, and stay centred. */
+/** Wizards are as tall as their step needs. The top stays where it is. */
 function fitWizard(win) {
   const tabs = win.down("#wizcontent"), words = win.ptWords; tabs.getTabBar().addCls("pt-steps");
   const fit = () => attempt("wizard", () => {
@@ -108,16 +123,19 @@ function fitWizard(win) {
     win.toggleCls("pt-no-adv", !!card.down("> grid")); // the last step only lists what was chosen
     if (words?.step) win.setTitle(say(header(win.ptTitle, `Step ${i + 1} of ${tabs.items.getCount()}. ${words.step[i] ?? ""}`), win.title));
     const multi = /^pveMulti/.test(card.xtype); // a list beside the form
-    const top = card.el.dom.getBoundingClientRect().top - (card.body?.dom.scrollTop ?? 0), bottoms = card.query("field,fieldcontainer,fieldset,tablepanel,button,component[cls~=pmx-hint]").filter((c) => c.rendered && !c.floating && c.isVisible(true)).map((c) => c.el.dom.getBoundingClientRect().bottom);
+    const top = card.el.dom.getBoundingClientRect().top - (card.body?.dom.scrollTop ?? 0), bottoms = (multi ? card.query("inputpanel").find((p) => p.isVisible(true)) ?? card : card).query("field,fieldcontainer,fieldset,tablepanel,button,component[cls~=pmx-hint]").filter((c) => c.rendered && !c.floating && c.isVisible(true) && !c.el.dom.parentElement.closest(".x-grid-view")).map((c) => c.el.dom.getBoundingClientRect().bottom); // not what a list has scrolled away
     const used = win.el.dom.offsetHeight - card.el.dom.offsetHeight, want = Math.round(Math.max(...bottoms) - top + 18 + (win.el.dom.querySelector(".pt-dlg-adv") ? (multi ? 43 : 33) : 0) + used), max = Ext.getBody().getHeight() - 48, h = Math.min(Math.max(want, multi ? 480 : 300), max);
     card.toggleCls("pt-tall", !multi && want > max); win.toggleCls("pt-scrolls", !multi && want > max);
     if (multi) card.query("inputpanel").find((p) => p.isVisible(true))?.toggleCls("pt-squeeze", want > max); // only the form scrolls, not the list // more than the page can show: the step scrolls
-    if (!multi && card.query("tablepanel").some((t) => !t.floating && !t.pickerField && t.isVisible(true) && (t.ownerCt === card || t.flex))) { if (win.height !== 600) { win.setHeight(600); win.center(); } return; }
-    if (Number.isFinite(h) && Math.abs(h - win.getHeight()) > 1) { win.setHeight(h); win.center(); }
+    if (!multi && card.query("tablepanel").some((t) => !t.floating && !t.pickerField && t.isVisible(true) && (t.ownerCt === card || t.flex))) { if (win.height !== 600) win.setHeight(600); return; }
+    if (Number.isFinite(h) && Math.abs(h - win.getHeight()) > 1) win.setHeight(h);
   });
-  tabs.on("tabchange", () => [0, 150].forEach((ms) => setTimeout(fit, ms))); win.on("afterrender", () => setTimeout(fit, 0)); win.on("resize", () => setTimeout(fit, 30), null, { single: true });
+  const decide = () => attempt("wizard", () => [win, ...win.query("component")].forEach((c) => c.getViewModel?.()?.notify())); // Proxmox hides fields a moment after the step opens; ask it to do so now
+  const settle = () => { decide(); fit(); fit(); requestAnimationFrame(fit); setTimeout(fit, 150); }; // before the next paint, so the step and its height change together. Twice: a new height can move fields
+  tabs.on("tabchange", settle);
+  win.on("show", settle, null, { single: true }); win.on("resize", () => setTimeout(fit, 30), null, { single: true });
   win.query("pveTagEditContainer").forEach((t) => t.on("resize", () => setTimeout(() => { fit(); if (t.el.contains(document.activeElement)) t.el.dom.scrollIntoView({ block: "nearest" }); }, 0)));
-  const cb = win.query("checkbox").find((c) => c.hasCls("pt-dlg-adv")); cb?.on("change", () => [20, 170].forEach((ms) => setTimeout(fit, ms)));
+  const cb = win.query("checkbox").find((c) => c.hasCls("pt-dlg-adv")); cb?.on("change", () => { requestAnimationFrame(fit); setTimeout(fit, 170); });
 }
 
 /** Per-dialog field wording and order, applied once Proxmox has built its fields. */
@@ -229,20 +247,36 @@ export function installDialogs() {
   patch(PVE.form.VMCPUFlagSelector, (g) => {
     const tip = (v, m) => { if (v) m.tdAttr = `data-qtip="${Ext.htmlEncode(Ext.htmlEncode(v))}"`; return Ext.htmlEncode(v ?? ""); };
     const set = { state: { width: 216 }, name: { width: 120 }, description: { tdCls: "pt-clamp", renderer: tip }, "supported-on": { text: "Nodes", flex: undefined, width: 84 } };
-    g.columns = g.columns.map((c) => ({ ...c, ...set[c.dataIndex] }));
+    g.height = 236; g.columns = g.columns.map((c) => ({ ...c, ...set[c.dataIndex] }));
   });
   patch(Ext.form.Label, (l) => { if ((l.reference ?? l.itemId) === "cpuFlagsLabel") { l.text = sentence(l.text.replace(/:$/, "")); l.cls = `${l.cls ?? ""} pt-label`; } });
   patch(Ext.form.RadioGroup, (g) => { if (g.height === "15px") g.height = undefined; });
   for (const cls of [Ext.form.field.Base, Ext.form.FieldContainer]) patch(cls, (f) => { if (f.fieldLabel) f.fieldLabel = sentence(String(f.fieldLabel).replace(/:$/, "")); f.labelSeparator = ""; });
 
-  const box = Ext.window.MessageBox.prototype, show = box.show; // Ext.Msg itself does not exist yet this early
+  // Ext.Msg itself does not exist yet this early
+  // Kumo leaves 4px between a field and its list.
+  const picker = Ext.form.field.Picker.prototype, align = picker.doAlign;
+  picker.doAlign = function () {
+    align.apply(this, arguments); attempt("list", () => {
+      const list = this.picker, field = this.triggerWrap.getRegion(), top = list.el.getY(), above = top < field.top, next = above ? field.top - 4 - list.getHeight() : field.bottom + 4;
+      if (above ? next >= 0 : next + list.getHeight() <= innerHeight) { list.el.setY(next); list.y += next - top; }
+    });
+  };
+
+  const box = Ext.window.MessageBox.prototype, show = box.show;
   box.show = function (cfg) {
-    if (!this.rendered) attempt("message", () => { this.addCls("pt-dlg pt-msg"); this.padding = 6; this.bodyPadding = "2 18 18 18"; this.minWidth = 440; this.border = false; this.shadow = false; if (this.topContainer) this.topContainer.padding = 0; });
-    const r = show.apply(this, arguments); attempt("message", () => {
-      if (typeof this.title === "string") this.setTitle(titleOf(this.title));
-      if (this.iconComponent?.isVisible()) { this.iconComponent.hide(); this.center(); }
-      const text = strip(this.msg?.value ?? this.msg?.html ?? cfg?.msg ?? cfg?.message), danger = DANGER_TEXT.test(text) || cfg?.icon === Ext.Msg.WARNING;
-      (this.msgButtons ?? []).forEach((b) => { const id = b.itemId; b.setText(sentence(strip(b.text))); b.removeCls("pt-dlg-danger"); b.addCls(/yes|ok/.test(id) ? "pt-dlg-primary" : "pt-dlg-cancel"); if (id === "yes" && danger) b.addCls("pt-dlg-danger"); });
+    if (!this.rendered) attempt("message", () => { this.addCls("pt-dlg pt-msg"); this.padding = 6; this.bodyPadding = "2 18 18 18"; this.border = false; this.shadow = false; if (this.topContainer) this.topContainer.padding = 0; });
+    if (Ext.isObject(cfg)) { cfg = { width: 448, minHeight: 1, ...cfg }; if ((cfg.wait || cfg.progress) && !cfg.title) { cfg.title = cfg.message ?? cfg.msg; delete cfg.message; delete cfg.msg; } } // "Please wait" is the title, the bar sits below it
+    const r = show.call(this, cfg); attempt("message", () => {
+      const html = String(this.msg?.value ?? this.msg?.html ?? cfg?.msg ?? cfg?.message ?? "").trim(), text = strip(html), danger = DANGER_TEXT.test(text) || cfg?.icon === Ext.Msg.WARNING;
+      const buttons = (this.msgButtons ?? []).filter((b) => !b.hidden), yesNo = buttons.length === 2 && buttons.every((b) => /yes|no/.test(b.itemId)), ask = yesNo ? question(html) : null;
+      if (ask?.title && strip(this.title) === strip(gettext("Confirm"))) { this.setTitle(ask.title); if (ask.rest) this.msg.setHtml(ask.rest); else this.msg.hide(); }
+      else if (typeof this.title === "string") this.setTitle(titleOf(this.title));
+      this.iconComponent?.hide();
+      const bar = this.progressBar, busy = !!bar && !bar.hidden; if (busy) { bar.setMargin(cfg?.wait ? "8 0 0 0" : 0); this.setTitle(strip(this.title).replace(/\.{3}$/, "…")); } this.toggleCls("pt-msg-busy", busy); this.toggleCls("pt-msg-wait", busy && !!cfg?.wait);
+      this.toggleCls("pt-msg-bare", !!this.promptContainer?.items.items.every((c) => c.hidden)); this.updateLayout();
+      buttons.forEach((b) => { const id = b.itemId, word = ask?.verb && (id === "yes" ? ask.verb : gettext("Cancel")); b.setText(word || sentence(strip(b.text))); b.removeCls("pt-dlg-danger"); b.addCls(/yes|ok/.test(id) ? "pt-dlg-primary" : "pt-dlg-cancel"); if (id === "yes" && danger) b.addCls("pt-dlg-danger"); });
+      this.center();
     }); return r;
   };
 }

@@ -52,13 +52,13 @@ export function mountShell(ws) {
     account();
     const icons = [["ph:gear-six", /setting/i], ["ph:key", /password/i], ["ph:shield", /TFA|factor/i], ["ph:sun", /theme/i], ["ph:translate", /language/i], ["ph:sign-out", /log ?out/i]];
     const order = (user?.menu ? user.getMenu().items.items : []);
-    on(foot.el.dom.querySelector(".pt-account"), "click", (e) => openMenu(e.currentTarget, order.filter(visible).map((i, n) => !i.isXType("menuseparator") && strip(i.text) ? { icon: (icons.find(([, r]) => r.test(i.text)) ?? icons[n])?.[0] ?? "ph:gear-six", label: sentence(strip(i.text)), run: runItem(i) } : "-"), { side: "top" }));
+    on(foot.el.dom.querySelector(".pt-account"), "click", (e) => openMenu(e.currentTarget, order.filter(visible).map((i, n) => !i.isXType("menuseparator") && strip(i.text) ? { icon: (icons.find(([, r]) => r.test(i.text)) ?? icons[n])?.[0] ?? "ph:gear-six", label: sentence(strip(i.text)), run: runItem(i) } : "-"), { side: "top", fill: true }));
     const docs = q("proxmoxHelpButton", north)[0]; on(foot.el.dom.querySelector("[data-docs]"), "click", () => (docs ? run(docs)() : open("/pve-docs/", "_blank")));
   });
   whenRendered(viewRow, () => {
     view(); selview.on("change", view);
     on(viewRow.el.dom.querySelector("[data-view]"), "click", (e) => openMenu(e.currentTarget, selview.getStore().getRange().map((r) => ({
-      label: sentence(r.get("value")), on: r.get("key") === selview.getValue(), run: () => { selview.select(r); selview.fireEvent("select", selview, r); } }))));
+      label: sentence(r.get("value")), on: r.get("key") === selview.getValue(), run: () => { selview.select(r); selview.fireEvent("select", selview, r); } })), { fill: true }));
     on(viewRow.el.dom.querySelector("[data-gear]"), "click", () => run(gear)());
   });
   Ext.override(ws, { updateUserInfo() { this.callParent(arguments); account(); }, updateVersionInfo() { this.callParent(arguments); version(); } });
@@ -84,7 +84,7 @@ function mountTree(tree) {
     const d = rec.data, status = statusOf(d), full = d.type === "storage" && d.maxdisk > 0 ? `${Math.floor((d.disk / d.maxdisk) * 100)}%` : "";
     if (!resourceName(d)) return stock ? stock.apply(this, arguments) : v;
     const tags = d.tags ? `<span class="pt-tags">${PVE.Utils.renderTags(d.tags, PVE.UIOptions.tagOverrides)}</span>` : "";
-    return `<span class="pt-node ${status ?? ""}">${icon(resourceIcon(d))}<span class="name">${esc(resourceName(d))}</span>${tags}${d.lock ? icon("ph:lock-simple", 12) : ""}<span class="meta">${isGuest(d) ? d.vmid : full}${status ? dot(status, d.type === "node" && status === "on" ? "Online" : statusText[status]) : '<i class="pt-dot none"></i>'}</span></span>`;
+    return `<span class="pt-node ${status ?? ""}">${icon(resourceIcon(d))}<span class="name">${esc(resourceName(d))}</span>${rec.isExpandable() ? `<i class="x-tree-expander pt-caret">${icon("ph:caret-right", 12)}</i>` : ""}${tags}${d.lock ? icon("ph:lock-simple", 12) : ""}<span class="meta">${isGuest(d) ? d.vmid : full}${status ? dot(status, d.type === "node" && status === "on" ? "Online" : statusText[status]) : '<i class="pt-dot none"></i>'}</span></span>`;
   };
   tree.getView().refresh();
   // A single machine starts with its guests in view, so the list is never an empty column.

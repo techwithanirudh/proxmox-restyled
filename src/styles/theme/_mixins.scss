@@ -12,7 +12,7 @@ $mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 @mixin outline { background: var(--base); box-shadow: var(--ring), var(--lift); color: var(--text); &:hover { background: var(--tint); } }
 @mixin press { transition: transform .16s var(--ease), background-color .12s, opacity .12s; &:active { transform: scale(.98); } }
-@mixin focus { outline: 2px solid var(--focus); outline-offset: 2px; }
+@mixin focus { outline: 2px solid var(--brand); outline-offset: 0; }
 @mixin squircle { border-radius: 5px; @supports (corner-shape: squircle) { border-radius: 10px; corner-shape: squircle; } }
 @mixin switch($w, $h) {
   position: relative; display: inline-block; vertical-align: middle; width: $w; height: $h; @include squircle; background: var(--switch-off); box-shadow: 0 0 0 1px var(--switch-off-ring); transition: background-color .15s;

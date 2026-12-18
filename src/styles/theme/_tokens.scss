@@ -14,5 +14,5 @@
   --text: oklch(.97 0 0); --subtle: oklch(.708 0 0); --inactive: oklch(.439 0 0); --placeholder: oklch(.556 0 0); --text-danger: oklch(.704 .191 22.216); --text-warning: oklch(.75 .183 55.934); --text-success: oklch(.905 .093 164.15);
   --switch: oklch(.546 .245 262.881); --switch-ring: oklch(.623 .214 259.815); --switch-thumb: oklch(.809 .105 251.813); --switch-thumb-off: oklch(.17 0 0); --switch-off: oklch(.371 0 0); --switch-off-ring: oklch(.439 0 0); --badge: oklch(.269 0 0); --badge-text: oklch(.922 0 0); --grid: rgb(200 200 200 / .16); --mask: oklch(.1 0 0 / .8);
 }
-:root { @include light; --ease: cubic-bezier(.23, 1, .32, 1); --ring: 0 0 0 1px var(--line); --ring-fill: 0 0 0 1px var(--fill); color-scheme: light; }
+:root { @include light; --ease: cubic-bezier(.23, 1, .32, 1); --ring: 0 0 0 1px var(--line); --ring-fill: 0 0 0 1px var(--fill); --ring-focus: 0 0 0 1.5px color-mix(in oklab, var(--focus) 50%, transparent); color-scheme: light; }
 :root[data-mode="dark"] { @include dark; color-scheme: dark; }

@@ -8,11 +8,14 @@
 .pt-side-foot > div { box-sizing: border-box; height: 48px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0 11px; background: var(--canvas); }
 .pt .pt-side .x-tree-view {
   .x-grid-item { background: none; border-radius: 8px; margin-bottom: 1px; display: block; width: 100% !important; tbody, tr, td { display: block; width: 100% !important; } }
-  .x-grid-item-over { background: var(--row-over); } .x-grid-item-selected { background: var(--row-on); } .x-grid-item-over, .x-grid-item-selected { color: var(--text); }
-  .x-grid-cell-inner { display: flex; align-items: center; height: 34px; min-height: 0; padding: 0 15px 0 5px; box-sizing: border-box; @include type(13px, 500, 18.5714px); }
-  .x-tree-icon { display: none; } .x-tree-elbow, .x-tree-elbow-end { display: block; width: 20px !important; } .x-tree-elbow-img { width: 20px; height: 20px; margin: 0; flex: none; background: none; }
-  .x-tree-elbow-plus, .x-tree-elbow-end-plus, .x-tree-expander { display: block; position: relative; width: 20px; &::before { content: ""; position: absolute; inset: 4px 8px 4px 0; @include icon(caret-right, 12px, var(--subtle)); transition: transform .15s var(--ease); } }
-  .x-grid-tree-node-expanded .x-tree-expander::before { transform: rotate(90deg); }
-  .x-tree-node-text { flex: 1; min-width: 0; padding: 0; line-height: 18.5714px; }
+  .x-grid-item-over, .x-grid-item-selected { background: none; color: var(--text); }
+  .x-grid-cell-inner { display: flex; align-items: center; height: 34px; min-height: 0; padding: 0; box-sizing: border-box; @include type(13px, 500, 18.5714px); }
+  // Like Cloudflare's: each level hangs off a line under its parent's icon, and the highlight starts at that level.
+  .x-tree-icon, .x-tree-elbow-img { display: none; }
+  .x-tree-elbow-empty, .x-tree-elbow-line { display: block; position: relative; flex: none; width: 24px; height: 34px; margin: 0; background: none; &::after { content: ""; position: absolute; inset: 0 auto -1px 18px; width: 1px; background: var(--line); } }
+  .x-tree-node-text { flex: 1; min-width: 0; height: 34px; padding: 0 12px 0 10px; border-radius: 8px; box-sizing: border-box; }
+  .x-grid-item-over .x-tree-node-text { background: var(--row-over); } .x-grid-item-selected .x-tree-node-text { background: var(--row-on); }
+  .pt-caret { background: none; display: flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 34px; margin: 0 -8px 0 -6px; opacity: .4; transition: opacity .15s; .pt-i { transition: transform .15s var(--ease); } } .x-grid-item-over .pt-caret { opacity: 1; }
+  .x-grid-tree-node-expanded .pt-caret .pt-i { transform: rotate(90deg); }
 }
-.pt-node { display: flex; align-items: center; gap: 8px; min-width: 0; > .pt-i { opacity: .4; } .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .meta { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--subtle); font-variant-numeric: tabular-nums; @include type(12px, 400, 16px); } &.off { .name { color: var(--subtle); } > .pt-i { opacity: .25; } } }
+.pt-node { display: flex; height: 100%; align-items: center; gap: 8px; min-width: 0; > .pt-i { opacity: .4; } .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .meta { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--subtle); font-variant-numeric: tabular-nums; @include type(12px, 400, 16px); } &.off { .name { color: var(--subtle); } > .pt-i { opacity: .25; } } }

@@ -1,7 +1,7 @@
 @use "../theme/mixins" as *;
 // Kumo's DatePicker: 32px days in 36px columns, month on the left, arrows on the right.
 .pt {
-  .x-datepicker, .x-monthpicker { box-sizing: border-box; width: 276px !important; height: auto !important; margin-top: 4px; padding: 12px; background: var(--base); border: 0; border-radius: 12px; box-shadow: var(--ring), var(--float); outline: none; > div:not(.x-monthpicker) { width: auto !important; } }
+  .x-datepicker, .x-monthpicker { box-sizing: border-box; width: 276px !important; height: auto !important; padding: 12px; background: var(--base); border: 0; border-radius: 12px; box-shadow: var(--ring), var(--float); outline: none; > div:not(.x-monthpicker) { width: auto !important; } }
   .x-datepicker-header { display: flex; align-items: center; height: 32px; margin-bottom: 12px; padding: 0; background: none; }
   .x-datepicker-month { order: 0; flex: 1; padding: 0 2px; text-align: left; .x-btn { height: 32px; background: none; box-shadow: none; border: 0; width: auto !important; .x-btn-button, .x-btn-inner { padding: 0; width: auto !important; } .x-btn-inner { color: var(--text); @include type(14px, 500, 32px); } .x-btn-wrap { width: auto !important; &::after { display: none; } } &:hover .x-btn-inner { color: var(--subtle); } } }
   .x-datepicker-arrow { position: relative; order: 1; inset: auto !important; width: 32px; height: 32px; margin: 0 0 0 4px; background: none; border-radius: 6px; opacity: 1; cursor: pointer; &::after { content: ""; position: absolute; inset: 0; margin: auto; @include icon(caret-right, 16px, var(--text)); } &:hover { background: var(--tint); } } .x-datepicker-prev::after { transform: scaleX(-1); }

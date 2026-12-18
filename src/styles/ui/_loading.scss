@@ -4,7 +4,9 @@
 :root { --loader: #{ring("737373")}; } :root[data-mode="dark"] { --loader: #{ring("a1a1a1")}; }
 @keyframes pt-wait { from { opacity: 0; } }
 .pt {
-  .x-mask { background: var(--mask); opacity: 1; }
+  .x-mask { background: var(--mask); opacity: 1; } .x-window { --mask: color-mix(in oklab, var(--base), transparent 20%); }
+  // Ext lays the same mask over a group of fields that is switched off. Fading the fields is enough.
+  .x-container.x-item-disabled:not(.x-panel) > .x-mask { background: none; cursor: not-allowed; } .x-container.x-item-disabled:not(.x-panel) > .x-box-inner { opacity: .5; }
   .x-mask-msg { position: absolute; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%); background: var(--base); border: 0; border-radius: 8px; box-shadow: var(--ring), var(--float); padding: 12px 16px; .x-mask-msg-inner, .x-mask-msg-text { background: none; padding: 0; border: 0; color: var(--text); @include type(14px); } }
   // Most pages answer within a moment. Only a wait someone would notice gets a spinner, and the page itself stays as it is.
   .x-mask.pt-load { background: none; animation: pt-wait .2s ease .3s backwards; }

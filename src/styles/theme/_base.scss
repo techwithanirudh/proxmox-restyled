@@ -14,7 +14,6 @@ html.pt, html.pt body, html.pt .x-body { background: var(--canvas); color: var(-
 .pt-i { flex: none; display: block; }
 .pt .dim { opacity: .6; }
 :where(.pt) :where(button, input) { font: inherit; letter-spacing: inherit; } :where(.pt) a { color: var(--brand); }
-.pt :focus-visible { outline-offset: 2px; }
 // The browser also shows its ring after a shortcut such as a reload or a screenshot. Only moving with the keyboard asks for one.
 html.pt:not(.pt-keys) :is(:focus-visible:not(input, textarea), .x-form-checkbox) { outline: none !important; }
 .pt *, .pt *::before { scrollbar-width: thin; scrollbar-color: var(--interact) transparent; }

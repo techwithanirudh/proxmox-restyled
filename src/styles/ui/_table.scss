@@ -53,3 +53,8 @@
 }
 .pt .x-column-header:focus-visible, .pt .x-grid-item:not(.x-grid-item-selected) .x-grid-cell:not(.x-grid-cell-treecolumn):focus-visible { @include focus; outline-offset: -4px; border-radius: 8px; } // clear of the rounded corner of the table
 .pt .x-action-col-icon.pmx-hidden { visibility: hidden; pointer-events: none; } // Proxmox means to hide these but leaves them clickable
+// Dragging a column: its name follows the pointer and a line shows where it will land.
+.pt {
+  .x-dd-drag-proxy, .x-dd-drag-proxy * { overflow: visible; } .x-dd-drag-proxy, .x-grid-col-dd { border: 0; background: none; .x-dd-drag-ghost { padding: 6px 10px; border: 0; border-radius: 6px; background: var(--base); box-shadow: var(--ring), var(--float); color: var(--text); opacity: 1; @include type(13px, 500, 20px); } .x-dd-drop-icon { display: none; } } .x-dd-drop-nodrop .x-dd-drag-ghost { color: var(--subtle); }
+  .x-col-move-top, .x-col-move-bottom { background: none; } .x-col-move-top::before { content: ""; position: absolute; left: 4px; top: 11px; width: 2px; height: 32px; border-radius: 1px; background: var(--brand); }
+}

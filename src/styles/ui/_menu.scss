@@ -1,6 +1,6 @@
 @use "../theme/mixins" as *;
 @mixin panel { background: var(--base); border: 0; border-radius: 8px; box-shadow: var(--ring), var(--float); }
-[data-mode="dark"] { .pt-menu, .x-menu { background: var(--control); } }
+[data-mode="dark"] { .pt-menu, .x-menu, .x-boundlist, .x-grid.x-layer, .x-datepicker { background: var(--control); } } // one step lighter than a dialog, where a shadow alone does not show
 .pt-menu {
   position: fixed; z-index: 100000; box-sizing: border-box; min-width: 144px; padding: 6px; max-height: calc(100vh - 16px); overflow: hidden auto; outline: none; color: var(--text); @include panel; @include type(14px, 400, 21px);
   transition: opacity .15s var(--ease), transform .15s var(--ease); @starting-style { opacity: 0; transform: scale(.97); }
@@ -22,10 +22,17 @@
   .x-menu-item-link:has(> .x-menu-item-checkbox) { position: relative; padding-left: 32px; } .x-menu-item-checkbox { position: absolute; left: 8px; top: 0; bottom: 0; margin: auto 0; width: 14px; height: 14px; background: none !important; &::before { content: ""; display: none; } } .x-menu-item-checked .x-menu-item-checkbox::before { display: block; margin: 1px; @include icon(check-bold, 12px, var(--text)); }
   .x-menu-item-separator { background: var(--hairline); border: 0; height: 1px; margin: 4px -4px; padding: 0; } .x-menu-item-arrow-default { position: static; margin-left: auto; width: 12px; height: 12px; background: none; &::before { content: ""; display: block; @include icon(caret-right, 12px, var(--subtle)); } }
   // Pickers that are tables: storage, node, file.
-  .x-grid.x-layer { @include panel; overflow: hidden; margin-top: 4px; .x-grid-header-ct, .x-column-header { background: var(--base); } .x-column-header-inner, .x-grid-cell-inner { padding-left: 8px; padding-right: 8px; } .x-column-header-first .x-column-header-inner, .x-grid-cell-first .x-grid-cell-inner { padding-left: 14px; } .x-grid-empty { padding: 12px 14px; color: var(--subtle); @include type(14px, 400, 21px); } .x-grid-item-selected .x-grid-cell, .x-grid-item-over .x-grid-cell { background: var(--tint); } }
+  .x-grid.x-layer {
+    @include panel; overflow: hidden; .x-panel-body, .x-grid-view, .x-column-header { background: none; } .x-grid-header-ct { background: linear-gradient(var(--line), var(--line)) bottom / 100% 1px no-repeat; }
+    .x-column-header-inner { padding-left: 8px; padding-right: 8px; } .x-column-header-text { font-size: 13px; } .x-column-header-first .x-column-header-inner, .x-grid-cell-first .x-grid-cell-inner { padding-left: 14px !important; }
+    .x-grid-item, .x-grid-item .x-grid-cell { background: none; } .x-grid-cell { position: relative; } .x-grid-cell-inner { position: relative; padding-left: 8px; padding-right: 8px; }
+    // One rounded highlight across the cells. On the row itself it would collapse the table.
+    :is(.x-grid-item-selected, .x-grid-item-over) .x-grid-cell { &::before { content: ""; position: absolute; inset: 4px 0; background: var(--tint); } &.x-grid-cell-first::before { left: 4px; border-radius: 6px 0 0 6px; } &.x-grid-cell-last::before { right: 4px; border-radius: 0 6px 6px 0; } &.x-grid-cell-first.x-grid-cell-last::before { border-radius: 6px; } }
+    .x-grid-empty { padding: 6px 8px; color: var(--subtle); @include type(14px, 400, 21px); }
+  }
   .pt-search { .x-panel-body, .x-grid-view, .x-grid-item { background: none; } .x-grid-cell-inner { padding: 0 !important; min-height: 0; } .x-grid-item .x-grid-cell { background: none !important; } .x-grid-item-over .pt-hit, .x-grid-item-selected .pt-hit { background: var(--tint); } .x-grid-empty { padding: 6px 8px !important; } }
   .pt-hit { display: flex; align-items: center; gap: 8px; height: 33px; box-sizing: border-box; padding: 0 8px; border-radius: 6px; cursor: pointer; color: var(--text); @include type(14px, 400, 21px); .pt-i { flex: none; color: var(--subtle); } b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; } .meta, .end { color: var(--subtle); } .end { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; > i { flex: none; width: 6px; } } }
-  .x-boundlist { @include panel; padding: 6px; margin-top: 4px; } .x-boundlist-item { @include type(14px, 400, 21px); color: var(--text); padding: 6px 8px; border: 0; border-radius: 6px; } .x-boundlist-item-over, .x-boundlist-selected { background: var(--tint); }
+  .x-boundlist { @include panel; padding: 6px; } .x-boundlist-item { @include type(14px, 400, 21px); color: var(--text); padding: 6px 8px; border: 0; border-radius: 6px; } .x-boundlist-item-over, .x-boundlist-selected { background: var(--tint); }
   .x-shadow, .x-css-shadow { display: none !important; }
   .x-tip { background: var(--base); border: 0; border-radius: 6px; box-shadow: var(--ring), var(--float); padding: 6px 10px; transition: opacity .15s var(--ease); @starting-style { opacity: 0; } .x-tip-body, .x-tip-header-title { color: var(--text); @include type(14px, 400, 20px); padding: 0; } .x-tip-body { background: none; min-height: 0; } .x-tip-anchor { display: none; } } // Kumo's Tooltip
 }

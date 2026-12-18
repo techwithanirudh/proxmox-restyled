@@ -8,7 +8,7 @@ export const closeMenu = () => close();
  * Kumo dropdown menu. items: { label, icon?, run, danger?, off?, on? } or "-".
  * Arrow keys, Home, End, Escape and typing a letter work like a native menu.
  */
-export function openMenu(anchor, items, { align = "start", side = "bottom", offset = 8 } = {}) {
+export function openMenu(anchor, items, { align = "start", side = "bottom", offset = 8, fill = false } = {}) {
   if (close.anchor === anchor) return close();
   close();
   const clean = items.filter(Boolean).filter((it, i, a) => it !== "-" || (i > 0 && i < a.length - 1 && a[i - 1] !== "-"));
@@ -25,6 +25,7 @@ export function openMenu(anchor, items, { align = "start", side = "bottom", offs
     el.append(row);
   }
   document.body.append(el);
+  if (fill) { const row = anchor.parentElement, pad = getComputedStyle(row); el.style.width = `${row.clientWidth - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight)}px`; } // as wide as the row its button sits in
   const r = anchor.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
   const up = side === "top" || (r.bottom + offset + h > innerHeight - 8 && r.top > h);
   el.style.left = `${Math.max(8, Math.min(align === "end" ? r.right - w : r.left, innerWidth - w - 8))}px`;
