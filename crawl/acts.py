@@ -1,0 +1,32 @@
+"""acts.py <run> <acts.js> [light|dark] [regex]: does real work through the interface on a TEST server and checks the result with the API.
+Each act is [name, async (t) => {...}]; t presses, fills and reads like a person would. Needs PT_HOST and PT_PW (a file)."""
+import json, os, sys, re
+sys.argv, argv = [sys.argv[0], sys.argv[1], *([sys.argv[3]] if len(sys.argv) > 3 else [])], sys.argv
+import crawl as K
+only = argv[4] if len(argv) > 4 else ""; acts = open(argv[2]).read(); names = [n for n in re.findall(r'^\s*\["([^"]+)", async', acts, re.M) if re.search(only, n)]
+head = "".join(f"const {k}={json.dumps(v)};" for k, v in K.const.items()) + "const LIMIT=100000,JOBS=[];" + open(K.H + "/driver.js").read().split("const SEEN")[0].replace("free: false", "free: true")
+lib = r"""
+const t = {
+  m, sleep, ev, shot,
+  go: async (rid, tab) => { await ev(() => CR.shut()); await ev(([r, k]) => CR.go(r, k), [rid, tab]); await sleep(300); },
+  api: (p, o = {}) => ev(([p, o]) => new Promise((ok) => Proxmox.Utils.API2Request({ url: p, method: o.method || "GET", params: o.params, success: (r) => ok(r.result.data), failure: (r) => ok({ error: r.htmlStatus }) })), [p, o]),
+  press: async (text, n = 0) => { for (let i = 0; i < 20; i++) { const p = await ev(([x, n]) => { const w = CR.win(); const c = CR.controls(w ? w.el.dom : undefined).filter((c) => c.t === x)[n]; if (!c || c.dis) return null; c.e.scrollIntoView({ block: "nearest" }); const r = c.e.getBoundingClientRect(); return { x: r.left + Math.min(r.width / 2, 60), y: r.top + r.height / 2 }; }, [text, n]); if (p) { await m.mouse.click(p.x, p.y); await sleep(350); return; } await sleep(250); } throw Error(`no button "${text}": ` + JSON.stringify(await ev(() => { const w = CR.win(); return CR.controls(w ? w.el.dom : undefined).map((c) => c.t + (c.dis ? " (off)" : "")); }))); },
+  item: async (text) => { const p = await ev((x) => CR.item(x), text); if (!p) throw Error(`no menu item "${text}": ` + JSON.stringify(await ev(() => CR.items()))); await m.mouse.click(p.x, p.y); await sleep(600); },
+  row: async (text, button = "left") => { for (let i = 0; i < 16; i++) { const p = await ev((x) => { const w = CR.win(); for (const g of w ? w.query("tablepanel").filter((g) => g.isVisible(true)) : CR.grids()) { const r = g.getStore().getRange().find((r) => JSON.stringify(r.data, (k, v) => (v instanceof Object && v.isComponent ? 0 : v)).includes(x)); const e = r && g.getView().getNode(r); if (e) { e.scrollIntoView({ block: "nearest" }); const b = e.getBoundingClientRect(); return { x: b.left + Math.min(60, b.width / 3), y: b.top + Math.min(18, b.height / 2) }; } } }, text); if (p) { await m.mouse.click(p.x, p.y, { button }); await sleep(350); return; } await sleep(300); } throw Error(`no row with "${text}"`); },
+  fill: async (o) => { const bad = await ev(async (o) => { const w = CR.win(), bad = []; if (!w) return ["no window"]; for (const [k, v] of Object.entries(o)) { const f = w.query("field").filter((f) => f.name === k || f.itemId === k || f.reference === k || f.fieldLabel === k || f.boxLabel === k); const x = f.find((f) => f.isVisible(true) && !f.isDisabled()) ?? f[0]; if (!x) { bad.push(k); continue; } x.setValue(v); await CR.w(220); } return bad; }, o); if (bad.length) throw Error("no field " + bad + " in " + JSON.stringify(await ev(() => CR.win()?.query("field").filter((f) => f.isVisible(true)).map((f) => f.name || f.fieldLabel || f.boxLabel)))); },
+  type: async (k, v) => { const p = await ev((k) => { const f = CR.win().query("field").find((f) => (f.name === k || f.fieldLabel === k) && f.isVisible(true)); const r = (f.inputEl ?? f.el).dom.getBoundingClientRect(); return { x: r.left + 20, y: r.top + r.height / 2 }; }, k); await m.mouse.click(p.x, p.y, { clickCount: 3 }); await m.keyboard.type(v, { delay: 15 }); await sleep(250); },
+  submit: async (wait = 15000) => { const p = await ev(() => CR.submit()); if (!p) throw Error("submit is off: " + JSON.stringify(await ev(() => CR.win()?.query("field").filter((f) => f.isVisible(true) && f.isValid && !f.isValid()).map((f) => [f.name || f.fieldLabel, f.getErrors?.()])))); const n = await ev(() => CR.wins().length); await m.mouse.click(p.x, p.y); const t0 = Date.now(); while (Date.now() - t0 < wait) { await sleep(250); const s = await ev((n) => { const x = CR.win(); return { n: CR.wins().length, err: x === Ext.Msg && /error/i.test(x.title) ? x.el.dom.innerText.slice(0, 300) : null, valid: x?.valid }; }, n); if (s.err) throw Error("server said: " + s.err); if (s.n < n) { await sleep(400); return true; } if (s.n > n) return "opened"; } return "still open"; },
+  yes: async () => { const x = await ev(() => [CR.win()?.title, CR.win()?.el.dom.innerText.slice(0, 200)]); await t.submit(); return x; },
+  task: async (max = 60000) => { const t0 = Date.now(); let r; while (Date.now() - t0 < max) { const x = await t.api("/cluster/tasks"); r = [...x].sort((a, b) => b.starttime - a.starttime)[0]; if (r?.status) return r.type + " " + r.status; await sleep(700); } return r?.type + " still running"; },
+  win: () => ev(() => CR.win() && { title: String(CR.win().title), text: CR.win().el.dom.innerText.slice(0, 400) }), shut: () => ev(() => CR.shut()),
+  want: (ok, what) => { if (!ok) throw Error("not so: " + what); },
+};
+"""
+todo = list(names)
+while todo:
+    js = head + "await boot();" + lib + "const ACTS = [" + acts + "\n];" + f"""for (const [name, run] of ACTS) {{ if (!{json.dumps(todo)}.includes(name)) continue; if (left() < 25000) break; const t1 = Date.now(); let bad = "", back; await ev(() => {{ window.__errs = []; }}); try {{ back = await run(t); }} catch (e) {{ bad = String(e?.message ?? e).slice(0, 700); }} let found = [], errs = []; try {{ found = await ev(() => AUDIT()); errs = await ev(() => window.__errs); }} catch {{}} await shot(name); say({{ act: name, bad, back: back === undefined ? null : back, found, errs, ms: Date.now() - t1 }}); }} await closeTab(m);"""
+    res = K.repl(js, "Proxmox actions"); did = [r["act"] for r in res if "act" in r]
+    for r in res:
+        if "act" in r: K.log.write(json.dumps(r) + "\n"); print(("FAIL " if r["bad"] or r["errs"] else "ok   ") + r["act"], f"{r['ms']/1000:.0f}s", r["bad"], json.dumps(r["back"])[:260] if r["back"] else "", *[("JS: " + e[:400]) for e in r["errs"]], *[f"[{f['type']} {f['what'][:60]} «{f['text'][:30]}» {f['note'][:60]}]" for f in r["found"]], flush=True)
+        elif "fatal" in r: print("FATAL", r["fatal"][:600], flush=True)
+    K.log.flush(); todo = [n for n in todo if n not in did] if did else todo[1:]

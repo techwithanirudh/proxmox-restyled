@@ -49,7 +49,16 @@ npm run watch
 
 `crawl/` opens every page, menu and dialog on a test server and reports layout faults. It blocks requests that would change something, but point it at a test server anyway.
 
-Every push to `main` publishes a new version.
+### Releases
+
+A push to `main` only checks that the script builds. A version tag publishes it: a GitHub release with the script attached, and the install page that Tampermonkey updates from.
+
+```sh
+npm run release -- patch        # or minor, or a version number
+npm run release -- back v0.2.0  # publish an older version again, under a new number
+```
+
+Write what changed under Unreleased in [CHANGELOG.md](CHANGELOG.md) first.
 
 ## License
 
