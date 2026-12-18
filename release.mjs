@@ -26,16 +26,16 @@ if (a <= b) stop(`${next} is not newer than ${pkg.version}, so nobody would get 
 let notes = section("Unreleased");
 if (what === "back") {
   git("rev-parse", "--verify", `${arg}^{commit}`);
-  git("rm", "-rq", "src"); git("checkout", arg, "--", "src", "build.mjs", "package.json", "package-lock.json");
+  git("rm", "-rq", "src"); git("checkout", arg, "--", "src", "package.json", "package-lock.json");
   notes = `Goes back to ${arg}.`;
 } else if (!notes) stop("Write what changed under Unreleased in CHANGELOG.md.");
 
 for (const f of ["package.json", "package-lock.json"]) {
   const d = JSON.parse(readFileSync(f)); d.version = next; if (d.packages) d.packages[""].version = next;
-  if (f === "package.json") d.scripts = { ...d.scripts, ...pkg.scripts };
+  d.name = pkg.name; if (d.packages) d.packages[""].name = pkg.name; if (f === "package.json") d.scripts = { ...d.scripts, ...pkg.scripts };
   writeFileSync(f, JSON.stringify(d, null, 2) + "\n");
 }
-writeFileSync("CHANGELOG.md", what === "back" ? log.replace(/^## /m, () => `## v${next}\n\n${notes}\n\n## `) : log.replace("## Unreleased\n", () => `## Unreleased\n\n## v${next}\n`));
+writeFileSync("CHANGELOG.md", what === "back" ? log.replace(/^## (?=v)/m, () => `## v${next}\n\n${notes}\n\n## `) : log.replace("## Unreleased\n", () => `## Unreleased\n\n## v${next}\n`));
 execFileSync("npm", ["run", "build"], { stdio: "inherit" });
 git("add", "-A"); git("commit", "-m", what === "back" ? `Release v${next}: go back to ${arg}` : `Release v${next}`);
 git("tag", "-a", `v${next}`, "-m", `v${next}`); git("push", "--atomic", "origin", "main", `v${next}`);

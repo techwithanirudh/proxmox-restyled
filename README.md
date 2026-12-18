@@ -1,9 +1,9 @@
-# proxmox-claudeslop
+# Proxmox Tweaks
 
 My personal tweaks to the Proxmox VE web interface, to make it nicer to look at.
 
 > [!WARNING]
-> **This is slop.** Claude wrote nearly all of it, for my own server and my own taste. It might break on your version, or after any Proxmox update. There is no support and no roadmap. Use it if you like it, and read the code first: it runs on the page that controls your server.
+> **This is a personal project.** Claude wrote nearly all of it, for my own server and my own taste. It might break on your version, or after any Proxmox update. There is no support and no roadmap. Use it if you like it, and read the code first: it runs on the page that controls your server.
 
 Not affiliated with Proxmox Server Solutions GmbH. "Proxmox" is their trademark.
 
@@ -12,7 +12,7 @@ Not affiliated with Proxmox Server Solutions GmbH. "Proxmox" is their trademark.
 ## Install
 
 1. Install [Tampermonkey](https://www.tampermonkey.net) or [Violentmonkey](https://violentmonkey.github.io).
-2. Open **[proxmox-tweaks.user.js](https://techwithanirudh.github.io/proxmox-claudeslop/proxmox-tweaks.user.js)** and confirm.
+2. Open **[proxmox-tweaks.user.js](https://techwithanirudh.github.io/proxmox-tweaks/proxmox-tweaks.user.js)** and confirm.
 3. Reload Proxmox.
 
 It runs on any `https://…:8006` address. If yours is on another port or behind a proxy, add the address under the script's settings.

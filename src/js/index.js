@@ -21,6 +21,7 @@ function start() {
 
   const install = () => {
     if (!window.Ext || !window.PVE) return show(); // not the main interface (mobile, or a proxy error page)
+    Ext.onReady(() => Ext.getBody().removeCls("x-keyboard-mode")); // ExtJS leaves it on for good, which puts its own focus colours on everything clicked; ours follow :focus-visible
     attempt("loading", installLoading); attempt("tables", installGrids); attempt("dialogs", installDialogs); attempt("tabs", installTabs); attempt("menus", installMenus); attempt("summary", installSummary); attempt("tags", installTags); attempt("search", installSearch); attempt("settings", installSettings); attempt("login", installLogin);
     if (PVE.ceph?.Install) Ext.override(PVE.ceph.Install, { width: 420 });
     Ext.override(PVE.panel.Config, { onAdd(page) { if (!page.isDocked) attempt("page", () => dressPage(this, page)); return this.callParent(arguments); } });

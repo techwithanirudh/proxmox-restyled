@@ -61,6 +61,8 @@
   .x-component[style*="tahoma"] { font: 12px/16px $mono !important; } // the task log; Proxmox scrolls it in 16px lines
   .x-window .x-form-item > .x-form-item-label:not(.x-form-item-label-top) { vertical-align: middle; }
   .x-window .pmx-hint { display: block; margin-bottom: 20px; padding: 8px 12px; border-radius: 8px; background: var(--warning-tint); color: var(--text-warning); @include type(13px, 400, 19px); .x-form-display-field { color: inherit; font-size: inherit; } }
+  .x-window-body > .x-autocontainer-outerCt > .x-autocontainer-innerCt > .pmx-hint:last-child { margin-bottom: 0; }
+  .x-window .x-form-layout-wrap { border-spacing: 0; }
   // grouped settings read as a quiet card with its name on top
   .x-fieldset { border: 1px solid var(--line); border-radius: 8px; background: none; padding: 12px 16px 0; } .x-fieldset-header { padding: 0 6px; .x-fieldset-header-text { color: var(--subtle); @include type(13px, 500, 18px); } } .x-fieldset-header .x-tool-toggle { @include icon(caret-down, 12px, var(--subtle)); margin-right: 4px; } .x-fieldset-collapsed .x-tool-toggle { transform: rotate(-90deg); }
   .x-window .x-fieldset, .x-window .x-fieldset-body { overflow: visible; }

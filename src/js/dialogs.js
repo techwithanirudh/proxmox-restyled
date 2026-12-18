@@ -5,6 +5,8 @@ import { say, sentence } from "./strings.js";
 const VERB = { Create: "Create", Add: "Add", Edit: "Edit", Remove: "Remove" };
 const ROLE = { cancel: /^(Cancel|No|Close|Abort)$/i, danger: /^(Stop|Remove|Destroy|Delete|Erase|Wipe|Reset|Rollback|Roll back|Force stop)\b/i };
 const DANGER_TEXT = /\b(stop|remove|destroy|delete|erase|wipe|rollback|data loss|permanently|reset)\b/i;
+/** These only show what was already made, so there is nothing to cancel. */
+const SHOWN = /\.(TokenShow|TfaRecoveryShow|PBSKeyShow|ClusterInfoWindow)$/;
 const selected = () => Ext.getCmp("content")?.items.getAt(0)?.pveSelNode?.data ?? q("pveResourceTree")[0]?.getSelection()[0]?.data ?? {};
 const guestName = () => { const d = selected(); return d.name || d.storage || d.node || ""; };
 
@@ -27,13 +29,14 @@ const textOf = (b) => strip(b.text ?? "");
 
 /** Footer order: dismiss on the left, help beside it, the one main action on the right. */
 function footer(win, words) {
+  if (!win.buttons && !win.fbar && SHOWN.test(win.$className)) { const docked = [].concat(win.dockedItems ?? []), bar = docked.find((d) => d.dock === "bottom" && !d.isComponent); if (bar) { win.dockedItems = docked.filter((d) => d !== bar); win.buttons = bar.items; } }
   const source = win.buttons ? "buttons" : win.fbar ? "fbar" : null; if (!source) return;
   const list = flat(win[source]).filter((b) => b !== "->" && b !== "-" && b !== " "), isHelp = (b) => b.xtype === "proxmoxHelpButton" || b.isXType?.("proxmoxHelpButton");
   const help = list.filter(isHelp), checks = list.filter((b) => /checkbox/.test(b.xtype ?? "") || b.isXType?.("checkbox")), buttons = list.filter((b) => !help.includes(b) && !checks.includes(b));
   const set = (b, cfg) => { if (b.isComponent) { if (cfg.cls) b.addCls(cfg.cls); if (cfg.text) b.setText(cfg.text); return b; } return { ...b, ...cfg, cls: `${b.cls ?? ""} ${cfg.cls ?? ""}` }; };
   let cancel = buttons.find((b) => ROLE.cancel.test(textOf(b))); const rest = buttons.filter((b) => b !== cancel), main = rest.at(-1);
   const wizard = isWizard(win);
-  cancel = cancel ? set(cancel, { cls: "pt-dlg-cancel", text: sentence(textOf(cancel)) }) : /^(Ok|OK|Done|Close)$/.test(textOf(main ?? {})) && !(win instanceof Proxmox.window.Edit) ? null : { xtype: "button", text: words?.quiet ? gettext("Close") : gettext("Cancel"), cls: "pt-dlg-cancel", handler: () => win.close() };
+  cancel = cancel ? set(cancel, { cls: "pt-dlg-cancel", text: sentence(textOf(cancel)) }) : /^(Ok|OK|Done|Close)$/.test(textOf(main ?? {})) && !(win instanceof Proxmox.window.Edit) ? null : { xtype: "button", text: words?.quiet || SHOWN.test(win.$className) ? gettext("Close") : gettext("Cancel"), cls: "pt-dlg-cancel", handler: () => win.close() };
   const save = { OK: "Save", Finish: "Create", Ok: "Done" };
   const out = rest.map((b) => { const t = textOf(b), primary = (b === main && !words?.quiet) || (wizard && b.itemId === "next"); return set(b, { iconCls: b.isComponent ? undefined : "", cls: primary ? (ROLE.danger.test(t) ? "pt-dlg-danger" : "pt-dlg-primary") : "pt-dlg-plain", text: b === main && words?.submit ? words.submit : say(save[t] ?? sentence(t), t) }); });
   checks.forEach((c) => { c.boxLabelAlign = "after"; if (c.boxLabel === gettext("Advanced")) { c.boxLabel = say("Show advanced options", c.boxLabel); c.cls = `${c.cls ?? ""} pt-dlg-adv`; } });
@@ -65,8 +68,13 @@ function settle(win) {
   const form = win.down("> form") ?? win.down("> inputpanel"), edit = win instanceof Proxmox.window.Edit, wizard = isWizard(win), tables = win.query("tablepanel").filter((t) => !t.floating && !t.pickerField && !t.up("[floating]:not(window)")), grids = tables.length;
   if (!edit && !wizard) { // windows Proxmox builds by hand: same inset as every other dialog, and tall enough for labels above their fields
     if (form) { if (form.bodyPadding) form.bodyPadding = "2 18 0 18"; if (!grids) { win.height = undefined; if (form.width > 0) form.width = undefined; } }
-    else win.bodyPadding = "2 18 18 18";
-    if (form) tables.filter((t) => t.ownerCt === win).forEach((t) => { t.margin = "0 18 18 18"; });
+    else { // some parts bring a side padding of their own, which would push them in from the title
+      const parts = win.items.items.filter((c) => !c.hidden); win.bodyPadding = `2 18 ${parts.at(-1)?.items?.last?.()?.isXType("field") ? 0 : 18} 18`;
+      parts.forEach((c, i) => { if (/^\d+ 10 \d+ 10$/.test(c.padding)) c.padding = c.html && !c.userCls && i < parts.length - 1 ? "0 0 16 0" : undefined; });
+    }
+    if (form) win.items.each((c) => { if (c.isXType("tablepanel")) c.margin = "0 18 18 18"; else if (c.userCls === "pmx-hint") { c.margin = `${win.down("> form")?.items.last()?.isXType("field") ? 0 : 18} 18 18 18`; c.padding = undefined; } });
+    win.query("textarea[grow=true]").forEach((t) => { t.grow = false; t.height = 108 + 29; });
+    win.query("container > button[cls~=proxmox-inline-button]").forEach((b) => { b.width = 124; if (b.ownerCt.layout?.type === "hbox") b.ownerCt.layout.align = "middle"; });
     if (win.maxHeight) win.maxHeight = Math.max(win.maxHeight, 560); if (win instanceof PVE.window.BulkAction) win.height = 760;
     if (!grids && !(win.width >= 460) && win.down("field")) win.width = 460;
     if (form?.layout?.type === "hbox") sides(form); else win.items.each((c) => { if (c.isXType("field")) c.width = "100%"; });

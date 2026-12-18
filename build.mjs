@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const version = process.env.VERSION || JSON.parse(readFileSync(join(root, "package.json"))).version;
-const site = "https://techwithanirudh.github.io/proxmox-claudeslop";
+const site = "https://techwithanirudh.github.io/proxmox-tweaks";
 const svgDir = join(root, "node_modules/@phosphor-icons/core/assets");
 const read = (f) => readFileSync(join(root, f), "utf8");
 const iconPath = (name) => {
