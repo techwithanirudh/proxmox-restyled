@@ -16,6 +16,7 @@ import { dressPage } from "./pages.js";
 import { mountShell, mountTabs } from "./shell.js";
 
 function start() {
+  const me = {}; window.__pt = me; document.getElementById("proxmox-tweaks")?.remove(); // installed twice: only the last copy runs
   const html = document.documentElement, style = document.createElement("style"); style.id = "proxmox-tweaks"; style.textContent = css;
   html.append(style); html.classList.add("pt"); applyTheme();
   const show = () => html.classList.add("pt-ready"); setTimeout(show, 4000); // never keep the page hidden if something goes wrong
@@ -24,6 +25,7 @@ function start() {
   addEventListener("keydown", (e) => { if (/^(Tab|Arrow)/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) html.classList.add("pt-keys"); }, true); addEventListener("pointerdown", () => html.classList.remove("pt-keys"), true);
 
   const install = () => {
+    if (window.__pt !== me) return;
     if (!window.Ext || !window.PVE) return show(); // not the main interface (mobile, or a proxy error page)
     Ext.onReady(() => Ext.getBody().removeCls("x-keyboard-mode")); // ExtJS leaves it on for good, which puts its own focus colours on everything clicked; ours follow :focus-visible
     attempt("loading", installLoading); attempt("tables", installGrids); attempt("dialogs", installDialogs); attempt("tabs", installTabs); attempt("menus", installMenus); attempt("summary", installSummary); attempt("tags", installTags); attempt("tooltips", installTips); attempt("search", installSearch); attempt("settings", installSettings); attempt("login", installLogin);

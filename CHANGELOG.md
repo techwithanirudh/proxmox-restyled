@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- If the script is installed twice, only one copy runs. Two copies drew everything twice.
+
 ## v0.2.3
 
 - Checkboxes and switches turn off when you click the box, not only the label.
