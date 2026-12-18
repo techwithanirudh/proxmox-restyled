@@ -1,5 +1,24 @@
 # proxmox-restyled
 
+## v0.3.0
+
+### New
+
+- The manual behind every Help button is a documentation site now: all chapters on the left, the page's sections on the right, copy buttons on commands, screenshots that open in place, and options you can scan.
+- New name and address: Proxmox Restyled. Install it once more from the new page and delete the old script, which gets no more updates.
+
+### Improved and fixed
+
+- Package changelogs and terminal output use the same type and colors as everything else.
+- The VM monitor is one console card with a prompt. Dates and the arrows of number fields stay readable under the pointer, and labels in the log's filter keep their distance from their fields.
+- Dragging a row to another place shows a plain blue line where it will land.
+- A table that is empty because of its filters says so.
+- Tables of fields, such as webhook headers, DHCP ranges, ID maps, route maps and tag colors, have even spacing, fit their rows and take no space while empty. Toolbars in dialogs keep the dialog's side borders.
+- Update history (Proxmox 9.3) is redesigned: what changed, when and with which command is said first, the tabs and their buttons share one row, and nothing is cut off.
+- Notes written in Markdown look like Cloudflare's: headings, code, quotes and tables, in light and dark.
+- If the script is installed twice, only one copy runs. Two copies drew everything twice.
+- Tag colors are edited in a short list: the swatch sits in its field, every row has its own remove button, and fields are no longer cut off.
+
 ## v0.2.3
 
 - Checkboxes and switches turn off when you click the box, not only the label.
