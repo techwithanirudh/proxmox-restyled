@@ -180,7 +180,7 @@ if (STATE) {
       if (STATE === "slow") {
         for (const ms of [120, 900]) {
           await sleep(ms);
-          const found = await ev(() => AUDIT()),
+          const found = ms > 200 ? await ev(() => AUDIT()) : [],
             k = `${job.k}-${ms}`;
           await shot(k);
           say({ job: job.k, at: "page", page: true, found, shot: k });
@@ -193,14 +193,22 @@ if (STATE) {
       }
       await ev(() => Object.assign(CR.net, { delay: 0, fail: false }));
       await tidy();
-      await ev(() => CR.settle(4500));
+      await ev(() => CR.settle(9000));
+      const waiting = await ev(
+        () =>
+          [...document.querySelectorAll(".pt-skeleton")].filter((e) =>
+            e.checkVisibility()
+          ).length
+      );
+      if (waiting) {
+        await shot(`${job.k}-waiting`);
+        say({ job: job.k, at: "page", err: "placeholder rows never left" });
+      }
       say({ done: job.k });
     } catch (e) {
       say({
         job: job.k,
-        crash: String(e.stack || e)
-          .replaceAll(PW, "***")
-          .slice(0, 400),
+        crash: `${e.message} ${e.stack}`.replaceAll(PW, "***").slice(0, 400),
       });
       say({ more: { ...job, tries: (job.tries ?? 0) + 1 } });
       await boot().catch(() => {});

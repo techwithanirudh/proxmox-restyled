@@ -40,11 +40,13 @@
   .x-window {
     --mask: color-mix(in oklab, var(--base), transparent 20%);
   }
-  .x-container.x-item-disabled:not(.x-panel) > .x-mask {
+  .x-container.x-item-disabled:not(.x-panel) > .x-mask,
+  .x-window .x-grid.x-item-disabled > .x-mask {
     background: none;
     cursor: not-allowed;
   }
-  .x-container.x-item-disabled:not(.x-panel) > .x-box-inner {
+  .x-container.x-item-disabled:not(.x-panel) > .x-box-inner,
+  .x-window .x-grid.x-item-disabled > .x-panel-bodyWrap {
     opacity: 0.5;
   }
   .x-mask-msg {

@@ -236,7 +236,18 @@ export const PLANS = {
       170,
       (v) => num(v ? Ext.Date.format(new Date(v * 1000), "M d H:i") : ""),
     ],
-    ["Selection", "vmid", 0, (v, r, stock) => text(guestNames(v) || stock)],
+    [
+      "Selection",
+      "vmid",
+      0,
+      (v, r, stock) =>
+        text(
+          guestNames(v) ||
+            (stock === `-- ${gettext("All")} --`
+              ? say("All guests", gettext("All"))
+              : stock)
+        ),
+    ],
     ["Storage", "storage", 120, (v) => sub(v)],
     [
       "Retention",

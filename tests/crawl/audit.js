@@ -251,7 +251,7 @@
             ".x-grid-item, .x-hidden-offsets, .x-window .x-window-header"
           )
       )
-      .map((e) => [e, e.getBoundingClientRect()]);
+      .map((e) => [e, seenRect(e)]);
     for (let i = 0; i < ctl.length; i++) {
       const [a, p] = ctl[i];
       for (let j = i + 1; j < ctl.length; j++) {
@@ -318,6 +318,27 @@
         );
     }
   }
+  function seenRect(e) {
+    const r = e.getBoundingClientRect();
+    let { left, top, right, bottom } = r;
+    for (let p = e.parentElement; p; p = p.parentElement) {
+      const s = getComputedStyle(p);
+      if (s.overflowX === "visible" && s.overflowY === "visible") continue;
+      const c = p.getBoundingClientRect();
+      left = Math.max(left, c.left);
+      right = Math.min(right, c.right);
+      top = Math.max(top, c.top);
+      bottom = Math.min(bottom, c.bottom);
+    }
+    return {
+      left,
+      top,
+      right,
+      bottom,
+      width: right - left,
+      height: bottom - top,
+    };
+  }
   function vis(e, r) {
     const h = document.elementFromPoint(
       Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)),
@@ -330,9 +351,24 @@
       shown(k) &&
       k.offsetWidth &&
       !top &&
+      !k.parentElement.closest(".x-item-disabled") &&
       !document.querySelector(".install-mask")
     )
       add("stuck-mask", k, (k.innerText || "").trim());
+  const page = document.querySelector(".pt-page")?.closest(".x-panel-body");
+  if (page && !top) {
+    const full = $$(
+      "svg, canvas, iframe, .pt-skeleton, .x-grid-item, .row, input, p, dd, [data-note]",
+      page
+    ).some(
+      (e) =>
+        shown(e) &&
+        !e.closest(".x-toolbar") &&
+        e.getBoundingClientRect().width &&
+        e.getBoundingClientRect().top < innerHeight
+    );
+    if (!full) add("blank-page", document.querySelector(".pt-page"));
+  }
   for (const t of $$(".x-grid-item-container"))
     if (shown(t) && +getComputedStyle(t).opacity < 0.99) add("faded-table", t);
   for (const e of $$(

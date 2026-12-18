@@ -48,7 +48,11 @@
     if (C.net.fail && method === "GET")
       Object.assign(o2, { url: "/api2/extjs/failed-by-test" });
     if (!C.net.delay) return req.call(this, o2);
-    setTimeout(() => req.call(this, o2), C.net.delay);
+    busy++;
+    setTimeout(() => {
+      busy--;
+      req.call(this, o2);
+    }, C.net.delay);
     return { abort() {} };
   };
   const xo = XMLHttpRequest.prototype.open;
@@ -163,8 +167,12 @@
       await w(700);
     }
     if (!tab) return;
-    const k = q("treelist#menu").pop(),
-      r = k.getStore().getRoot().findChild("id", tab, true);
+    let k, r;
+    for (let i = 0; i < 40 && !r; i++) {
+      if (i) await w(150);
+      k = q("treelist#menu").pop();
+      r = k?.getStore()?.getRoot()?.findChild("id", tab, true);
+    }
     if (!r) throw Error("no tab " + tab);
     k.setSelection(r);
     if (!quick) await C.settle();

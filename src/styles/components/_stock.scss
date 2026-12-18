@@ -165,6 +165,9 @@
     box-shadow: 0 0 0 2px var(--canvas);
     clip-path: inset(0 -2px -2px);
   }
+  .pt-flush > .x-panel-bodyWrap > .x-panel-body {
+    background: #000;
+  }
   .x-window.install-mask {
     .x-btn {
       width: auto !important;
@@ -181,12 +184,21 @@
       background: none !important;
       box-shadow: none;
     }
+    .pt-i {
+      margin: 0 auto 24px;
+      color: var(--inactive);
+    }
+    h2 {
+      margin: 0 0 10px;
+      @include type(20px, 600, 28px);
+      color: var(--text);
+    }
     p {
-      margin: 0 0 12px;
+      margin: 0 0 20px;
       padding: 0;
       background: none;
       @include type(14px, 400, 21px);
-      color: var(--text);
+      color: var(--subtle);
     }
   }
 }

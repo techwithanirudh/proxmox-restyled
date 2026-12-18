@@ -1131,6 +1131,52 @@ export function installDialogs() {
   Ext.toolbar.TextItem.prototype.setText = function (t) {
     return setText.call(this, renamed(t));
   };
+  patch(PVE.dc.BackupEdit, undefined, (w) => {
+    const list = w.down("vmselector"),
+      mode = w.down("[name=selMode]"),
+      pool = w.down("[name=pool]"),
+      show = () =>
+        list.setHidden(
+          mode.getValue() === "all" ||
+            (mode.getValue() === "pool" && !pool.getValue())
+        );
+    mode.on("change", show);
+    pool.on("change", show);
+    show();
+    w.down("[name=node]").setEmptyText(say("All nodes", gettext("All")));
+  });
+  PVE.form.CalendarEvent.prototype.emptyText = say(
+    "Pick one or type",
+    gettext("Editable")
+  );
+  patch(Proxmox.form.KVComboBox, (c) => {
+    c.comboItems = c.comboItems?.map(([value, text, ...rest]) => [
+      value,
+      renamed(text),
+      ...rest,
+    ]);
+  });
+  patch(Ext.toolbar.TextItem, (t) => {
+    if (t.text === `${gettext("Search")}:`) {
+      t.hidden = true;
+    }
+  });
+  patch(PVE.ceph.Install, undefined, (w) => {
+    const words = w.items.getAt(0),
+      set = words.setHtml;
+    words.setHtml = function (html) {
+      const [first, ...rest] = strip(html.replace("<br>", " ")).split(
+        /(?<=[.?!。]) */
+      );
+      return set.call(
+        this,
+        `${icon("ph:hard-drives", 40)}<h2>${esc(first.replace(/\.$/, ""))}</h2><p>${esc(rest.join(" "))}</p>`
+      );
+    };
+  });
+  patch(PVE.ceph.ServiceList, (c) => {
+    c.title = sentence(c.title);
+  });
   patch(PVE.form.DiskStorageSelector, (c) => {
     c.defaults = { ...c.defaults, margin: "0 0 20 0" };
     c.cls = `${c.cls ?? ""} pt-stack`;
