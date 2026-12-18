@@ -1,7 +1,6 @@
 // Proxmox's manual (/pve-docs/) as a documentation site: a bar, every chapter on the left, the page's sections on the
 // right. The text stays where Proxmox put it, and no Ext is loaded here.
 import { icon } from "./dom.js";
-import { openFind } from "./manualsearch.js";
 
 const KEY = "pt-manual";
 const ABOUT = {
@@ -66,7 +65,6 @@ const make = (html) => {
   t.innerHTML = html.trim();
   return t.content.firstElementChild;
 };
-const mac = /Mac|iP(hone|ad)/.test(navigator.platform);
 
 /** The chapters and manual pages the index lists: [{ title, pages: [{ file, label, title }] }] */
 function readIndex(doc) {
@@ -148,9 +146,7 @@ function bar() {
   const el =
     make(`<header class="pt-bar"><button type="button" class="pt-burger" aria-label="Chapters" aria-expanded="false">${icon("ph:list", 18)}</button>
 <a class="pt-home" href="/pve-docs/index.html"><img src="/pwt/images/proxmox_logo.svg" alt="Proxmox"><span>Docs</span></a>
-<button type="button" class="pt-seek">${icon("ph:magnifying-glass")}<span>Search</span><kbd>${mac ? "⌘" : "Ctrl"}</kbd><kbd>K</kbd></button>
 <a class="pt-open" href="/">Open Proxmox</a></header>`);
-  el.querySelector(".pt-seek").addEventListener("click", () => openFind());
   const menu = el.querySelector(".pt-burger"),
     set = (open) => {
       document.documentElement.classList.toggle("pt-drawer", open);
@@ -160,13 +156,7 @@ function bar() {
     set(!document.documentElement.classList.contains("pt-drawer"))
   );
   addEventListener("keydown", (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-      e.preventDefault();
-      openFind();
-    } else if (e.key === "/" && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) {
-      e.preventDefault();
-      openFind();
-    } else if (e.key === "Escape") {
+    if (e.key === "Escape") {
       set(false);
     }
   });

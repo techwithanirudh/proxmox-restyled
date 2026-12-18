@@ -101,15 +101,6 @@ $aside: 264px;
       border-bottom: 1px solid var(--line);
       background: var(--base);
       @include type(14px, 500, 20px);
-      kbd {
-        min-width: 20px;
-        padding: 0 5px;
-        border-radius: 4px;
-        background: var(--fill);
-        color: var(--subtle);
-        text-align: center;
-        @include type(11px, 500, 20px);
-      }
     }
     .pt-home {
       display: flex;
@@ -132,27 +123,6 @@ $aside: 264px;
     &[data-mode="dark"] .pt-home img {
       filter: invert(1) hue-rotate(180deg);
     } // the logo is black and orange
-    .pt-seek {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      width: 240px;
-      height: 36px;
-      padding: 0 8px 0 12px;
-      border-radius: 8px;
-      background: var(--control);
-      box-shadow: var(--ring);
-      color: var(--placeholder);
-      font-weight: 400;
-      span {
-        flex: 1;
-        padding-left: 4px;
-        text-align: left;
-      }
-      &:hover {
-        color: var(--subtle);
-      }
-    }
     .pt-open {
       padding: 8px 12px;
       border-radius: 8px;
@@ -1105,120 +1075,6 @@ $aside: 264px;
       }
     }
 
-    // ---- search
-    .pt-find {
-      width: min(640px, calc(100vw - 32px));
-      max-height: min(560px, calc(100vh - 128px));
-      margin: 96px auto 0;
-      padding: 0;
-      border: 0;
-      border-radius: 12px;
-      background: var(--base);
-      box-shadow: var(--ring), var(--float);
-      color: var(--text);
-      overflow: hidden;
-      @include type(14px, 400, 20px);
-      &[open] {
-        display: flex;
-        flex-direction: column;
-      }
-      .pt-ask {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 0 16px;
-        border-bottom: 1px solid var(--line);
-        color: var(--subtle);
-      }
-      input {
-        flex: 1;
-        min-width: 0;
-        height: 52px;
-        padding: 0;
-        border: 0;
-        outline: 0;
-        background: none;
-        color: var(--text);
-        @include type(16px, 400, 24px);
-        &::placeholder {
-          color: var(--placeholder);
-        }
-      }
-      kbd {
-        padding: 0 6px;
-        border-radius: 4px;
-        background: var(--fill);
-        @include type(11px, 500, 20px);
-      }
-      .pt-read {
-        height: 2px;
-        margin-top: -1px;
-        background: linear-gradient(var(--brand), var(--brand)) 0 0 /
-          calc(var(--part, 0) * 100%) 100% no-repeat;
-        transition: background-size 0.2s linear;
-      }
-      #pt-hits {
-        flex: 1;
-        min-height: 0;
-        padding: 8px;
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        scroll-padding: 8px;
-        scrollbar-width: thin;
-        > p {
-          margin: 0;
-          padding: 32px;
-          color: var(--subtle);
-          text-align: center;
-          @include type(14px, 400, 20px);
-        }
-      }
-      a {
-        display: flex;
-        gap: 12px;
-        padding: 8px;
-        border-radius: 8px;
-        color: var(--text);
-        text-decoration: none;
-        &[aria-selected="true"] {
-          background: var(--fill);
-        }
-        > span {
-          display: grid;
-          grid-template-columns: minmax(0, 1fr) auto;
-          gap: 0 12px;
-          flex: 1;
-          min-width: 0;
-        }
-      }
-      .pt-i {
-        flex: none;
-        margin-top: 2px;
-        color: var(--subtle);
-      }
-      b {
-        font-weight: 500;
-      }
-      i {
-        color: var(--subtle);
-        font-size: 13px;
-        font-style: normal;
-      }
-      small {
-        grid-column: 1 / -1;
-        color: var(--subtle);
-        @include type(13px, 400, 20px);
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      mark {
-        background: none;
-        color: var(--link);
-        font-weight: 500;
-      }
-    }
-
     // ---- narrower windows: first the page's sections move into the text, then the chapters into a drawer
     @media (width <= 1200px) {
       body {
@@ -1239,12 +1095,6 @@ $aside: 264px;
       }
       .pt-burger {
         display: grid;
-      }
-      .pt-seek {
-        width: auto;
-        kbd {
-          display: none;
-        }
       }
       .pt-chapters {
         visibility: hidden;
@@ -1281,14 +1131,6 @@ $aside: 264px;
       }
     }
     @media (width <= 560px) {
-      .pt-seek {
-        width: 36px;
-        padding: 0;
-        justify-content: center;
-        span {
-          display: none;
-        }
-      }
       .pt-list a {
         grid-template-columns: 1fr;
         gap: 0;
