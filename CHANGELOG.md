@@ -1,5 +1,15 @@
 # proxmox-restyled
 
+## v0.5.0
+
+### New
+
+- Pages that take a moment to load now show a grey outline of what is coming instead of an empty screen. Tables keep their column headers and draw placeholder rows as wide as the real columns, the system log shows grey lines, and the first load shows the outline of the sidebar and tabs. Options, Hardware and Resources no longer show Proxmox's default values before the real ones arrive. When a list can't load, a card says why, where the list would be.
+
+### Improved and fixed
+
+- The bulk start, shut down and migrate dialogs show more guests, with the filters in two rows. The password field in Cluster join is no longer cut off, and the warning for forward firewall rules is one box. Folders in the sidebar read "Containers", "Virtual machines" and "Resource pools", and more empty pages say what to do first. The highlight in quick search is one clean shape, and the list sits just below the field.
+
 ## v0.4.1
 
 ### Improved and fixed
