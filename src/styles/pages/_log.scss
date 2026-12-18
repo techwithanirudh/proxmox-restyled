@@ -156,10 +156,15 @@
   .x-form-item {
     display: block;
     > .x-form-item-label {
+      display: block; // a table cell until now, which has no margins
       width: auto !important;
       min-height: 0;
       margin-bottom: 8px;
+      font-weight: 500;
       padding: 0;
+    }
+    > .x-form-item-label:not(:has(.x-form-item-label-text:not(:empty))) {
+      display: none;
     }
     > .x-form-item-body {
       display: block;

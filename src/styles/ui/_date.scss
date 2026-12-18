@@ -120,8 +120,9 @@
     @include type(14px, 400, 32px);
     font-variant-numeric: tabular-nums;
     transition: background-color 0.12s;
-    &:hover {
+    &.x-datepicker-date:hover {
       background: var(--tint);
+      color: var(--text);
     }
   }
   .x-datepicker-prevday,
@@ -134,7 +135,12 @@
     }
   }
   .x-datepicker-disabled .x-datepicker-date {
-    cursor: not-allowed;
+    &,
+    &.x-datepicker-date:hover {
+      background: none;
+      color: var(--placeholder);
+      cursor: not-allowed;
+    }
   }
   .x-datepicker-today .x-datepicker-date {
     font-weight: 600;
@@ -142,8 +148,11 @@
     border: 0;
   }
   .x-datepicker-selected .x-datepicker-date {
-    background: var(--contrast);
-    color: var(--on-contrast);
+    &,
+    &.x-datepicker-date:hover {
+      background: var(--contrast);
+      color: var(--on-contrast);
+    }
     font-weight: 400;
     border: 0;
   }
@@ -202,8 +211,9 @@
     text-align: center;
     text-decoration: none;
     @include type(14px, 400, 32px);
-    &:hover {
+    &.x-monthpicker-item-inner:hover {
       background: var(--tint);
+      color: var(--text);
     }
   }
   .x-monthpicker-selected,

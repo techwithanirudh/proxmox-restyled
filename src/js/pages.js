@@ -649,6 +649,12 @@ export function dressPage(panel, page) {
   }
   if (page.xtype === "pveQemuMonitor") {
     page.addCls("pt-monitor");
+    const command = page.down("[name=cmd]");
+    if (command) {
+      command.height = 44;
+      command.margin = 0;
+      command.emptyText = say("Type a command, such as info status", "");
+    }
   }
   if (page.xtype === "pvePoolSummary") {
     page.setScrollable(false);

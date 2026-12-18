@@ -125,22 +125,41 @@
     overflow: clip !important;
     overflow-clip-margin: 3px;
   }
+  // The QEMU monitor: one console, its prompt on the last line.
   .pt-monitor {
-    .x-border-layout-ct > .x-panel {
-      overflow: visible;
-      .x-panel-bodyWrap {
-        overflow: visible;
+    > .x-panel-bodyWrap > .x-panel-body {
+      border-radius: 8px;
+      background: var(--base);
+      box-shadow: var(--ring);
+      &:focus-within {
+        box-shadow: var(--ring-focus);
       }
-      .x-panel-body {
-        background: var(--surface);
-        box-shadow: 0 0 0 1px var(--hairline);
-        border-radius: 8px;
-        padding: 12px 20px;
+    }
+    .x-border-layout-ct > .x-panel .x-panel-body {
+      background: none;
+      padding: 16px 20px;
+    }
+    pre {
+      margin: 0;
+      font: 13px/20px $mono;
+    }
+    .x-form-type-text {
+      box-shadow: 0 -1px var(--hairline);
+      .x-form-trigger-wrap {
+        background: none;
+        box-shadow: none;
       }
-      pre {
-        margin: 0;
-        @include type(13px, 400, 20px);
-        font-family: inherit;
+      .x-form-text {
+        height: 44px;
+        padding: 0 20px 0 36px;
+        font: 13px/20px $mono !important;
+      }
+      .x-form-text-wrap::before {
+        content: "#";
+        position: absolute;
+        left: 20px;
+        color: var(--subtle);
+        font: 13px/44px $mono;
       }
     }
   }

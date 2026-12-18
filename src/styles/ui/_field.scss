@@ -157,7 +157,7 @@
         mask-position: top;
       }
       &:hover::after {
-        background: var(--default);
+        background: var(--text);
       }
     }
     .x-form-spinner-down::after {
