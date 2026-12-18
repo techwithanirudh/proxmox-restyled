@@ -55,6 +55,7 @@ const buildIcons = () => {
 const buildCss = () => {
   const { css } = compile(join(root, "src/styles/main.scss"), {
     style: "compressed",
+    charset: false, // the byte order mark it would add breaks the rule after it
   });
   // i(name) in SCSS becomes var(--i-name), declared once.
   const icons = names(css, /var\(--i-([a-z0-9-]+)\)/gu)
