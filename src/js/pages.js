@@ -16,7 +16,6 @@ import { title } from "./sections.js";
 import { english, say, sentence } from "./strings.js";
 import { mountSummary } from "./summary.js";
 
-/* Toolbar buttons shown per page, in order. The rest go in a ⋯ menu so nothing is lost. "@search" and "@field" are fields. */
 const BARS = {
   pveResourceGrid: ["@search"],
   pveStorageView: ["Edit", "Remove", "Add"],
@@ -57,7 +56,6 @@ const isRemove = (b) =>
 const isAdd = (b) =>
   /^(Add|Create|Take Snapshot|Backup now|Upload)\b/.test(strip(b.text));
 
-/* A second toolbar is a row of its own under the page bar: fields to filter by, each under its label, or a value to copy. */
 function secondRow(tb) {
   const info =
     tb.items.items.some((c) => c.isXType("displayfield")) &&
@@ -160,7 +158,7 @@ function pageBar(host, name) {
       const set = b.setText;
       b.setText = (t) => set.call(b, sentence(strip(t)));
       b.setIconCls = () => b;
-    } // some labels and icons are bound and arrive later
+    }
     b.setText(
       sentence(strip(b.text)) +
         (b.menu && !b.isXType("pveConsoleButton")
@@ -195,7 +193,7 @@ function pageBar(host, name) {
         !c.isXType("button") &&
         !(c.initialConfig?.bind ?? c.bind)?.html
     )
-    .forEach((c) => c.addCls("pt-gone")); // "Group:", "No pool selected": the title and the selected row say it
+    .forEach((c) => c.addCls("pt-gone"));
   const combo = items.find((c) => c.isXType("combobox"));
   const known =
       (list &&
@@ -371,7 +369,7 @@ const barHeight = (page, h) =>
   [page, ...page.query("panel")]
     .flatMap((p) => p.getDockedItems?.("toolbar") ?? [])
     .find((t) => t.hasCls("pt-pagebar"))
-    ?.setHeight(h); // 20px under a banner, 24px under the tabs
+    ?.setHeight(h);
 const api = (url, then) =>
   Proxmox.Utils.API2Request({
     url,
@@ -406,7 +404,6 @@ const EXTRA = {
     page.getStore().on("load", check);
   },
   proxmoxNodeNetworkView: (page) => {
-    // Proxmox shows pending changes as a second panel with the raw diff. The banner says it in words and opens the diff on request.
     const panel = page.down("#changes"),
       grid = page.down("tablepanel");
     if (!panel) {
@@ -474,7 +471,7 @@ const EXTRA = {
     }
     top?.hide();
     page.setScrollable(false);
-    page.addCls("pt-clip"); // the table scrolls, not the page around it
+    page.addCls("pt-clip");
     const sync = () => {
       const bad = errors
         .getStore()
@@ -504,8 +501,6 @@ const EXTRA = {
   },
 };
 
-/* Pages made of several tables. Each table gets the same bar as a page: its name on the left, its actions on the right.
-   Stacked tables are as tall as their rows and the page scrolls. Side by side, the list is on the left and its details on the right. */
 const STACKED =
   /^(pveClusterAdministration|pveHAStatus|pveHARulesView|pveSDNStatus|pveSDNOptions|pveACMEClusterView|pmxNotificationConfigView|pveCertificatesView|pveNodeCephMonMgr|pveNodeCephFSPanel|pveNodeCephConfigCrush|pveDcSAN)$/;
 const SIDE =
@@ -604,7 +599,6 @@ const SUMMARY = new Set([
   "pveStorageSummary",
 ]);
 
-/** Every page Proxmox adds to the content area passes through here before it is first drawn. */
 export function dressPage(panel, page) {
   if (page.ptDone) {
     return;
@@ -643,7 +637,7 @@ export function dressPage(panel, page) {
     parts = attempt("parts", () => dressParts(page, type, name));
   if (parts && !page.getDockedItems?.('toolbar[dock="top"]').length) {
     return;
-  } // every part names itself
+  }
   if (page.xtype === "proxmoxNodeAPTHistory") {
     attempt("history", () => dressHistory(page));
   }

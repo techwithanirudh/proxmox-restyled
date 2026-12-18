@@ -13,7 +13,6 @@ $mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   -webkit-mask: var(--i-#{$name}) center / contain no-repeat;
   mask: var(--i-#{$name}) center / contain no-repeat;
 }
-// Kumo's raised button: lighter at the top, one bright hairline inside the edge, a darker ring outside.
 @mixin raised($color) {
   color: #fff;
   background: linear-gradient(

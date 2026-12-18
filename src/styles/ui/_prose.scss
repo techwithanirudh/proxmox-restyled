@@ -1,5 +1,4 @@
 @use "../theme/mixins" as *;
-// Markdown, as Kumo draws it: guest and node notes, storage notes.
 .pt .pmx-md {
   color: var(--text);
   overflow-wrap: anywhere;
@@ -130,7 +129,6 @@
   }
 }
 
-// A changelog: one entry per version, newest first.
 .pt {
   .pmx-changelog,
   .pmx-apt-history-changelogs-entries {
@@ -217,7 +215,6 @@
   }
 }
 
-// Colours of terminal and journal output.
 .pt {
   .pmx-termlog {
     padding: 0;

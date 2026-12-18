@@ -1,11 +1,9 @@
 import { strip } from "./dom.js";
 import { sentence } from "./strings.js";
 
-/** What a loose piece of toolbar text says, without its colon. */
 const text = (c) =>
   strip(c.text || c.html || c.autoEl?.cn || "").replace(/:$/, "");
 
-/** Gives every field its label on top, in our wording, instead of the loose text Proxmox sets before it. */
 export function labelFields(tb) {
   const items = tb.items.items.slice();
   items.forEach((c, i) => {

@@ -104,7 +104,6 @@
     box-sizing: border-box;
     @include type(13px, 500, 18.5714px);
   }
-  // Like Cloudflare's: each level hangs off a line under its parent's icon, and the highlight starts at that level.
   .x-tree-icon,
   .x-tree-elbow-img {
     display: none;

@@ -1,7 +1,6 @@
 @use "sass:list";
 @use "sass:map";
 @use "sass:selector";
-// Proxmox draws its icons with Font Awesome. Each one is redrawn with the Phosphor icon Kumo uses, at the size and colour of the text beside it.
 $icons: (
   refresh: arrows-clockwise,
   trash-o: trash,

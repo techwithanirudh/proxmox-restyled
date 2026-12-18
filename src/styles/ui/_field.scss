@@ -183,7 +183,7 @@
       box-shadow: inset 0 0 0 1.5px
         color-mix(in oklab, var(--focus) 50%, transparent);
     }
-  } /* a file filling the page: its edge is drawn inside, the page cuts it off otherwise */
+  }
   .x-form-textarea {
     height: auto;
     padding: 8px 12px;
@@ -212,7 +212,6 @@
   .x-form-invalid-icon {
     display: none;
   }
-  // checkbox and radio
   .x-form-cb-wrap {
     line-height: 21px;
   }
@@ -240,7 +239,7 @@
       content: "";
       background: none;
       display: none;
-      pointer-events: none; /* the real input lies below and takes the click */
+      pointer-events: none;
     }
     input {
       position: absolute;

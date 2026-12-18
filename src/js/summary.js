@@ -15,7 +15,6 @@ import { openMenu } from "./menu.js";
 import { say, sentence } from "./strings.js";
 import { slider } from "./tabs.js";
 
-/* Summary pages: our markup on top, fed by the records Proxmox's own (hidden) widgets poll. */
 const size = (b) => (b > 0 ? Proxmox.Utils.render_size(b) : "0");
 const pair = (used, max) => {
   const a = size(used),
@@ -53,7 +52,6 @@ const heading = (text, right = "") =>
 const bannerHtml = (title, note) =>
   `<div class="pt-banner"><div role="status">${icon("ph:warning-fill", 14)}<div><p>${esc(title)}</p><p>${esc(note)}</p></div></div></div>`;
 
-/** Updates el to match html but keeps the nodes, so meters animate and a selection survives the next poll. */
 function patch(el, html) {
   if (el.ptHtml === html) {
     return;
@@ -154,8 +152,6 @@ function rangeBar(title) {
   slider(el.querySelector(".pt-tabs"));
   return el;
 }
-
-/* ---------------------------------------------------------------- one function per page: returns its sections, top to bottom */
 
 const value = (store) => (key) => store.getById(key)?.data.value;
 
@@ -293,7 +289,7 @@ function guestPage(page, type) {
           .filter((ip) => /^[\da-f.:]+$/i.test(ip)),
         real = all.filter((ip) => !/^(fe80|::1)/i.test(ip));
       return (real.length ? real : all).join(", ");
-    }; // link-local ones stay under All addresses
+    };
   const unpriv = () =>
     strip(
       page
@@ -604,7 +600,6 @@ function storagePage(page) {
   };
 }
 
-/** Proxmox splits a wide summary into columns. Ours already fills the width, so its "Summary columns" setting decides how many charts sit side by side. */
 function columns(page) {
   const n = Number.parseInt(Ext.state.Manager.get("summarycolumns"), 10);
   whenRendered(page.ptRoot, () => {

@@ -1,5 +1,4 @@
 @use "../theme/mixins" as *;
-// Kumo's Loader: a 24px ring with an arc that grows and travels.
 @function ring($color) {
   @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23#{$color}' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9.5'%3E%3CanimateTransform attributeName='transform' type='rotate' from='0 12 12' to='360 12 12' dur='2s' repeatCount='indefinite'/%3E%3Canimate attributeName='stroke-dasharray' values='0 150;42 150;42 150' keyTimes='0;0.5;1' dur='1.5s' repeatCount='indefinite'/%3E%3Canimate attributeName='stroke-dashoffset' values='0;-16;-59' keyTimes='0;0.5;1' dur='1.5s' repeatCount='indefinite'/%3E%3C/circle%3E%3Ccircle cx='12' cy='12' r='9.5' opacity='0.1'/%3E%3C/svg%3E");
 }
@@ -22,7 +21,6 @@
   .x-window {
     --mask: color-mix(in oklab, var(--base), transparent 20%);
   }
-  // Ext lays the same mask over a group of fields that is switched off. Fading the fields is enough.
   .x-container.x-item-disabled:not(.x-panel) > .x-mask {
     background: none;
     cursor: not-allowed;
@@ -49,7 +47,6 @@
       @include type(14px);
     }
   }
-  // Most pages answer within a moment. Only a wait someone would notice gets a spinner, and the page itself stays as it is.
   .x-mask.pt-load {
     background: none;
     animation: pt-wait 0.2s ease 0.3s backwards;
@@ -76,7 +73,6 @@
   .pt-load.pt-bare .x-mask-msg-inner {
     display: none;
   }
-  // Over a form the controls can't be used while it waits, so there they fade.
   .x-window .x-mask.pt-load,
   .pt-login .x-mask.pt-load,
   .x-grid.x-layer .x-mask.pt-load {
@@ -96,7 +92,6 @@
       visibility: hidden;
     }
   }
-  // Rows that arrive in a page that said it was empty wait for their table. Notes and counts wait for the answer they report.
   .pt-table.pt-empty:has(.x-grid-item):not(.pt-static)
     > .x-panel-bodyWrap
     > .x-grid-body {
@@ -109,7 +104,6 @@
   .pt-page:has(.pt-wait) .pt-page-title span {
     visibility: hidden;
   }
-  // Until the first answer nobody knows if this will be a table or an empty page, so neither is drawn. A slow answer gets the loader.
   .pt-table.pt-wait {
     > .x-panel-bodyWrap > .x-grid-header-ct,
     > .x-panel-bodyWrap > .x-grid-body {

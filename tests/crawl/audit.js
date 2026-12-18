@@ -1,4 +1,3 @@
-/* Looks at whatever is on screen and lists what is wrong with it. Generic on purpose: it knows the kinds of mistakes, not the pages. */
 () => {
   const out = [],
     seen = new Set(),
@@ -29,7 +28,6 @@
   };
   const shown = (e) =>
     e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
-  // what is in front: the top dialog if there is one, with any menu or picker over it
   const wins = $$(".x-window")
       .filter(
         (w) =>
@@ -203,7 +201,6 @@
         if (/^Nothing here yet$/.test(e.textContent.trim()))
           add("vague-empty", e);
       }
-      // fills that poke out of a rounded corner
       const R = [
           s.borderTopLeftRadius,
           s.borderTopRightRadius,
@@ -242,7 +239,6 @@
           }
         }
     }
-    // controls on top of each other, or that can't be reached
     const ctl = $$(
       "button, a.x-btn, .x-form-trigger-wrap, .x-form-cb-wrap-inner, .x-form-item-label-inner, .pt-tab, h2, .x-form-display-field, .x-grid-header-ct:not(.x-grid-header-ct-hidden), .pt-label",
       root

@@ -2,7 +2,6 @@ import { rows } from "./dialogs.js";
 import { attempt } from "./dom.js";
 import { say } from "./strings.js";
 
-/** "My settings": Proxmox shows three boxes side by side. We sort the same fields, with the same names and handlers, into tabs. */
 function arrange(win) {
   const all = [];
   (function walk(l) {
@@ -142,7 +141,7 @@ function arrange(win) {
         },
       },
     },
-  ]; // the dialog keeps its height, so the tabs stay put
+  ];
   win.layout = { type: "vbox", align: "stretch" };
   win.width = 576;
 }

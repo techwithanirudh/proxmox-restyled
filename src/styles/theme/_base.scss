@@ -2,7 +2,7 @@
 html.pt,
 html.pt body {
   overflow: hidden;
-} // a scrollbar before Ext's first layout makes every region 15px too narrow
+}
 [hidden] {
   display: none !important;
 }
@@ -13,7 +13,6 @@ html.pt > body {
 html.pt:not(.pt-ready, .pt-logged-out) > body {
   opacity: 0;
 }
-// Behind the body, so it is still there while the page fades in over it.
 html.pt-frame:not(.pt-logged-out)::before {
   content: "";
   position: fixed;
@@ -85,7 +84,6 @@ html.pt .x-body {
 :where(.pt) a {
   color: var(--brand);
 }
-// The browser also shows its ring after a shortcut such as a reload or a screenshot. Only moving with the keyboard asks for one.
 html.pt:not(.pt-keys)
   :is(:focus-visible:not(input, textarea), .x-form-checkbox) {
   outline: none !important;
@@ -103,7 +101,6 @@ html.pt:not(.pt-keys)
     animation-duration: 0.01ms !important;
   }
 }
-// A slow server gets a spinner, but only once the wait is long enough to wonder about.
 html.pt-frame:not(.pt-ready, .pt-logged-out)::after {
   content: "";
   position: fixed;

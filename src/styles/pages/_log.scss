@@ -97,7 +97,6 @@
 .pt .x-window .pt-log .row {
   grid-template-columns: 120px 136px 1fr;
 }
-// Text Proxmox shows as it comes: a changelog, a list of package versions.
 .pt .x-window .pt-plain-text {
   padding: 16px 20px;
   box-sizing: border-box;
@@ -107,7 +106,6 @@
   color: var(--text);
   font: 13px/24px $mono;
 }
-// A stock toolbar opened as a panel: one field per row.
 .pt .x-toolbar.pt-pop {
   left: auto !important;
   right: 0 !important;
@@ -156,7 +154,7 @@
   .x-form-item {
     display: block;
     > .x-form-item-label {
-      display: block; // a table cell until now, which has no margins
+      display: block;
       width: auto !important;
       min-height: 0;
       margin-bottom: 8px;
@@ -225,7 +223,6 @@
 .pt .x-window .pt-log > .x-panel-bodyWrap > .pt-pop.pt-pop {
   top: 42px !important;
 }
-// Nothing to show, and why.
 .pt .pt-log [data-note]:not([data-note=""])::after {
   content: attr(data-note);
   position: absolute;

@@ -24,7 +24,6 @@ const MANUAL = /^\/pve-docs\//;
 function start() {
   const me = {};
   window.__pt = me;
-  // Installed twice, or under its old name as well: only the last copy runs.
   document.querySelector("#proxmox-restyled")?.remove();
   document.querySelector("#proxmox-tweaks")?.remove();
   const html = document.documentElement,
@@ -39,12 +38,12 @@ function start() {
   }
   html.classList.add("pt");
   const show = () => html.classList.add("pt-ready");
-  setTimeout(show, 4000); // never keep the page hidden if something goes wrong
+  setTimeout(show, 4000);
   const frame = () =>
     window.Proxmox
       ? Proxmox.UserName && html.classList.add("pt-frame")
       : requestAnimationFrame(frame);
-  frame(); // signed in: the outline of the page to come
+  frame();
 
   addEventListener(
     "keydown",
@@ -64,7 +63,7 @@ function start() {
     }
     if (!window.Ext || !window.PVE) {
       return show();
-    } // not the main interface (mobile, or a proxy error page)
+    }
     Ext.onReady(() => Ext.getBody().removeCls("x-keyboard-mode")); // ExtJS leaves it on for good, which puts its own focus colours on everything clicked; ours follow :focus-visible
     attempt("loading", installLoading);
     attempt("tables", installGrids);
@@ -101,15 +100,15 @@ function start() {
         const shell = attempt("shell", () => mountShell(ws));
         if (!shell) {
           return show();
-        } // stock layout stays usable
+        }
         const content = ws.down("#content"),
           tabs = (panel) =>
             panel.down?.("treelist#menu") &&
             attempt("tabs", () => mountTabs(panel));
-        content.on("add", (_, panel) => tabs(panel)); // before the first paint, so Proxmox's own menu never shows
+        content.on("add", (_, panel) => tabs(panel));
         if (late) {
           reselect(shell.tree);
-        } // installed into a page that was already open
+        }
         reveal(content, show);
       }
     );
@@ -121,7 +120,6 @@ function start() {
   }
 }
 
-/** Shows the page in one go: once the first one is in place and has its data, or soon after if the server takes its time. */
 function reveal(content, show) {
   const began = performance.now();
   let since;
@@ -164,12 +162,11 @@ function waitFor(test, then, tries = 600) {
   setTimeout(() => waitFor(test, then, tries - 1), 50);
 }
 
-// Consoles, the API viewer and plain API answers are pages of their own, and stay as Proxmox made them.
-const OTHER = /^\/(api2|novnc|xtermjs|pve2|pwt|pve-docs\/api-viewer)\//;
+const STANDALONE = /^\/(api2|novnc|xtermjs|pve2|pwt|pve-docs\/api-viewer)\//;
 if (
   window.top === window &&
   !/[?&](console|novnc)=/.test(location.search) &&
-  !OTHER.test(location.pathname)
+  !STANDALONE.test(location.pathname)
 ) {
   start();
 }

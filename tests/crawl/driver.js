@@ -1,4 +1,3 @@
-/* Runs in the browser tool. Takes jobs until time is up: opens a page, presses everything on it, looks at every dialog that appears. */
 const T0 = Date.now(),
   left = () => LIMIT - (Date.now() - T0),
   say = (o) => console.log("OUT " + JSON.stringify(o));
@@ -72,7 +71,6 @@ const tidy = async () => {
     await ev(() => CR.shut());
   }
 };
-// a dialog is open: look at it, open everything in it, then press its main button (the request itself is blocked) to see the error
 const dialog = async (job, at) => {
   const key = await ev(() => {
       const x = CR.win();
@@ -165,7 +163,6 @@ const SEEN = new Set(),
     });
 await boot();
 let at = 0;
-// slow: what a page looks like while it waits. fail: what it looks like when Proxmox answers with an error.
 if (STATE) {
   for (; at < JOBS.length; at++) {
     const job = JOBS[at];
@@ -220,7 +217,6 @@ if (STATE) {
         await shot(job.k);
         say({ job: job.k, page: true, at: "page", found });
       }
-      // what can be pressed: with nothing selected, then with each kind of row selected
       const plan = [];
       await ev(() => CR.unpick());
       await sleep(150);

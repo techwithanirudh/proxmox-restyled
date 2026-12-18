@@ -1,7 +1,6 @@
 import { attempt } from "./dom.js";
 import { say } from "./strings.js";
 
-/** The tag editor drawn as one field: tags in a row, then "Add tag". Proxmox still does the editing. */
 function asField(tags) {
   tags.addCls("pt-tag-box");
   tags.lookupReference("noTagsField")?.setHtml("");
@@ -31,7 +30,6 @@ export function installTags() {
   };
 }
 
-/** Proxmox edits tags inside its toolbar, which we replace. The same editor opens in a dialog, and the result goes through Proxmox's own save. */
 export function editTags(stock) {
   const list = (c) => c.getTags().filter(Boolean).join(","),
     before = list(stock);

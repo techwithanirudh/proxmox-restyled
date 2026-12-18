@@ -51,7 +51,7 @@ if __name__ == "__main__":
                 jobs = [queue.pop(0) for _ in range(min(4, len(queue)))]; busy.extend(jobs)
             if not jobs: time.sleep(3); continue
             t = time.time(); res = repl(program(jobs)); back = [r["more"] for r in res if "more" in r]
-            if any("fatal" in r for r in res): # the rest of the batch never reported
+            if any("fatal" in r for r in res):
                 said = {r["done"] for r in res if "done" in r} | {b["k"] for b in back}; back += [{**j, "tries": j.get("tries", 0) + 1} for j in jobs if j["k"] not in said]
             with lock:
                 for r in res:

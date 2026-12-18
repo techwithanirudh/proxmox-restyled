@@ -1,5 +1,3 @@
-// Proxmox's manual (/pve-docs/) as a documentation site: a bar, every chapter on the left, the page's sections on the
-// right. The text stays where Proxmox put it, and no Ext is loaded here.
 import { icon } from "./dom.js";
 
 const KEY = "pt-manual";
@@ -63,7 +61,6 @@ const make = (html) => {
   return t.content.firstElementChild;
 };
 
-/** The chapters and manual pages the index lists: [{ title, pages: [{ file, label, title }] }] */
 function readIndex(doc) {
   return [...doc.querySelectorAll("#content table.tableblock")]
     .slice(0, GROUPS.length)
@@ -90,7 +87,6 @@ const remembered = () => {
   }
 };
 
-/** Draws with the list from the last visit at once, then again if the server's has changed. */
 async function withIndex(draw) {
   const old = remembered(),
     first = old && draw(old);
@@ -123,7 +119,6 @@ const parsed = () =>
       })
     : Promise.resolve();
 
-/** Resolves as soon as the parser has reached what `find` looks for. */
 const reached = (find) =>
   new Promise((resolve) => {
     const look = () => {
@@ -190,7 +185,6 @@ function chapters(groups) {
   }
 }
 
-/** Over the title: where this page is. Under it: what it covers and how old it is. */
 function heading(groups) {
   const header = document.querySelector("#header"),
     file = here();
@@ -245,7 +239,6 @@ function pager(groups) {
     );
 }
 
-/** The index as a start page. */
 function overview(groups) {
   const card = (p) => {
     const [glyph, about] = ABOUT[p.file.replace(/\.html$/, "")] ?? [
@@ -265,7 +258,6 @@ function overview(groups) {
   );
 }
 
-/** Headings and, on a command's page, each of its subcommands: [{ el, text, level }] */
 function sections() {
   const found = [],
     command = /\.\d\.html$/.test(here());
@@ -278,7 +270,7 @@ function sections() {
         text = words(cli ? (el.querySelector("strong") ?? el) : el);
       el.id ||= `_toc_${i}`;
       if (command && /^[A-Z][A-Z ]+$/.test(text)) {
-        el.classList.add("pt-caps"); // SYNOPSIS
+        el.classList.add("pt-caps");
       }
       found.push({
         caps: el.classList.contains("pt-caps"),
@@ -291,7 +283,6 @@ function sections() {
   return found;
 }
 
-/** "On this page". The sections under a chapter's heading show while you read that chapter, so a long page keeps a short list. */
 function contents() {
   const list = sections();
   if (list.length < 2) {
@@ -372,7 +363,6 @@ function contents() {
   follow();
 }
 
-/** A copy button on every listing. A root prompt is drawn apart from its command and isn't copied. */
 function listings() {
   document
     .querySelectorAll("#content :is(.listingblock,.literalblock) > .content")
@@ -409,13 +399,12 @@ function listings() {
     });
 }
 
-/** "<mp0 | mp1 | … | mp255 | rootfs>" lists every number there is, in no useful order: "<mp0 – mp255 | rootfs>". */
-function ranged(type) {
+function shortenList(type) {
   const list = /^<([^<>]+)>$/.exec(type.trim())?.[1].split(" | ") ?? [];
   if (list.length < 10) {
     return type;
   }
-  const runs = new Map(); // prefix -> its numbers
+  const runs = new Map();
   for (const value of list) {
     const [, prefix, n] = /^(\D+)(\d+)$/.exec(value) ?? [null, value, null];
     runs.set(prefix, [...(runs.get(prefix) ?? []), n]);
@@ -434,7 +423,6 @@ function ranged(type) {
     .join(" | ")}>`;
 }
 
-/** "--bwlimit <integer> (0 - N) (default = 5)": name, type and default each get their own look. */
 function options() {
   document.querySelectorAll("#content dt.hdlist1").forEach((dt) => {
     const [name, type] = dt.children;
@@ -455,7 +443,7 @@ function options() {
     dt.classList.add("pt-option");
     dt.closest("dl").classList.add("pt-options");
     type.classList.add("pt-type");
-    const short = ranged(type.textContent);
+    const short = shortenList(type.textContent);
     if (short !== type.textContent) {
       type.title = type.textContent;
       type.textContent = short;
@@ -483,7 +471,6 @@ function options() {
   });
 }
 
-/** Screenshots open over the page instead of replacing it. */
 function pictures() {
   const box = make(
     '<dialog class="pt-zoom" aria-label="Screenshot"><img alt=""></dialog>'
@@ -500,9 +487,8 @@ function pictures() {
   });
 }
 
-/** Back to the linked section: the title and the options above it changed height after the browser's own jump. */
 let moved = false;
-function land() {
+function goToHash() {
   const target =
     !moved &&
     location.hash &&
@@ -519,14 +505,11 @@ export async function installManual() {
     home = here() === "index.html";
   html.classList.add("pt-docs");
   html.classList.toggle("pt-start", home);
+  const stay = () => {
+    moved = true;
+  };
   for (const type of ["wheel", "touchmove", "keydown", "pointerdown"]) {
-    addEventListener(
-      type,
-      () => {
-        moved = true;
-      },
-      { once: true, passive: true }
-    );
+    addEventListener(type, stay, { once: true, passive: true });
   }
   await reached(() => document.body);
   bar();
@@ -547,8 +530,8 @@ export async function installManual() {
     listings();
     options();
     pictures();
-    land();
+    goToHash();
   }
   await index;
-  land();
+  goToHash();
 }

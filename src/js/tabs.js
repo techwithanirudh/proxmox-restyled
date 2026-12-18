@@ -1,6 +1,5 @@
 import { attempt, whenRendered } from "./dom.js";
 
-/** Kumo's tabs: one raised plate that slides to the selected tab. It follows aria-selected, so nobody has to tell it about changes. */
 export function slider(bar) {
   let ind = bar.querySelector(":scope > .ind");
   if (!ind) {
@@ -35,7 +34,6 @@ export function slider(bar) {
   return place;
 }
 
-/** Proxmox's own tab panels, in pages and dialogs. */
 export function installTabs() {
   const p = Ext.tab.Bar.prototype,
     init = p.initComponent;

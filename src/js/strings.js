@@ -1,4 +1,3 @@
-// Proxmox writes Title Case. We use sentence case, and only for English: other languages pass through untouched.
 export const english = () =>
   !/PVELangCookie=(?!en|__default__)/.test(document.cookie) &&
   /^en/.test(window.Proxmox?.defaultLang || "en");
@@ -22,6 +21,9 @@ const NAMES = new Set([
   "Hard",
 ]);
 const RENAME = {
+  "Active Directory Server": "Active Directory server",
+  "OpenID Connect Server": "OpenID Connect server",
+  "Metadata Servers": "Metadata servers",
   "Start/Shutdown order": "Start and shutdown order",
   "SMBIOS settings (type1)": "SMBIOS settings",
   "Show S.M.A.R.T. values": "Show S.M.A.R.T.",
@@ -90,5 +92,4 @@ export const sentence = (s) => {
     )
     .join(" ");
 };
-/** Uses our wording in English and the translated stock wording elsewhere. */
 export const say = (ours, stock) => (english() || !stock ? ours : stock);

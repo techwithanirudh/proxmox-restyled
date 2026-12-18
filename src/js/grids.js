@@ -117,7 +117,6 @@ const EMPTY = {
   ],
 };
 
-/** What to say about an empty table nobody wrote a line for: its own name. */
 const nothing = (grid) => {
   const name = sentence(strip(grid.title));
   return (
@@ -130,7 +129,6 @@ const nothing = (grid) => {
   );
 };
 const ruler = document.createElement("canvas").getContext("2d");
-/** No column gets narrower than its heading. */
 function roomForHeading(c, edge) {
   if (c.isComponent) {
     return;
@@ -180,7 +178,6 @@ const textWidth = (e) => {
   r.selectNodeContents(e);
   return r.getBoundingClientRect().width;
 };
-/** Widens columns whose text is cut off, as far as the column that fills the rest can give way. */
 function widen(grid) {
   const room = grid.body.getWidth();
   if (
@@ -202,10 +199,10 @@ function widen(grid) {
   if (cols.reduce((w, c) => w + c.getWidth(), 0) > room + 40) {
     grid.ptWide = false;
     return;
-  } // Ext has not settled the columns yet
+  }
   const keep = grid.stateful;
   grid.stateful = false;
-  Ext.defer(() => (grid.stateful = keep), 500); // our widths are not a choice for Proxmox to remember
+  Ext.defer(() => (grid.stateful = keep), 500);
   Ext.suspendLayouts();
   for (const c of cols) {
     if (c.flex && c !== filler) {
@@ -213,7 +210,7 @@ function widen(grid) {
       c.flex = null;
       c.setWidth(w);
     }
-  } // only one column gives way, the others keep what they have
+  }
   for (const c of cols) {
     if (c === filler) {
       continue;
@@ -247,7 +244,6 @@ function widen(grid) {
   Ext.resumeLayouts(true);
 }
 
-/** Sizes the card to its rows, up to the space Ext gave it, and shows the empty state when there are none. */
 function fit(grid) {
   const view = grid.getView?.(),
     body = grid.body?.dom,
@@ -264,7 +260,7 @@ function fit(grid) {
   if (!count && loaded && !view.refreshCounter && !grid.ptDrawn) {
     grid.ptDrawn = true;
     view.refresh();
-  } // filled by hand with nothing: Ext has never drawn it, so it has no height either
+  }
   const off = !!grid.ptStatic,
     unsure = !off && !grid.ptKnown && asking(grid.ptBorn);
   if (!unsure) {
@@ -273,7 +269,7 @@ function fit(grid) {
   grid.el.toggleCls("pt-asking", unsure);
   if (unsure && (!count || grid.xtype === "pveCiPanel")) {
     return;
-  } // cloud-init fills its rows before it knows they are of any use
+  }
   const empty =
     off ||
     (!count && loaded && grid.ptEmpty) ||
@@ -304,12 +300,12 @@ function fit(grid) {
   }
   if (count || empty || loaded) {
     grid.el.removeCls("pt-wait");
-  } // only now is it known whether this is a table or an empty page
+  }
   grid.el.toggleCls("pt-empty", empty);
   grid.el.toggleCls("pt-static", off);
   if (grid.ptHeaders && grid.getHideHeaders() !== empty) {
     grid.setHideHeaders(empty);
-  } // takes the header row out of the layout, so the empty state starts where the table would
+  }
   const starts =
       grid.ptGrouped && rows
         ? [...rows.children].filter((t) => t.querySelector(".pt-group"))
@@ -334,7 +330,7 @@ function fit(grid) {
         Ext.defer(() => grid.destroyed || grid.updateLayout(), 1);
       }
     }
-  } // one group with no name says nothing
+  }
   if (count && !empty && !grid.ptPlanned) {
     attempt("widths", () => widen(grid));
   }
@@ -346,7 +342,6 @@ function fit(grid) {
   );
 }
 
-/** The section being read keeps its name and headings in view while its rows pass under them. */
 function pin(grid, starts) {
   const view = grid.getView().el.dom,
     body = grid.body.dom;
@@ -401,7 +396,6 @@ const NONE = {
   vztmpl: "No templates on this storage",
   import: "Nothing to import on this storage",
 };
-/** A dropdown that is a table. It grows until its columns fit, and says so when there is nothing to choose. */
 function picker(grid) {
   const stock = strip(grid.emptyText || grid.viewConfig?.emptyText || "");
   grid.viewConfig = {
@@ -474,7 +468,6 @@ const WORDING = {
   none: "None",
   "Default (Enabled for Windows)": "Default (enabled for Windows)",
 };
-/** Two-column name and value lists: hardware, options, DNS, time. */
 function keyValue(grid) {
   const [key, value] = Ext.Array.from(grid.columns),
     hardware = /HardwareView|RessourceView/.test(grid.$className),
@@ -509,7 +502,6 @@ function keyValue(grid) {
   };
 }
 
-/* Tables with sections become one card per section, each with its own headings. Proxmox's own sections come first. */
 const FIRST = /proxmox|pve/i;
 function groupCards(grid, plan) {
   const cols = plan.filter(([, , , , extra]) => !extra?.hidden),
@@ -552,7 +544,6 @@ function orderGroups(grid) {
   );
 }
 
-/** Columns we have no plan for: our wording, our meter instead of Ext's progress bar. */
 function tidy(c) {
   if (c.isComponent) {
     return;
@@ -581,7 +572,6 @@ function tidy(c) {
   }
 }
 
-/** A table whose rows are fields to fill in: one even gap around and between them. */
 function fieldRows(grid) {
   const cols = Ext.Array.from(grid.columns?.items ?? grid.columns),
     isButton = (c) =>
@@ -594,7 +584,6 @@ function fieldRows(grid) {
     return;
   }
   grid.cls = `${grid.cls ?? ""} pt-fields`;
-  // The heading already says it, and these fields are too narrow to say it twice.
   for (const { header, text = header, widget } of cols) {
     if (text && widget?.emptyText === text) {
       delete widget.emptyText;
@@ -605,7 +594,6 @@ function fieldRows(grid) {
     delete last.flex;
     last.width = last.xtype === "actioncolumn" ? 46 : 54;
   }
-  // As tall as its rows. With none, the button that adds one says enough, unless that button is in the table itself.
   grid.height = undefined;
   grid.minHeight = 0;
   grid.maxHeight = 340;
@@ -626,7 +614,7 @@ function fieldRows(grid) {
       }
     };
     refit();
-    grid.on("show", refit); // Proxmox shows it again when its switch is turned off
+    grid.on("show", refit);
     grid.mon(grid.getStore(), {
       add: refit,
       remove: refit,
@@ -636,7 +624,6 @@ function fieldRows(grid) {
   });
 }
 
-/** Proxmox words an empty table anew when its filters change. Our card says the same. */
 function emptyWords() {
   const p = Ext.panel.Table.prototype,
     stock = p.setEmptyText;
@@ -656,7 +643,6 @@ function emptyWords() {
 
 export function installGrids() {
   attempt("empty words", emptyWords);
-  // Column widths and order set while this script is on are kept apart, so turning it off gives back the tables as they were.
   const M = Ext.state.Manager,
     own = (id) => (/^(grid|tree|pve-grid)-/.test(id) ? `pt-${id}` : id);
   for (const k of ["get", "set", "clear"]) {
@@ -670,7 +656,6 @@ export function installGrids() {
     H[k] = sentence(H[k]);
   }
   Proxmox.Utils.renderEnabledIcon = (v) => yes(!!v && v !== "0");
-  // Proxmox greys out pages that can't be used here, such as replication on a single node. The empty state says why instead.
   const isStatic = (cls) => Ext.Array.from(cls).includes("pve-static-mask"),
     { mask } = Ext.panel.Table.prototype,
     { unmask } = Ext.panel.Table.prototype;
@@ -757,7 +742,7 @@ export function installGrids() {
           );
         }
         grid.columns.forEach(tidy);
-      } // "Version" over "old" and "new" becomes "Old version" and "New version"
+      }
       if (Array.isArray(grid.columns) && !grid.ptGrouped && !grid.hideHeaders) {
         const seen = grid.columns.filter((c) => !c.hidden);
         grid.columns.forEach((c) =>
@@ -835,7 +820,7 @@ export function installGrids() {
             "--pt-room",
             grid.body.dom.style.height || "100%"
           )
-        ); // what Ext left for the rows, in px
+        );
         view.on({
           refresh: again,
           itemadd: again,
@@ -850,10 +835,7 @@ export function installGrids() {
         [600, 2000, 5000].forEach((ms) =>
           Ext.defer(() => grid.destroyed || again(), ms)
         );
-        /* a store filled by hand with nothing in it fires no event */ whenAnswered(
-          grid,
-          again
-        );
+        whenAnswered(grid, again);
         Ext.defer(() => grid.destroyed || again(), 70);
         if (grid.ptDetail) {
           Ext.defer(() => {

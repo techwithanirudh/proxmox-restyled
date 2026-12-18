@@ -21,7 +21,6 @@ const STATUS = {
   suspended: "warn",
 };
 
-/** One line per result, like our menus: what it is, its name and ID, and whether it runs. Finding, ordering and keyboard control stay Proxmox's. */
 function hit(_, __, r) {
   const d = r.data,
     [ours, stock] = KIND[d.type] ?? [d.type, ""],
@@ -58,7 +57,6 @@ export function installSearch() {
     });
     init.apply(this, arguments);
     attempt("search", () => {
-      // the sidebar already holds every guest and storage, so the list is there at once and the answer only refreshes it
       const load = this.loadValues;
       this.loadValues = function () {
         const s = this.grid.store;

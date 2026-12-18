@@ -4,10 +4,6 @@ import { sentence } from "./strings.js";
 let close = () => {};
 export const closeMenu = () => close();
 
-/**
- * Kumo dropdown menu. items: { label, icon?, run, danger?, off?, on? } or "-".
- * Arrow keys, Home, End, Escape and typing a letter work like a native menu.
- */
 export function openMenu(
   anchor,
   items,
@@ -49,7 +45,7 @@ export function openMenu(
       if (it.off) {
         return;
       }
-      close();
+      closeMenu();
       it.run?.();
     };
     row.onpointermove = () => row.focus({ preventScroll: true });
@@ -60,7 +56,7 @@ export function openMenu(
     const row = anchor.parentElement,
       pad = getComputedStyle(row);
     el.style.width = `${row.clientWidth - Number.parseFloat(pad.paddingLeft) - Number.parseFloat(pad.paddingRight)}px`;
-  } // as wide as the row its button sits in
+  }
   const r = anchor.getBoundingClientRect(),
     w = el.offsetWidth,
     h = el.offsetHeight;
@@ -130,7 +126,6 @@ export function openMenu(
   close.anchor = anchor;
 }
 
-/** Proxmox's own menus (right click, Add, Columns) look like ours: the same words, icon before the text, and red for what can't be undone. */
 export function installMenus() {
   const p = Ext.menu.Item.prototype,
     init = p.initComponent,
@@ -150,7 +145,6 @@ export function installMenus() {
   p.setText = function (t) {
     return set.call(this, plain(t) ? sentence(t) : t);
   };
-  // A long menu keeps its distance from the edge of the window.
   const m = Ext.menu.Menu.prototype,
     show = m.beforeShow;
   m.beforeShow = function () {

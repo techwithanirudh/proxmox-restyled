@@ -1,5 +1,4 @@
 @use "../theme/mixins" as *;
-// Update history: the runs on the left, the chosen one on the right.
 .pt .pt-run {
   h3 {
     margin: 0;
@@ -83,7 +82,6 @@
     transform: rotate(180deg);
   }
 }
-// What a tab can do stands beside the tabs, not in a second row.
 .pt .x-toolbar.pt-tab-row {
   z-index: 2;
   padding: 0 !important;
@@ -107,7 +105,7 @@
 }
 .pt .pt-history {
   &:has(> .x-panel-bodyWrap > .x-panel-body .pt-empty) .pt-detail {
-    visibility: hidden; /* nothing to choose, so nothing to say about choosing */
+    visibility: hidden;
   }
   .pt-tab-rows > .x-panel-bodyWrap > .x-panel-body {
     overflow: visible;

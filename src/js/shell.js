@@ -26,7 +26,6 @@ const stockLogo = () =>
 const stockLabel = (b) => strip(b.text);
 const run = (b) => () =>
   b.fireHandler ? b.fireHandler() : Ext.callback(b.handler, b.scope, [b], 0, b);
-/** A menu item's own click path, so Proxmox's confirmations still run. */
 const runItem = (i) => () => {
   if (i.handler) {
     Ext.callback(i.handler, i.scope, [i], 0, i);
@@ -40,8 +39,6 @@ const children = (b) =>
 
 export const button = (cls, text, { ico, caret, aria } = {}) =>
   `<button type="button" class="pt-btn ${cls}"${aria ? ` aria-label="${esc(aria)}" ${tip(aria)}` : ""}>${ico ? icon(ico, 14) : ""}${esc(text)}${caret ? icon("ph:caret-down", 12, "dim") : ""}</button>`;
-
-/* ---------------------------------------------------------------- frame and sidebar */
 
 export function mountShell(ws) {
   const north = ws.down("[region=north]"),
@@ -58,7 +55,6 @@ export function mountShell(ws) {
   const logo = stockLogo();
 
   Ext.suspendLayouts();
-  // A region weight makes the sidebar run the full height, the same way Ext orders borders.
   for (const c of [west, south, content, north]) {
     c.setMargin(0);
     c.stateful = false;
@@ -281,7 +277,6 @@ function mountTree(tree) {
     return `<span class="pt-node ${status ?? ""}">${icon(resourceIcon(d))}<span class="name">${esc(resourceName(d))}</span>${rec.isExpandable() ? `<i class="x-tree-expander pt-caret">${icon("ph:caret-right", 12)}</i>` : ""}${tags}${d.lock ? icon("ph:lock-simple", 12) : ""}<span class="meta">${isGuest(d) ? d.vmid : full}${status ? dot(status, d.type === "node" && status === "on" ? "Online" : statusText[status]) : '<i class="pt-dot none"></i>'}</span></span>`;
   };
   tree.getView().refresh();
-  // A single machine starts with its guests in view, so the list is never an empty column.
   const unfold = () => {
     const root = tree.getRootNode(),
       nodes = [];
@@ -301,8 +296,6 @@ function mountTree(tree) {
     }
   });
 }
-
-/* ---------------------------------------------------------------- title bar */
 
 const SEPARATOR = `<svg class="pt-i sep" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10.75 8.75L14.25 12L10.75 15.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
@@ -366,8 +359,6 @@ function drawTitle({ ws, tree, bar, create }) {
     )
   );
 }
-
-/* ---------------------------------------------------------------- tab bar */
 
 const POWER = [
   ["ph:play", /^(Start|Resume)$/],
@@ -504,7 +495,6 @@ export function mountTabs(panel) {
     };
     paint();
     while (t.offsetWidth > room() && shown.length > 2) {
-      // narrow window: the last tabs move into More
       let more = shown.at(-1);
       if (more.name !== "More") {
         shown.push((more = { name: "More", items: [], menu: true }));
@@ -564,7 +554,7 @@ export function mountTabs(panel) {
       held.disabled = true;
       el.dataset.key = "";
       return;
-    } // starting or stopping: the button waits for the new state
+    }
     el.dataset.key = key;
     el.innerHTML = `${
       power.length

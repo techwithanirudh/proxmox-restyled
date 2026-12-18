@@ -1,7 +1,6 @@
 import { attempt, esc, on } from "./dom.js";
 import { say } from "./strings.js";
 
-/** The log in window, set as the card in the mockup. Every stock field and handler stays. */
 export function installLogin() {
   const proto = PVE.window.LoginWindow?.prototype;
   if (!proto) {

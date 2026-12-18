@@ -44,7 +44,7 @@
     @include type(14px, 400, 21px);
   }
   .x-window-body {
-    z-index: 5; /* above the header, which would cover a ring on the first row */
+    z-index: 5;
     background: var(--base);
     border: 0 !important;
     border-radius: 0 0 8px 8px;
@@ -53,7 +53,7 @@
       -1px 0 0 var(--fill),
       0.7px 0.7px 0 var(--fill),
       -0.7px 0.7px 0 var(--fill),
-      0 1px 0 var(--fill); /* no line under the header */
+      0 1px 0 var(--fill);
     &:not(.x-scroller) {
       overflow: clip !important;
       overflow-clip-margin: 1px;
@@ -80,7 +80,6 @@
   .x-tool-disabled {
     opacity: 0.4;
   }
-  // Title left, buttons right, each a 28px square. The last one ends where the content ends, whatever width Ext measured for the header.
   .x-window > .x-window-header {
     left: 6px !important;
     width: calc(100% - 12px) !important;
@@ -144,7 +143,7 @@
       opacity: 0;
       pointer-events: none;
     }
-  } // nothing changed, nothing to reset
+  }
   .x-toolbar-footer {
     background: none;
     border: 0;
@@ -224,7 +223,6 @@
       color: #fff;
     }
   }
-  // Ext lays the header out at the very edge; the 6px frame is Kumo's layered dialog.
   .x-window.pt-dlg > .x-window-header {
     left: 6px !important;
     top: 6px !important;
@@ -264,14 +262,12 @@
   .x-window .x-panel hr {
     display: none;
   }
-  // Proxmox leaves a read-only value blank when there is none, which looks like a missing field.
   .x-window
     .x-form-item:not(.x-form-item-no-label)
     .x-form-display-field:empty::before {
     content: "–";
     color: var(--subtle);
   }
-  // Related fields under one heading, set off from the fields above by a line.
   .pt-group-title {
     margin-bottom: 14px;
     padding-top: 18px;
@@ -281,7 +277,6 @@
       margin-bottom: 0;
     }
   }
-  // Proxmox's storage picker is several fields in one box. Inside a form grid each takes its own cell.
   .x-window .pt-form-grid .pt-stack {
     display: contents;
     > .x-form-item {
@@ -295,7 +290,6 @@
   .x-window .x-form-item.pt-wide {
     grid-column: 1 / -1;
   }
-  // two controls sharing one field, such as bus and number: Ext sized them before the form became a grid
   .x-window
     .pt-form-grid
     .x-form-fieldcontainer:not(.pt-vbox)
@@ -356,7 +350,7 @@
       height: calc(100% - 30px) !important;
       overflow: hidden auto !important;
       margin: -4px;
-      padding: 4px 16px 4px 4px !important; /* the scrollbar sits in the dialog's padding */
+      padding: 4px 16px 4px 4px !important;
       > .x-box-inner {
         overflow: visible;
       }
@@ -402,7 +396,6 @@
     margin-left: 6px;
     color: var(--subtle);
   }
-  // "Show advanced options" lives in Proxmox's footer but belongs under the last field.
   .x-window.pt-dlg .x-toolbar-footer .x-box-target > .pt-dlg-adv {
     position: absolute !important;
     left: 18px !important;
@@ -419,7 +412,6 @@
   :is(.pt-dlg-foot, .pt-msg .x-toolbar-footer) .x-btn {
     min-width: 0 !important;
   }
-  // form rows: 20px apart, two columns 16px apart, checkboxes 12px apart
   .x-window .x-form-item {
     margin-bottom: 20px;
   }
@@ -452,7 +444,6 @@
   .x-window .x-grid-group-hd {
     padding-left: 12px;
   }
-  // label on top, control below at full width; a textarea fills what is left of the height Ext gave the field
   .x-window .x-form-item:has(> .x-form-item-label-top) {
     display: block;
     > .x-form-item-label {
@@ -497,7 +488,7 @@
         > .x-form-textarea
     ) {
     overflow: visible !important;
-  } /* Proxmox makes some of these scroll themselves, and the field inside already does */
+  }
   .x-window .x-form-item:has(.x-form-textarea) {
     display: flex;
     flex-direction: column;
@@ -523,7 +514,6 @@
       height: 21px;
     }
   }
-  // Outlines are drawn 1px outside each control, so the wrappers Ext puts around a form must leave them room.
   .x-window {
     .x-panel,
     .x-box-inner,
@@ -585,8 +575,7 @@
     > .x-window-bodyWrap > .x-window-body {
       padding: 0 18px 10px !important;
     }
-  } // only a question: as much room below it as above
-  // Waiting: the bar alone when Proxmox gives no number, the count above it when it does.
+  }
   .pt-msg-busy.pt-msg-bare > .x-window-bodyWrap > .x-window-body {
     padding-bottom: 18px !important;
   }
@@ -663,7 +652,6 @@
   .x-window .x-form-item + .x-btn {
     margin-bottom: 20px;
   }
-  // several short fields Proxmox declares as one-line text areas
   .x-window .x-form-item:has(> .x-form-item-label-top):has(.x-form-textarea) {
     min-height: 65px;
   }
@@ -702,7 +690,6 @@
   .x-window .x-form-layout-wrap {
     border-spacing: 0;
   }
-  // grouped settings read as a quiet card with its name on top
   .x-fieldset {
     border: 1px solid var(--line);
     border-radius: 8px;
@@ -727,10 +714,9 @@
   .x-window .x-fieldset-body {
     overflow: visible;
   }
-  // tables inside a dialog
   .x-window .x-window-body .x-grid:not(.x-grid-header-ct) {
     border-radius: 8px;
-    overflow: hidden; /* fills stop at the rounded corner */
+    overflow: hidden;
     .x-grid-cell {
       vertical-align: middle;
     }
@@ -757,8 +743,6 @@
       box-shadow: 0 0 0 1px var(--danger);
     }
   }
-  // an empty table keeps its own frame, so the message is only text
-  // Radios stacked in one field, the last with a number beside it.
   .x-window
     .pt-vbox
     :is(.x-box-layout-ct, .x-box-inner, .x-box-target, .x-form-fieldcontainer) {
@@ -796,7 +780,6 @@
       margin: 1px;
     }
   }
-  // Trees in dialogs: indent and a caret, no tree lines, like on a page.
   .x-window .x-grid-cell-inner-treecolumn {
     display: flex;
     align-items: center;
@@ -834,7 +817,6 @@
   .x-window .x-grid-tree-node-expanded .x-tree-expander {
     transform: rotate(90deg);
   }
-  // Same edges and row height as a table on a page.
   .x-window .x-window-body .x-grid {
     .x-column-header-first > .x-column-header-inner,
     .x-grid-cell-first > .x-grid-cell-inner {
@@ -849,7 +831,6 @@
       padding-bottom: 4px;
     }
   }
-  // A table's own controls stand above and below its box, like on a page, not inside it.
   .x-window
     .x-window-body
     .x-grid:has(
@@ -1008,8 +989,7 @@
     > .x-box-inner {
       overflow: visible;
     }
-  } // the scrollbar sits in the dialog's right padding, not on the fields
-  // tags: one field that grows with what is in it
+  }
   .x-window .pt-tag-field {
     border: 0;
     padding: 0;
@@ -1130,7 +1110,6 @@
     }
   }
 }
-// The stock corners are 5px, which the rounded corner cuts away.
 .pt .x-window > .x-resizable-handle {
   opacity: 0;
   &:is(
@@ -1150,7 +1129,6 @@
   }
 }
 .pt {
-  // A color: its swatch sits in the field and opens the picker.
   .pt-color {
     .x-box-inner,
     .x-box-target {
@@ -1203,7 +1181,6 @@
       white-space: nowrap;
     }
   }
-  // A table of fields: 12px around them and 12px between them, on every side.
   .x-window .x-grid.pt-fields {
     .x-column-header .x-column-header-inner {
       padding-left: 6px;
@@ -1260,7 +1237,6 @@
       margin: 0 !important;
     }
   }
-  // No rows yet: only the button that adds one.
   .x-window .x-grid.pt-fields-none > .x-panel-bodyWrap {
     > :is(.x-grid-header-ct, .x-grid-body) {
       display: none;
@@ -1270,7 +1246,6 @@
       padding: 0 !important;
     }
   }
-  // Fields above a window's text stand on the same edge as its title.
   .x-window
     > .x-window-bodyWrap
     > .x-toolbar-docked-top:not(.pt-logbar, .pt-tab-actions) {
@@ -1278,7 +1253,7 @@
     background: var(--base);
     box-shadow:
       -1px 0 0 var(--fill),
-      1px 0 0 var(--fill); /* the window's outline, between its header and its body */
+      1px 0 0 var(--fill);
     .x-form-item {
       display: flex;
       align-items: center;

@@ -5,8 +5,6 @@ import { slider } from "./tabs.js";
 
 const STOCK_EMPTY = "nothing logged or no timespan selected";
 
-/** System log: same request and paging, set in columns instead of one run of text. The stock dates and filters open from the bar, so the log never moves.
-    Without a name it sits in a window, which has the title already. */
 export function mountLog(page, name, plain) {
   page.addCls("pt-log");
   if (plain) {
@@ -68,7 +66,7 @@ export function mountLog(page, name, plain) {
   dates.query("segmentedbutton,tbfill,button[enableToggle]").forEach((c) => {
     c.getBind?.()?.hidden?.destroy();
     c.hide();
-  }); // our own tabs and filter button do this
+  });
   const bar = block(
     "pt-logbar",
     `${name ? `<h2>${esc(name)}</h2>` : ""}<button type="button" class="pt-btn square" ${plain ? "hidden " : ""}aria-label="${say("More filters", "Filter")}" ${tip(say("More filters", "Filter"))}>${icon("ph:sliders-horizontal", 14)}</button><label class="pt-input"${plain ? " hidden" : ""}>${icon("ph:magnifying-glass", 18)}<input type="text" placeholder="${say("Filter", gettext("Search"))}" aria-label="${say("Filter", gettext("Search"))}"></label><div class="pt-tabs" role="tablist"${vm.get("hide_timespan") ? " hidden" : ""}><i class="ind"></i><button type="button" class="pt-tab" role="tab" data-live="1">Live</button><button type="button" class="pt-tab" role="tab">${say("Time span", gettext("Select Timespan"))}</button></div>`,
@@ -187,7 +185,6 @@ export function mountLog(page, name, plain) {
   );
 }
 
-/** Proxmox leaves the box empty while it waits, when nothing matches and when the request fails. This says which one it is. */
 function states(page, ctl, vm, body) {
   let failed = false,
     answered = false;
@@ -244,7 +241,6 @@ function states(page, ctl, vm, body) {
   return note;
 }
 
-/** Opens a hidden toolbar as a panel under the button it belongs to. Returns a function that toggles it. */
 function popover(panel, anchor, closed) {
   const away = (e) => {
     if (

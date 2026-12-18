@@ -1,5 +1,4 @@
 @use "../theme/mixins" as *;
-// Every grid: 13px headers on grey, 40px rows on white, no zebra, no cell lines.
 .pt {
   .x-panel-body.x-grid-body,
   .pt-page > .x-panel-bodyWrap > .x-grid-body {
@@ -16,11 +15,11 @@
     background: linear-gradient(var(--fill), var(--fill)) bottom / 100% 1px
       no-repeat var(--elevated);
     border: 0;
-  } // the line goes on above the scrollbar
+  }
   .x-column-header {
     background: none;
     border: 0;
-    border-bottom: 1px solid transparent; /* the row draws the line; Ext counts this pixel */
+    border-bottom: 1px solid transparent;
     color: var(--subtle);
     @include type(13px, 500, 18.5714px);
     box-sizing: border-box;
@@ -80,7 +79,6 @@
   .x-column-header-align-center .x-column-header-text {
     margin: 0;
   }
-  // The sort arrow shows while the headers are in use.
   .x-column-header-sort-ASC,
   .x-column-header-sort-DESC {
     .x-column-header-text-inner::after {
@@ -231,7 +229,7 @@
     }
     &.x-grid-header-hidden .x-grid-header-ct {
       box-shadow: none;
-    } // no headings: an empty row would still draw its outline
+    }
     &.pt-headless .x-grid-body {
       border-radius: 8px;
       clip-path: none;
@@ -244,7 +242,6 @@
     .x-grid-cell-last .x-grid-cell-inner {
       padding-right: 20px;
     }
-    // Tree tables: the cell draws its own icon, so only the indent and a caret remain of Ext's tree lines.
     .x-grid-cell-inner-treecolumn {
       display: flex;
       align-items: center;
@@ -278,7 +275,6 @@
     &.pt-tree-plain .x-tree-expander {
       display: none;
     }
-    // One card per section.
     &.pt-grouped {
       .x-grid-body {
         height: min(
@@ -326,7 +322,6 @@
       .x-grid-item:not(:first-child) .x-group-hd-container {
         padding-top: 20px;
       }
-      // A filled last row ends with the card's round corners.
       .x-grid-item:is(:last-child, :has(+ .x-grid-item .x-group-hd-container))
         .x-grid-row {
         border-radius: 0 0 8px 8px;
@@ -377,7 +372,6 @@
   }
 }
 
-// The pinned section heading: the top of a card, with the page colour behind its corners.
 .pt-pin {
   position: absolute;
   z-index: 2;
@@ -465,12 +459,11 @@
   @include focus;
   outline-offset: -4px;
   border-radius: 8px;
-} // clear of the rounded corner of the table
+}
 .pt .x-action-col-icon.pmx-hidden {
   visibility: hidden;
   pointer-events: none;
-} // Proxmox means to hide these but leaves them clickable
-// Dragging a column: its name follows the pointer and a line shows where it will land.
+}
 .pt {
   .x-dd-drag-proxy,
   .x-dd-drag-proxy * {
@@ -511,7 +504,6 @@
     border-radius: 1px;
     background: var(--brand);
   }
-  // Dragging a row: the same line, flat, between the rows it will land between.
   .x-grid-drop-indicator {
     height: 2px;
     margin-top: -1px;

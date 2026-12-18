@@ -1,6 +1,5 @@
 import { say } from "./strings.js";
 
-/** Datacenter > Options > tag colors: one row per tag, each with its own way out, as tall as it needs to be. */
 export function installTagColors() {
   const Picker = PVE.form.ColorPicker?.prototype,
     Grid = PVE.form.TagColorGrid?.prototype;

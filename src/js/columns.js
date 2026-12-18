@@ -16,9 +16,7 @@ import { runState } from "./history.js";
 import { say, sentence } from "./strings.js";
 import { taskState } from "./tasks.js";
 
-/* Column plans for the tables in the mockup. Each row: [heading, dataIndex, width (0 fills), cell, extra].
-   `cell(value, record, stock)` gets the raw value, the record, and the text Proxmox would have shown.
-   Columns we leave out stay available in the header menu, hidden. */
+const WORKS = /^(available|ok|online)$/;
 const guest = (d) => d.type === "qemu" || d.type === "lxc";
 export const RESOURCE = {
   qemu: "ph:desktop",
@@ -40,7 +38,6 @@ export const resourceName = (r, stock) =>
 const content = (_, __, stock) => text(stock);
 const share = (v) => (v > 0 ? usage(v) : none);
 const anyOf = (v) => sub(v || say("Any", gettext("any")));
-/** How a task ended. Every outcome reads the same way: a dot, then words on the same left edge. */
 const taskStatus = (d) => {
   const s = taskState(d);
   return s === "run"
@@ -49,7 +46,6 @@ const taskStatus = (d) => {
       ? state(s, "OK", true)
       : `<span class="pt-fail ${s}" ${tip(d.status)}>${state(s, d.status)}</span>`;
 };
-/** Proxmox hands us dates as Date objects, Unix seconds or "2026-12-18 02:00:04". */
 const when = (v) => {
   const d = v
     ? v instanceof Date
@@ -60,7 +56,6 @@ const when = (v) => {
     : null;
   return d && !Number.isNaN(+d) ? Ext.Date.format(d, "M d H:i:s") : v || "";
 };
-/** Proxmox's calendar events in plain words. Anything more elaborate than a time on some days stays as written. */
 const DAYS = {
   mon: "Monday",
   tue: "Tuesday",
@@ -125,13 +120,17 @@ const RESOURCES = [
                 ),
             true
           )
-        : r.data.type === "node"
-          ? state(
-              v === "online" ? "on" : "error",
-              v === "online" ? "Online" : "Offline",
-              true
-            )
-          : sub((v || "unknown").replace(/^./, (c) => c.toUpperCase())),
+        : state(
+            WORKS.test(v)
+              ? "on"
+              : /^(error|offline)$/.test(v)
+                ? "error"
+                : "off",
+            v === "ok"
+              ? "OK"
+              : (v || "unknown").replace(/^./, (c) => c.toUpperCase()),
+            true
+          ),
   ],
   [
     "Disk",
@@ -220,7 +219,7 @@ export const PLANS = {
     ["ID", "storage", 180, (v) => named("ph:database", v)],
     ["Type", "type", 130, (_, r, stock) => sub(stock)],
     ["Content", "content", 0, content],
-    ["Path or target", "path|location", 180, (_, r, stock) => sub(stock)],
+    ["Path or target", ["path", "location"], 180, (_, r, stock) => sub(stock)],
     ["Shared", "shared", 100, (v) => yes(v)],
     ["Enabled", "disable", 100, (v) => yes(!v)],
   ],
@@ -557,7 +556,6 @@ export const PLANS = {
   ],
 };
 PLANS.pveStorageBackupView = PLANS.pveBackupView;
-/** Tables Proxmox builds from a plain grid: its runs of apt, and what each one changed. */
 export const LOOSE = [
   [
     (g) => g.stateId === "grid-apt-history",
@@ -624,7 +622,6 @@ const retention = (v) => {
   return t && t[0].toUpperCase() + t.slice(1);
 };
 
-/** Rebuilds a grid's columns from its plan. Runs before the grid is created, so there is no second paint. */
 export function planColumns(plan, stock) {
   const list = Ext.Array.from(stock)
       .flatMap((c) => (Array.isArray(c.columns) ? c.columns : c))
@@ -636,9 +633,9 @@ export function planColumns(plan, stock) {
         !extra?.optional || list.some((c) => c.dataIndex === names)
     )
     .map(([heading, names, width, cell, extra]) => {
-      const keys = names.split("|"),
+      const keys = [].concat(names),
         dataIndex =
-          keys.find((k) => list.some((c) => c.dataIndex === k)) ?? keys[0]; // "old|new" where Proxmox renamed a column
+          keys.find((k) => list.some((c) => c.dataIndex === k)) ?? keys[0];
       const from =
         list.find((c) => c.dataIndex === dataIndex && !used.has(c)) ??
         list.find((c) => c.dataIndex === dataIndex);
@@ -695,7 +692,7 @@ export function planColumns(plan, stock) {
       }
       return col;
     });
-  const taken = new Set(out.map((c) => c.text)); // a second "ID" or "Name" in the column list says nothing
+  const taken = new Set(out.map((c) => c.text));
   return out.concat(
     list
       .filter((c) => !used.has(c) && c.dataIndex && (c.text || c.header))

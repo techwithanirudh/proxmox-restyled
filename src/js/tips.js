@@ -1,4 +1,3 @@
-/** Tooltips sit centred above what they describe, like Kumo's, instead of hanging off the pointer. Wide targets such as a field or a row keep the pointer's side. */
 export function installTips() {
   const p = Ext.tip.ToolTip.prototype,
     stock = p.getAlignRegion,

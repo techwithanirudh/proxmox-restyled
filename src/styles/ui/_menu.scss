@@ -13,7 +13,7 @@
   .x-datepicker {
     background: var(--control);
   }
-} // one step lighter than a dialog, where a shadow alone does not show
+}
 .pt-menu {
   position: fixed;
   z-index: 100000;
@@ -82,7 +82,6 @@
       display: none;
     }
   }
-  // Right-click menus carry the name of what was clicked.
   .x-menu .x-menu-header {
     background: none;
     border: 0;
@@ -166,7 +165,6 @@
   .x-cols-icon::before {
     @include icon(columns, 16px);
   }
-  // An item that is on or off: the check sits in the indent.
   .x-menu-item-link:has(> .x-menu-item-checkbox) {
     position: relative;
     padding-left: 32px;
@@ -209,7 +207,6 @@
       @include icon(caret-right, 12px, var(--subtle));
     }
   }
-  // Pickers that are tables: storage, node, file.
   .x-grid.x-layer {
     @include panel;
     overflow: hidden;
@@ -245,7 +242,6 @@
       padding-left: 8px;
       padding-right: 8px;
     }
-    // One rounded highlight across the cells. On the row itself it would collapse the table.
     :is(.x-grid-item-selected, .x-grid-item-over) .x-grid-cell {
       &::before {
         content: "";
@@ -370,5 +366,5 @@
     .x-tip-anchor {
       display: none;
     }
-  } // Kumo's Tooltip
+  }
 }

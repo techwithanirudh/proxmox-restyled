@@ -1,4 +1,3 @@
-/* Runs inside Proxmox: finds what can be pressed and watches the network. Nothing that changes the server gets through unless `free` is set. */
 (opts) => {
   const C = (window.CR = {
       blocked: [],
@@ -71,7 +70,6 @@
     this.addEventListener("loadend", () => busy--);
     return open.apply(this, arguments);
   };
-  // every Proxmox class that gets built, for coverage.py
   C.classes = new Set();
   const cp = Ext.Component.prototype,
     ic = cp.initComponent;
@@ -304,7 +302,6 @@
         g.getSelectionModel().deselectAll();
       } catch {}
     });
-  // right click: one of each kind in the sidebar, and the first row of each table
   C.spots = () => {
     const t = q("pveResourceTree")[0],
       o = [],
@@ -345,7 +342,6 @@
     const r = n.getBoundingClientRect();
     return { x: r.left + 90, y: r.top + r.height / 2 };
   };
-  // everything inside one dialog
   C.dialog = async (audit, deep) => {
     const x = C.win(),
       notes = [];

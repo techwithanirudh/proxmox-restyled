@@ -1,4 +1,3 @@
-/* Finds shapes whose outline or shadow is cut off by a wrapper. Outlines here are drawn 1px outside the box, and Ext's wrappers clip. */
 (rootSel) => {
   const root = [...document.querySelectorAll(rootSel || "body")].filter((e) => e.checkVisibility()).at(-1), out = [];
   for (const e of root.querySelectorAll("*")) {

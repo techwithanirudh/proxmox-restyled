@@ -1,14 +1,13 @@
 import { esc, on } from "./dom.js";
 import { say, sentence } from "./strings.js";
 
-/* Same look as Kumo's TimeseriesChart: 24px inset, dashed grid, 2px line over a 40% to 0% gradient. Reads the data Proxmox's own chart holds. */
 const COLORS = ["#4290F0", "#8D58EE", "#50C3B6", "#F5B647"],
   EDGE = 24,
   NS = "http://www.w3.org/2000/svg",
   MIN = 60e3,
   HOUR = 60 * MIN,
   DAY = 24 * HOUR;
-const CAPACITY = /^(total|maxmem|memtotal)$/; // the tile above already shows the limit
+const CAPACITY = /^(total|maxmem|memtotal)$/;
 const STEPS = [
   MIN,
   2 * MIN,

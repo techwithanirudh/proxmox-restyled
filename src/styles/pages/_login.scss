@@ -9,7 +9,7 @@
   box-shadow:
     var(--ring),
     var(--lift),
-    0 0 0 100vmax var(--canvas) !important; /* covers the empty page behind it, and an error can still dim both */
+    0 0 0 100vmax var(--canvas) !important;
   overflow: visible;
   .x-window-body {
     background: none;

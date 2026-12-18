@@ -1,7 +1,6 @@
 import { dot, esc, icon } from "./dom.js";
 import { say } from "./strings.js";
 
-// Cell recipes from the mockup. Every value is escaped here, so callers pass plain text.
 export const none = '<span class="pt-sub">–</span>';
 const some = (v) => v !== undefined && v !== null && v !== "" && v !== "-";
 export const sub = (v) =>

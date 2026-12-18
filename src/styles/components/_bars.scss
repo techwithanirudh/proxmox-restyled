@@ -57,7 +57,6 @@
   flex: none;
 }
 
-// Page bar: Ext's own toolbar, laid out by flex. Name left, actions right.
 .pt .x-toolbar {
   background: none;
   border: 0;
@@ -74,7 +73,7 @@
 .pt .x-toolbar .x-box-scroller,
 .pt .x-tab-bar .x-box-scroller {
   display: none;
-} // button outlines sit outside the button
+}
 .pt .pt-pagebar,
 .pt
   .pt-inset-page
@@ -149,7 +148,6 @@
   color: var(--subtle);
   @include type(13px, 400, 18px);
 }
-// Rows under the page bar: filters with their labels on top, or a value to copy.
 .pt :is(.pt-filters, .pt-info):is(.x-toolbar) {
   padding: 0 0 16px !important;
   .x-container:not(.x-form-item),
@@ -291,7 +289,6 @@
 .pt .pt-has-banner .pt-pagebar {
   padding-top: 20px;
 }
-// Card edges are drawn 1px outside the box, so the panels around a card must not cut them off.
 .pt .pt-inset-page {
   &,
   > .x-panel-bodyWrap,

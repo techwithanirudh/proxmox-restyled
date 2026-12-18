@@ -24,7 +24,6 @@ export const taskState = (d) =>
       ] ?? "error")
     : "run";
 
-/** The log panel shows its newest task on one line and expands to the full table. */
 export function mountTasks(south) {
   const strip1 = block(
     "pt-tasks",
@@ -59,7 +58,7 @@ export function mountTasks(south) {
       .forEach((w) => {
         w.zIndexManager?.onContainerResize();
         w.center();
-      }); // the cover over the Ceph page follows the page
+      });
   };
   whenRendered(strip1, () => {
     on(strip1.el.dom, "click", () => open(true));

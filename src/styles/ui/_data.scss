@@ -1,5 +1,4 @@
 @use "../theme/mixins" as *;
-// Small pieces that sit inside cards and tables.
 .pt-dot {
   flex: none;
   display: inline-block;
@@ -112,7 +111,6 @@
   align-items: center;
   gap: 12px;
 }
-// Kumo's switch: squircle corners, 32x16 in tables and 36x18 beside a label.
 .pt-switch,
 .pt .x-grid-checkcolumn {
   @include switch(32px, 16px);
@@ -122,7 +120,6 @@
 .pt .x-grid-checkcolumn-checked {
   @include switch-on(16px);
 }
-// choosing rows is a checkbox, turning something on is a switch
 .pt .x-selmodel-checkbox .x-grid-checkcolumn,
 .pt .x-column-header-checkbox .x-column-header-checkbox {
   position: relative;
@@ -172,7 +169,6 @@
   @include icon(caret-right, 12px, var(--subtle));
 }
 
-// Kumo LayerCard: grey outer card, white card inside it.
 .pt-card {
   display: flex;
   flex-direction: column;
@@ -273,4 +269,4 @@
 }
 :is(.x-grid-item-over, .x-grid-item-selected) .pt-meter {
   background: var(--interact);
-} // the track would be the colour of the row
+}

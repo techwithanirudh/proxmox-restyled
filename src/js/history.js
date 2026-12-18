@@ -2,7 +2,6 @@ import { state } from "./cells.js";
 import { esc } from "./dom.js";
 import { say, sentence } from "./strings.js";
 
-/** How a package run ended: the dot and the words every other table uses. */
 export const runState = (d) => {
   if (d.error) {
     return state("error", d.error);
@@ -21,7 +20,6 @@ export const runState = (d) => {
   return state("on", gettext("OK"), true);
 };
 
-/** The chosen run in three lines: what changed, when and by whom, and the command. */
 function installSummaryText() {
   const p = Proxmox.node.APTHistorySummary?.prototype;
   if (!p) {
@@ -55,7 +53,6 @@ function installSummaryText() {
   };
 }
 
-/** Proxmox 9.3: every apt run on this node. */
 export function dressHistory(page) {
   page.addCls("pt-history");
   page.query("toolbar datefield").forEach((f) => {

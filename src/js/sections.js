@@ -1,4 +1,3 @@
-// Where each entry of Proxmox's own section list goes. Ids are Proxmox's; anything not listed lands in More.
 const PERMISSIONS = [
   "Permissions",
   "permissions",
@@ -165,7 +164,6 @@ const LABELS = {
 };
 export const label = (type, id) => LABELS[type]?.[id] ?? COMMON[id];
 
-/** Page titles that differ from the menu entry. */
 const TITLES = {
   root: {
     search: "All resources",

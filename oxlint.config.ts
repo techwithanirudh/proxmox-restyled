@@ -12,7 +12,6 @@ export default defineConfig({
   },
   ignorePatterns: [...(core.ignorePatterns ?? []), "tests"],
   rules: {
-    // `x == null` also covers undefined, which is what Proxmox's data needs.
     eqeqeq: ["error", "always", { null: "ignore" }],
     "no-eq-null": "off",
 
@@ -23,10 +22,9 @@ export default defineConfig({
     "unicorn/prefer-reflect-apply": "off",
     "unicorn/prefer-spread": "off",
 
-    // Function declarations are hoisted, and files read top down this way.
     "no-use-before-define": ["error", { functions: false, variables: false }],
 
-    // The fixes these suggest are wrong here: Number("11px"), esbuild's "utf8", and
+    // The fixes these suggest are wrong here: Number("11px"),
     // `value.startsWith()` on fields that Proxmox leaves empty, and dropping the copy
     // that keeps a live DOM list from shrinking while we loop over it.
     "unicorn/no-useless-spread": "off",
@@ -34,12 +32,10 @@ export default defineConfig({
     "unicorn/prefer-string-starts-ends-with": "off",
     "unicorn/text-encoding-identifier-case": "off",
 
-    // Taste, not bugs.
     complexity: "off",
     "no-await-in-loop": "off",
     "no-empty-function": ["error", { allow: ["arrowFunctions"] }],
     "no-inline-comments": "off",
-    "no-loop-func": "off",
     "no-multi-assign": "off",
     "no-nested-ternary": "off",
     "no-plusplus": "off",

@@ -1,5 +1,4 @@
 @use "../theme/mixins" as *;
-// Panels the mockup does not cover: flat, same type, same card edges.
 .pt {
   .x-panel-header {
     background: none;
@@ -34,7 +33,6 @@
   .x-splitter {
     background: none;
   }
-  // Pages that are text: notes, support, cluster status.
   .pt-text-page > .x-panel-bodyWrap > .x-panel-body,
   .pt-part-text > .x-panel-bodyWrap > .x-panel-body {
     background: var(--base);
@@ -95,7 +93,6 @@
   .pt-part-text > .x-panel-bodyWrap {
     overflow: visible;
   }
-  // What the selected row holds, beside the table.
   .pt-detail {
     overflow: visible;
     > .x-panel-bodyWrap,
@@ -125,7 +122,6 @@
     overflow: clip !important;
     overflow-clip-margin: 3px;
   }
-  // The QEMU monitor: one console, its prompt on the last line.
   .pt-monitor {
     > .x-panel-bodyWrap > .x-panel-body {
       border-radius: 8px;
@@ -163,11 +159,10 @@
       }
     }
   }
-  // Ceph asks to be installed: an empty state in place of the page.
   &:has(.x-window.install-mask) body > .x-mask,
   body:has(> .x-window.install-mask) > .x-mask {
     background: var(--canvas);
-    box-shadow: 0 0 0 2px var(--canvas); /* and the outlines of what it covers, but not the line above it */
+    box-shadow: 0 0 0 2px var(--canvas);
     clip-path: inset(0 -2px -2px);
   }
   .x-window.install-mask {

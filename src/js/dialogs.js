@@ -11,7 +11,6 @@ const ROLE = {
 };
 const DANGER_TEXT =
   /\b(stop|remove|destroy|delete|erase|wipe|rollback|data loss|permanently|reset)\b/i;
-/** These only show what was already made, so there is nothing to cancel. */
 const SHOWN = /\.(TokenShow|TfaRecoveryShow|PBSKeyShow|ClusterInfoWindow)$/;
 const selected = () =>
   Ext.getCmp("content")?.items.getAt(0)?.pveSelNode?.data ??
@@ -22,7 +21,6 @@ const guestName = () => {
   return d.name || d.storage || d.node || "";
 };
 
-/** Wording for the dialogs in the mockup. Anything else gets its stock title in sentence case and no note. */
 const WORDS = {
   "PVE.qemu.CreateWizard": {
     title: "Create virtual machine",
@@ -102,12 +100,11 @@ const WORDS = {
 const isWizard = (w) =>
   w instanceof PVE.window.Wizard ||
   (!!PVE.storage?.AddWizard && w instanceof PVE.storage.AddWizard);
-// "Confirm / Are you sure you want to remove X / Yes" becomes "Remove X? / Remove". Takes and returns Proxmox's own escaped HTML; the answer it sends stays the same.
 const ASK =
     "Apply|Arm|Delete|Detach|Disable|Disarm|Enable|Reboot|Remove|Reset|Send|Shutdown|Unlock|Wipe",
   GUEST_VERB =
     /^(Destroy|Hibernate|Pause|Reboot|Reset|Restore|Resume|Rollback|Shutdown|Start|Stop|Suspend)$/;
-const question = (html) => {
+const questionHtml = (html) => {
   const guest = html.match(/^((?:VM|CT) [^<]+?) - (.+)$/s);
   if (guest) {
     const [, name, tail] = guest,
@@ -129,9 +126,9 @@ const question = (html) => {
       verb,
       rest,
       title: GUEST_VERB.test(verb)
-        ? `${verb} ${name}${to ? ` to ${to}` : ""}?`
+        ? `${sentence(verb)} ${name}${to ? ` to ${to}` : ""}?`
         : `${name} - ${verb}${to ? ` ${to}` : ""}`,
-    }; // other languages keep Proxmox's word order
+    };
   }
   const plain = html.match(
       /^(?:(?:Are you sure you want|Do you want) to )?([^<?]+)\??$/
@@ -144,7 +141,11 @@ const question = (html) => {
     strip(line).length <= 110 &&
     (verb || html.endsWith("?"))
   ) {
-    return { title: `${line}?`, verb, rest: "" };
+    return {
+      title: `${verb ? line.replace(verb, sentence(verb)) : line}?`,
+      verb,
+      rest: "",
+    };
   }
   const late = html.match(new RegExp(`want to (${ASK})\\b`, "i"))?.[1];
   return late ? { verb: late[0].toUpperCase() + late.slice(1) } : null;
@@ -156,7 +157,7 @@ const titleOf = (t) => {
     return sentence(s);
   }
   const rest = sentence(m[2]);
-  return `${VERB[m[1]]} ${/^[A-Z][a-z]+$/.test(rest.split(" ")[0]) && !/^(Linux|Ceph|Let|Debian|Proxmox)/.test(rest) ? rest[0].toLowerCase() + rest.slice(1) : rest}`;
+  return `${VERB[m[1]]} ${/^[A-Z][a-z]+$/.test(rest.split(" ")[0]) && !/^(Active|Linux|Ceph|Let|Debian|Proxmox)/.test(rest) ? rest[0].toLowerCase() + rest.slice(1) : rest}`;
 };
 const header = (title, note) =>
   `<span class="pt-dlg-title">${esc(title)}</span>${note ? `<span class="pt-dlg-note">${esc(note)}</span>` : ""}`;
@@ -169,7 +170,6 @@ const flat = (b) =>
     .filter(Boolean);
 const textOf = (b) => strip(b.text ?? "");
 
-/** Footer order: dismiss on the left, help beside it, the one main action on the right. */
 function footer(win, words) {
   if (!win.buttons && !win.fbar && SHOWN.test(win.$className)) {
     const docked = [].concat(win.dockedItems ?? []),
@@ -311,7 +311,6 @@ function dress(win) {
   footer(win, words);
 }
 
-/** What each page of a dialog ends with. */
 const ends = (c) => {
   if (
     c.isXType("tablepanel") ||
@@ -330,7 +329,6 @@ const ends = (c) => {
       : [];
 };
 
-/** After Proxmox has built the window. */
 function settle(win) {
   if (!win.ptDressed) {
     return;
@@ -345,7 +343,6 @@ function settle(win) {
       ),
     grids = tables.length;
   if (!edit && !wizard) {
-    // windows Proxmox builds by hand: same inset as every other dialog, and tall enough for labels above their fields
     if (form) {
       if (form.bodyPadding) {
         form.bodyPadding = "2 18 0 18";
@@ -357,7 +354,6 @@ function settle(win) {
         }
       }
     } else {
-      // some parts bring a side padding of their own, which would push them in from the title
       const parts = win.items.items.filter((c) => !c.hidden);
       win.bodyPadding = `2 18 ${parts.at(-1)?.items?.last?.()?.isXType("field") ? 0 : 18} 18`;
       parts.forEach((c, i) => {
@@ -417,7 +413,7 @@ function settle(win) {
         c.margin = "0 0 18 0";
       }
     });
-  } // fields bring their own space below, these don't
+  }
   win.query("field,fieldcontainer").forEach((c) => {
     if (
       !c.rendered &&
@@ -426,13 +422,13 @@ function settle(win) {
     ) {
       c.margin = undefined;
     }
-  }); // the same space below as every other field
+  });
   win.items.each((c) => {
     if (c.style?.["font-family"] === "monospace") {
       c.style = { ...c.style, padding: null, "font-family": null };
       c.addCls("pt-plain-text");
     }
-  }); // a changelog, a list of versions
+  });
   win.query("proxmoxJournalView").forEach((p) => {
     win.width = Math.max(win.width, 880);
     win.minWidth = 640;
@@ -463,7 +459,6 @@ function settle(win) {
       }
     });
   }
-  // Ext measures a new dialog before its fields have their final size, and it grows while its data loads. Keep it centred until someone drags it, and never taller than the page.
   let moved = false,
     touched = false,
     capped = false;
@@ -492,7 +487,7 @@ function settle(win) {
     } else {
       win.center();
     }
-  }; // once in use it grows downwards, so nothing moves under the pointer
+  };
   if (edit) {
     win.formPanel.on("resize", (f, w, h) => {
       if (
@@ -505,21 +500,18 @@ function settle(win) {
         setTimeout(() => !win.destroyed && win.setHeight(null), 0);
       }
     });
-  } // fits again once the advanced fields are gone
+  }
   win.on("show", () => {
     const own = () => {
-      moved = true;
-    };
+        moved = true;
+      },
+      touch = () => {
+        touched = true;
+      };
     win.dd?.on("dragstart", own);
     win.resizer?.on("beforeresize", own);
     for (const e of ["mousedown", "keydown"]) {
-      win.el.dom.addEventListener(
-        e,
-        () => {
-          touched = true;
-        },
-        true
-      );
+      win.el.dom.addEventListener(e, touch, true);
     }
     place();
   });
@@ -530,7 +522,6 @@ function settle(win) {
   });
 }
 
-/** Two stacks of fields Proxmox set side by side by hand (Clone, Migrate) fill row by row like every other form. */
 function sides(form) {
   const [a, b, more] = form.items.items;
   if (
@@ -559,7 +550,6 @@ function sides(form) {
   form.add(grids);
 }
 
-/** Wizards are as tall as their step needs. The top stays where it is. */
 function fitWizard(win) {
   const tabs = win.down("#wizcontent"),
     words = win.ptWords;
@@ -571,7 +561,7 @@ function fitWizard(win) {
       }
       const card = tabs.getActiveTab(),
         i = tabs.items.indexOf(card);
-      win.toggleCls("pt-no-adv", !!card.down("> grid")); // the last step only lists what was chosen
+      win.toggleCls("pt-no-adv", !!card.down("> grid"));
       if (words?.step) {
         win.setTitle(
           say(
@@ -583,7 +573,7 @@ function fitWizard(win) {
           )
         );
       }
-      const multi = /^pveMulti/.test(card.xtype); // a list beside the form
+      const multi = /^pveMulti/.test(card.xtype);
       const top =
           card.el.dom.getBoundingClientRect().top -
           (card.body?.dom.scrollTop ?? 0),
@@ -602,7 +592,7 @@ function fitWizard(win) {
               c.isVisible(true) &&
               !c.el.dom.parentElement.closest(".x-grid-view")
           )
-          .map((c) => c.el.dom.getBoundingClientRect().bottom); // not what a list has scrolled away
+          .map((c) => c.el.dom.getBoundingClientRect().bottom);
       const used = win.el.dom.offsetHeight - card.el.dom.offsetHeight,
         want = Math.round(
           Math.max(...bottoms) -
@@ -620,7 +610,7 @@ function fitWizard(win) {
           .query("inputpanel")
           .find((p) => p.isVisible(true))
           ?.toggleCls("pt-squeeze", want > max);
-      } // only the form scrolls, not the list // more than the page can show: the step scrolls
+      }
       if (
         !multi &&
         card
@@ -642,19 +632,19 @@ function fitWizard(win) {
         win.setHeight(h);
       }
     });
-  const decide = () =>
+  const applyBindings = () =>
     attempt("wizard", () =>
       [win, ...win.query("component")].forEach((c) =>
         c.getViewModel?.()?.notify()
       )
-    ); // Proxmox hides fields a moment after the step opens; ask it to do so now
+    );
   const refit = () => {
-    decide();
+    applyBindings();
     fit();
     fit();
     requestAnimationFrame(fit);
     setTimeout(fit, 150);
-  }; // before the next paint, so the step and its height change together. Twice: a new height can move fields
+  };
   tabs.on("tabchange", refit);
   win.on("show", refit, null, { single: true });
   win.on("resize", () => setTimeout(fit, 30), null, { single: true });
@@ -675,7 +665,6 @@ function fitWizard(win) {
   });
 }
 
-/** Per-dialog field wording and order, applied once Proxmox has built its fields. */
 function tune(win) {
   const words = win.ptWords;
   if (!words?.fields || !english()) {
@@ -695,18 +684,16 @@ function tune(win) {
     }
   });
   const notes = win instanceof PVE.window.Backup && field("notes-template"),
-    hint = notes && notes.next("box"); // the list of variables moves into a tooltip
+    hint = notes && notes.next("box");
   if (hint) {
     hint.hide();
     notes.afterLabelTextTpl = `<span class="pt-hint" data-qtip="${esc(hint.html)}">${icon("ph:question", 14)}</span>`;
   }
 }
 
-/* Proxmox lays two-column forms out as two separate stacks. We read them row by row into one grid, and keep checkboxes together below. */
 const isCheck = (c) =>
   /checkbox/i.test(c.xtype ?? "") || !!c.isXType?.("checkboxfield");
 const isHidden = (c) => c.hidden === true || /hidden/.test(c.xtype ?? "");
-/** A field left alone on the last row takes the whole row. Which one that is changes as Proxmox shows and hides fields. */
 const pack = (grid) => {
   const inner = grid.el.dom.querySelector(".x-autocontainer-innerCt"),
     cells = [...inner.children]
@@ -717,7 +704,7 @@ const pack = (grid) => {
       )
       .filter((e) => e.checkVisibility());
   const three =
-    cells.length === 3 && grid.getWidth() > 600 && !!grid.up("[cls~=pt-group]"); // three short fields fit one row
+    cells.length === 3 && grid.getWidth() > 600 && !!grid.up("[cls~=pt-group]");
   let changed = inner.classList.contains("pt-three") !== three;
   inner.classList.toggle("pt-three", three);
   inner.classList.toggle("pt-none", !cells.length);
@@ -730,7 +717,7 @@ const pack = (grid) => {
   });
   if (changed) {
     setTimeout(() => !grid.destroyed && grid.updateLayout(), 0);
-  } // Ext measured the form before the rows settled
+  }
 };
 const isSpacer = (c) =>
   /^(displayfield|box)$/.test(c.xtype ?? "") &&
@@ -751,13 +738,12 @@ export function rows(left, right) {
       c.value = c.value.replace(/:$/, "");
     }
   }
-  // A table is as tall as several fields, and a radio button belongs with the fields under it. Those forms keep their two columns; all others fill row by row.
-  const fixed = (l) =>
+  const needsColumns = (l) =>
     l.some(
       (c) =>
         /radio|grid$/i.test(c.xtype ?? "") ||
         !!c.isXType?.("tablepanel") ||
-        (Array.isArray(c.items) && fixed(c.items))
+        (Array.isArray(c.items) && needsColumns(c.items))
     );
   const grid = (cls, items, more) => ({
     xtype: "container",
@@ -767,7 +753,7 @@ export function rows(left, right) {
     items,
     ...more,
   });
-  if (fixed(a) || fixed(b)) {
+  if (needsColumns(a) || needsColumns(b)) {
     return [
       grid(
         "pt-sides",
@@ -781,7 +767,7 @@ export function rows(left, right) {
     !c.fieldLabel &&
     !c.bind &&
     typeof c.value === "string" &&
-    c.value.length < 24; // a heading over one column, which rows don't have
+    c.value.length < 24;
   const runs = [a, b].map((l) =>
       l
         .filter((c) => !titled(c))
@@ -809,7 +795,6 @@ export function rows(left, right) {
 }
 const flatList = (l) => [].concat(l ?? []).filter(Boolean);
 
-/** Fields that belong together, by name. A group needs two of its fields in the form. */
 const GROUPS = [
   ["Start and shutdown", ["onboot", "order", "up", "down"]],
   ["Sign-in", ["password", "confirmpw", "ssh-public-keys", "file"]],
@@ -826,7 +811,6 @@ const GROUPS = [
     ["vendor-id", "device-id", "sub-vendor-id", "sub-device-id"],
   ],
 ];
-/** A heading with nothing under it, because Proxmox hid the fields, goes away with them. */
 const hideEmpty = (group) => {
   const [title, ...rest] = group.items.items,
     empty = !rest.some(
@@ -844,7 +828,6 @@ const group = (title, items) => ({
   items: [{ xtype: "box", cls: "pt-group-title", html: title }, ...items],
   listeners: { afterlayout: hideEmpty },
 });
-/** Splits a pair of columns into the named groups and the rest. */
 function split(panel, left, right, alone) {
   const columns = [flatList(left), flatList(right)],
     names = new Set(columns.flat().map((c) => c.name)),
@@ -853,7 +836,7 @@ function split(panel, left, right, alone) {
         (!where || where.test(panel.$className)) &&
         list.filter((n) => names.has(n)).length > 1
     ),
-    place = new Map(); // field → its group and its position in it
+    place = new Map();
   for (const l of columns) {
     let last = null;
     for (const c of l) {
@@ -862,7 +845,7 @@ function split(panel, left, right, alone) {
         last = own ? { at: own[1].indexOf(c.name), own } : null;
       }
       place.set(c, last);
-    } // a part without a name, such as an upload button, belongs to the field above it
+    }
   }
   const groups = found.map((g) => {
       const list = columns
@@ -873,10 +856,9 @@ function split(panel, left, right, alone) {
       return group(
         english() ? g[0] : "",
         isCheck(list[0]) ? fields.toReversed() : fields
-      ); // a switch that the fields depend on comes before them
+      );
     }),
     rest = columns.map((l) => l.filter((c) => !place.get(c)));
-  // One group that holds the whole form would only repeat the dialog's title.
   return alone || groups.length > 1 || rest.flat().length
     ? { groups, rest }
     : { groups: [], rest: columns };
@@ -899,7 +881,7 @@ function weave(panel) {
             c.xtype ?? ""
           )
       ),
-      cut = rest === -1 ? below.length : rest; // full-width text fields continue the form, so the checkboxes go after them
+      cut = rest === -1 ? below.length : rest;
     panel.items = [
       ...flatList(panel.columnT),
       ...fields,
@@ -965,7 +947,6 @@ export function installDialogs() {
       }
     };
   };
-  // Stock draws a dashed outline and resizes the window only once you let go. Here the window follows the pointer.
   const resizable = Ext.window.Window.prototype.initResizable;
   Ext.window.Window.prototype.initResizable = function (cfg) {
     resizable.call(this, {
@@ -976,14 +957,13 @@ export function installDialogs() {
     if (t) {
       t.minWidth = Math.max(t.minWidth, Math.min(400, +this.width || 400));
       t.minHeight = Math.max(t.minHeight, Math.min(240, +this.height || 240));
-    } // small enough to still read
+    }
   };
   patch(Ext.window.Window, dress, (w) => {
     settle(w);
     tune(w);
   });
   patch(Proxmox.panel.InputPanel, weave);
-  // Labels sit on top of their field in every dialog. Decided at render time, when the field knows where it lives.
   for (const cls of [Ext.form.field.Base, Ext.form.FieldContainer]) {
     const p = cls.prototype,
       before = p.beforeRender;
@@ -1003,7 +983,6 @@ export function installDialogs() {
       return before.apply(this, arguments);
     };
   }
-  // Two controls in one field sit 8px apart. Proxmox leaves them touching.
   patch(
     Ext.form.FieldContainer,
     (f) => {
@@ -1029,7 +1008,7 @@ export function installDialogs() {
       if (first?.xtype === "box" && first.flex && !first.html) {
         first.hide();
       }
-      /* a spacer that pushes one field to the right */ f.items.each((c, i) => {
+      f.items.each((c, i) => {
         if (
           i &&
           (!c.margin || c.isXType("button")) &&
@@ -1163,12 +1142,11 @@ export function installDialogs() {
     inset("createPlainFlow", (t) => {
       t.padding = "18 0 0 0";
       t.bodyPadding = "2 18 0 18";
-    }); // these scroll, and a scrolling body cuts off outlines at its edge
+    });
     inset("createSanFlow", (t) => {
       t.padding = "20 18 52 18";
     });
   }
-  // A lone checkbox reads as one line: box, then label.
   patch(Ext.form.field.Checkbox, (c) => {
     if (typeof c.boxLabel === "string" && !/[<&]/.test(c.boxLabel)) {
       c.boxLabel = sentence(c.boxLabel);
@@ -1235,7 +1213,6 @@ export function installDialogs() {
       return text.call(this, label && sentence(label).replace(/\.\.\.$/, "…"));
     };
   });
-  // One row for both tabs: the tabs on the left, what you can do on the right. Proxmox gives each tab its own toolbar.
   patch(Proxmox.window.TaskViewer, undefined, (w) => {
     const tabs = w.down("tabpanel");
     tabs.getTabBar().removeCls("pt-gap");
@@ -1257,7 +1234,6 @@ export function installDialogs() {
   });
   if (Proxmox.window.AccessLogStats) {
     patch(Proxmox.window.AccessLogStats, undefined, (w) => {
-      // our own chart, fed by Proxmox's
       const chart = w.down("#histogram"),
         host = block("pt-stats-chart", "<div></div>", {
           height: 260,
@@ -1306,7 +1282,6 @@ export function installDialogs() {
       f.title = sentence(f.title.replace(/:$/, ""));
     }
   });
-  // Proxmox builds this footer by hand, in the middle and without a way out of a destructive question.
   patch(Proxmox.window.ConfirmRemoveDialog, undefined, (w) => {
     const foot = w
         .getDockedItems('container[dock="bottom"]')
@@ -1401,8 +1376,6 @@ export function installDialogs() {
     });
   }
 
-  // Ext.Msg itself does not exist yet this early
-  // Kumo leaves 4px between a field and its list.
   const picker = Ext.form.field.Picker.prototype,
     align = picker.doAlign;
   picker.doAlign = function () {
@@ -1438,7 +1411,6 @@ export function installDialogs() {
     let opts = cfg;
     if (Ext.isObject(cfg)) {
       opts = { width: 448, minHeight: 1, ...cfg };
-      // "Please wait" is the title, the bar sits below it
       if ((cfg.wait || cfg.progress) && !cfg.title) {
         opts.title = cfg.message ?? cfg.msg;
         delete opts.message;
@@ -1455,7 +1427,7 @@ export function installDialogs() {
       const buttons = (this.msgButtons ?? []).filter((b) => !b.hidden),
         yesNo =
           buttons.length === 2 && buttons.every((b) => /yes|no/.test(b.itemId)),
-        ask = yesNo ? question(html) : null;
+        ask = yesNo ? questionHtml(html) : null;
       if (ask?.title && strip(this.title) === strip(gettext("Confirm"))) {
         this.setTitle(ask.title);
         if (ask.rest) {
@@ -1464,7 +1436,7 @@ export function installDialogs() {
           this.msg.hide();
         }
       } else if (typeof this.title === "string") {
-        this.setTitle(titleOf(this.title));
+        this.setTitle(esc(titleOf(this.title)));
       }
       this.iconComponent?.hide();
       const bar = this.progressBar,
@@ -1482,7 +1454,9 @@ export function installDialogs() {
       this.updateLayout();
       buttons.forEach((b) => {
         const id = b.itemId,
-          word = ask?.verb && (id === "yes" ? ask.verb : gettext("Cancel"));
+          word =
+            ask?.verb &&
+            (id === "yes" ? sentence(ask.verb) : gettext("Cancel"));
         b.setText(word || sentence(strip(b.text)));
         b.removeCls("pt-dlg-danger");
         b.addCls(/yes|ok/.test(id) ? "pt-dlg-primary" : "pt-dlg-cancel");

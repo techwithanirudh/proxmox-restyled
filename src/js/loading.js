@@ -1,9 +1,5 @@
-/* Proxmox masks a page the moment it asks for data, and centres the message before the page has its size.
-   Waiting masks get a class here; the styles centre a spinner in them and hold it back until the wait is noticeable. */
-
-/* A page asks for its data in the moment it opens. Until those requests are answered, an empty table only means "not yet". */
 const open = new Set(),
-  watching = new Set(); // requests on their way, as start times; pages waiting for an answer
+  watching = new Set();
 export const asking = (since) =>
   performance.now() - since < 60 ||
   [...open].some((r) => r.at >= since - 50 && r.at <= since + 1200);
