@@ -39,24 +39,31 @@ const names = (text: string, pattern: RegExp) => [
   ...new Set([...text.matchAll(pattern)].map((match) => match[1])),
 ];
 
-/** The icons the scripts name as "ph:gear-six". */
-const buildIcons = () => {
-  const files = readdirSync(join(root, "src/js"));
-  const js = files
+const scripts = () =>
+  readdirSync(join(root, "src/js"))
     .map((file) => readFileSync(join(root, "src/js", file), "utf-8"))
     .join("\n");
-  return Object.fromEntries(
-    names(js, /"ph:([a-z0-9-]+)"/gu)
+
+/** The icons the scripts name as "ph:gear-six". */
+const buildIcons = () =>
+  Object.fromEntries(
+    names(scripts(), /"ph:([a-z0-9-]+)"/gu)
       .toSorted()
       .map((name) => [name, iconPath(name)])
   );
-};
 
 const buildCss = () => {
   const { css } = compile(join(root, "src/styles/main.scss"), {
     style: "compressed",
     charset: false, // the byte order mark it would add breaks the rule after it
   });
+  // A misspelled color name is valid CSS that draws nothing, so it is caught here. The scripts set a few themselves.
+  const unknown = names(css, /var\(--(?!i-)([a-z0-9-]+)/gu).filter(
+    (name) => !css.includes(`--${name}:`) && !scripts().includes(`--${name}`)
+  );
+  if (unknown.length) {
+    throw new Error(`Undefined in the styles: --${unknown.join(", --")}`);
+  }
   // i(name) in SCSS becomes var(--i-name), declared once.
   const icons = names(css, /var\(--i-([a-z0-9-]+)\)/gu)
     .map((name) => `--i-${name}:${mask(name)}`)
