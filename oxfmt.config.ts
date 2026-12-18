@@ -3,5 +3,9 @@ import ultracite from "ultracite/oxfmt";
 
 export default defineConfig({
   ...ultracite,
-  ignorePatterns: [...(ultracite.ignorePatterns ?? []), "crawl/acts", "parity"],
+  ignorePatterns: [
+    ...(ultracite.ignorePatterns ?? []),
+    "tests/crawl/acts",
+    "tests/parity",
+  ],
 });

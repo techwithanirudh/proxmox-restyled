@@ -10,7 +10,7 @@ export default defineConfig({
     Proxmox: "readonly",
     gettext: "readonly",
   },
-  ignorePatterns: [...(core.ignorePatterns ?? []), "crawl", "parity"],
+  ignorePatterns: [...(core.ignorePatterns ?? []), "tests"],
   rules: {
     // `x == null` also covers undefined, which is what Proxmox's data needs.
     eqeqeq: ["error", "always", { null: "ignore" }],

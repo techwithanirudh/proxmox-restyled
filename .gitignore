@@ -3,8 +3,8 @@ dist/
 _site/
 .DS_Store
 __pycache__/
-crawl/out/
+tests/crawl/out/
 # Comparison against the mockups: the fixtures describe a real server, so they stay local.
-parity/*
-!parity/boot.js
-!parity/clip.js
+tests/parity/*
+!tests/parity/boot.js
+!tests/parity/clip.js

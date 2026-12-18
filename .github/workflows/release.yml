@@ -44,18 +44,18 @@ jobs:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
-      - run: bun run build && node --check dist/proxmox-tweaks.user.js
+      - run: bun run build && node --check dist/proxmox-restyled.user.js
       - name: Create the release
         run: |
           awk -v v="## ${TAG#v}" '$0 == v { on = 1; next } /^## / { on = 0 } on && !/^### /' CHANGELOG.md > notes.md
-          gh release create "$TAG" dist/proxmox-tweaks.user.js --title "$TAG" --notes-file notes.md --target "$GITHUB_SHA"
+          gh release create "$TAG" dist/proxmox-restyled.user.js --title "$TAG" --notes-file notes.md --target "$GITHUB_SHA"
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.version.outputs.tag }}
       - name: Build the install page
         run: |
           mkdir _site
-          cp site/* dist/proxmox-tweaks.user.js LICENSE _site/
+          cp site/* dist/proxmox-restyled.user.js LICENSE _site/
           cp node_modules/@fontsource-variable/inter/LICENSE _site/LICENSE-Inter.txt
           cp node_modules/@phosphor-icons/core/LICENSE _site/LICENSE-Phosphor.txt
       - uses: actions/upload-pages-artifact@v5

@@ -646,7 +646,7 @@ export function planColumns(plan, stock) {
         used.add(from);
       } else {
         console.debug(
-          `[Proxmox Tweaks] no stock column for "${heading}" (${names})`
+          `[Proxmox Restyled] no stock column for "${heading}" (${names})`
         );
       }
       const col = {

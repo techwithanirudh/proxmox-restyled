@@ -1,6 +1,6 @@
-# Proxmox Tweaks
+# Proxmox Restyled
 
-My personal tweaks to the Proxmox VE web interface, to make it nicer to look at.
+A clean, flat interface for Proxmox VE, in light and dark.
 
 > [!NOTE]
 > This is a personal project and not affiliated with Proxmox Server Solutions GmbH. Give the code a quick read before you install it on a server you care about.
@@ -10,7 +10,7 @@ My personal tweaks to the Proxmox VE web interface, to make it nicer to look at.
 ## Install
 
 1. Install [Tampermonkey](https://www.tampermonkey.net) or [Violentmonkey](https://violentmonkey.github.io).
-2. Open **[proxmox-tweaks.user.js](https://techwithanirudh.github.io/proxmox-tweaks/proxmox-tweaks.user.js)** and confirm.
+2. Open **[proxmox-restyled.user.js](https://techwithanirudh.github.io/proxmox-restyled/proxmox-restyled.user.js)** and confirm.
 3. Reload Proxmox.
 
 It runs on any `https://…:8006` address. If yours is on another port or behind a proxy, add the address under the script's settings.
@@ -43,7 +43,7 @@ You need [Bun](https://bun.sh).
 
 ```sh
 bun install
-bun run build      # writes dist/proxmox-tweaks.user.js
+bun run build      # writes dist/proxmox-restyled.user.js
 bun run watch
 bun run check      # lint and formatting, with Ultracite
 bun run fix
@@ -51,7 +51,7 @@ bun run fix
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org). A Git hook checks them and formats what you commit.
 
-`crawl/` opens every page, menu and dialog on a test server and reports layout faults. It blocks requests that would change something, but point it at a test server anyway.
+`tests/crawl/` opens every page, menu and dialog on a test server and reports layout faults. It blocks requests that would change something, but point it at a test server anyway.
 
 ### Releases
 

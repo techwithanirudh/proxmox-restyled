@@ -10,7 +10,7 @@ import { version as packageVersion } from "./package.json";
 
 const root = import.meta.dirname;
 const version = process.env.VERSION ?? packageVersion;
-const site = "https://techwithanirudh.github.io/proxmox-tweaks";
+const site = "https://techwithanirudh.github.io/proxmox-restyled";
 const modules = join(root, "node_modules");
 
 const iconPath = (name: string) => {
@@ -96,13 +96,13 @@ const virtual: Plugin = {
 };
 
 const banner = `// ==UserScript==
-// @name         Proxmox Tweaks
-// @namespace    proxmox-tweaks
+// @name         Proxmox Restyled
+// @namespace    proxmox-restyled
 // @version      ${version}
 // @description  A clean, flat interface for Proxmox VE
 // @homepageURL  ${site}/
-// @downloadURL  ${site}/proxmox-tweaks.user.js
-// @updateURL    ${site}/proxmox-tweaks.user.js
+// @downloadURL  ${site}/proxmox-restyled.user.js
+// @updateURL    ${site}/proxmox-restyled.user.js
 // @include      /^https:\\/\\/[^/]+:8006\\//
 // @run-at       document-start
 // @grant        none
@@ -118,7 +118,7 @@ const bundle = await context({
   format: "iife",
   legalComments: "none",
   logLevel: "info",
-  outfile: "dist/proxmox-tweaks.user.js",
+  outfile: "dist/proxmox-restyled.user.js",
   plugins: [virtual],
   target: "es2022",
   // Without this, esbuild reads "strict" from tsconfig.json and adds "use strict", which breaks Ext's callParent.

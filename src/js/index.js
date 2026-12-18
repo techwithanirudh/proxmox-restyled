@@ -21,10 +21,12 @@ import { installTips } from "./tips.js";
 function start() {
   const me = {};
   window.__pt = me;
-  document.querySelector("#proxmox-tweaks")?.remove(); // installed twice: only the last copy runs
+  // Installed twice, or under its old name as well: only the last copy runs.
+  document.querySelector("#proxmox-restyled")?.remove();
+  document.querySelector("#proxmox-tweaks")?.remove();
   const html = document.documentElement,
     style = document.createElement("style");
-  style.id = "proxmox-tweaks";
+  style.id = "proxmox-restyled";
   style.textContent = css;
   html.append(style);
   html.classList.add("pt");
@@ -50,6 +52,7 @@ function start() {
 
   const install = () => {
     if (window.__pt !== me) {
+      style.remove();
       return;
     }
     if (!window.Ext || !window.PVE) {
