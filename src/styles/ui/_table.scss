@@ -191,9 +191,16 @@
     color: var(--subtle);
     @include type(13px);
   }
-  .x-resizable-overlay,
+  .x-resizable-overlay {
+    background: var(--brand);
+  }
   .x-grid-resize-marker {
-    background: var(--focus);
+    width: 2px;
+    border-radius: 1px;
+    background: var(--brand);
+    &:has(~ .x-grid-resize-marker) {
+      display: none;
+    }
   }
 
   .pt-table {

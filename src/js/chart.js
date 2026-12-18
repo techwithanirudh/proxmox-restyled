@@ -36,6 +36,12 @@ const niceStep = (span) => {
 };
 const short = (v) => String(+v.toFixed(v >= 100 ? 0 : v >= 10 ? 1 : 2));
 
+const ruler = document.createElement("canvas").getContext("2d");
+const textWidth = (svg, text) => {
+  ruler.font = `12px ${getComputedStyle(svg).fontFamily}`;
+  return ruler.measureText(text).width;
+};
+
 export function chartCard(chart) {
   const bytes =
       /^bytes/.test(chart.unit) ||
@@ -130,8 +136,8 @@ export function chartCard(chart) {
       )
       .join("");
     const text = (y) => `${+y.toFixed(4)}${suffix}`,
-      longest = Math.max(...ticks.map((y) => text(y).length)),
-      left = Math.max(24, Math.round(longest * 6.6 + 18)),
+      widest = Math.max(...ticks.map((y) => textWidth(svg, text(y)))),
+      left = Math.ceil(widest) + 16,
       right = W - EDGE,
       bottom = H - EDGE;
     const t0 = rows[0]?.t ?? 0,
