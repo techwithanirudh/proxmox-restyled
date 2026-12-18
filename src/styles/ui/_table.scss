@@ -36,6 +36,8 @@
       .x-grid-body { height: min(calc(var(--pt-rows) + 4px), calc(var(--pt-room, 100%) + 2px)) !important; background: none; box-shadow: none; clip-path: none; overflow: visible; > .x-grid-view { left: -2px !important; top: -2px !important; width: calc(100% + 4px) !important; padding: 2px; } }
       .x-grid-item-container { isolation: isolate; } .x-grid-item, .x-grid-item-over, .x-grid-item-selected { background: none; } .x-grid-item-over .x-grid-row { background: var(--row-over); } .x-grid-item-selected .x-grid-row { background: var(--row-on); }
       .x-grid-group-hd { padding: 0; background: none; box-shadow: none; cursor: default; } .x-grid-group-title { padding: 0; font-weight: 400; } .x-group-hd-container { overflow: visible; } .x-grid-item:not(:first-child) .x-group-hd-container { padding-top: 20px; }
+      // A filled last row ends with the card's round corners.
+      .x-grid-item:is(:last-child, :has(+ .x-grid-item .x-group-hd-container)) .x-grid-row { border-radius: 0 0 8px 8px; > td:first-child { border-radius: 0 0 0 8px; } > td:last-child { border-radius: 0 0 8px; } }
     }
     &.pt-empty { .x-grid-header-ct { visibility: hidden; height: 0 !important; } .x-grid-body { height: auto !important; box-shadow: none; background: none; clip-path: none; } .x-grid-view { background: none; overflow: hidden !important; } } &.pt-static .x-grid-item-container { display: none; }
     .x-action-col-icon { font-size: 0; width: 16px; height: 16px; color: var(--subtle); &::before { width: 16px; height: 16px; min-width: 0; } &.fa-chevron-right::before { content: ""; display: block; margin: 2px; @include icon(caret-right, 12px, var(--subtle)); } }

@@ -10,6 +10,9 @@
 - Tables have one line under their headers instead of two, and no white bar next to the column menu.
 - The close and reset buttons in windows line up with the content below them.
 - A row you point at no longer looks like the selected one, and usage bars keep their track on both.
+- The close button in dialogs shows its X again.
+- "No" in confirm boxes sits at the same distance from the edge as "Cancel" in the other dialogs.
+- The last row of a grouped table follows the rounded corner when you select it.
 - Task statuses line up: running, finished and failed tasks all show a dot and their text on the same edge.
 - Tooltips look like Kumo's and sit above what they describe. Error tooltips no longer print an icon over their text.
 - The focus ring only shows while you move with the keyboard.
