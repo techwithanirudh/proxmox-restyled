@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.2.3
+
 - Checkboxes and switches turn off when you click the box, not only the label.
 - Confirm boxes ask the question itself: "Remove entry 'x'?" with Remove and Cancel, instead of "Confirm", "Are you sure…" and Yes and No.
 - The sidebar tree has a guide line per level and its arrow sits after the name. The account and view menus are as wide as the sidebar.
