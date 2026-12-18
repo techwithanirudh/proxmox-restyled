@@ -1,5 +1,15 @@
 # proxmox-restyled
 
+## v0.4.0
+
+### New
+
+- Dialogs group their fields again: a line and a heading set off start and shutdown, sign-in, connection, contact details and advanced options, so it is clear what belongs together.
+
+### Improved and fixed
+
+- Cards on the manual's start page all have the same height.
+
 ## v0.3.0
 
 ### New
