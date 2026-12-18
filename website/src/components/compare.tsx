@@ -1,6 +1,4 @@
 "use client";
-import { LayerCard } from "@cloudflare/kumo/components/layer-card";
-import { ArrowsHorizontalIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { Shot } from "./shot";
@@ -10,7 +8,7 @@ export function Compare() {
   const [at, setAt] = useState(50);
   return (
     <figure>
-      <LayerCard className="has-focus-visible:ring-kumo-brand relative select-none has-focus-visible:ring-2">
+      <div className="border-line has-focus-visible:ring-brand relative overflow-hidden rounded-lg border shadow-xs select-none has-focus-visible:ring-2">
         <Shot name="after" alt="The same page with Proxmox Restyled" />
         <div
           className="absolute inset-0"
@@ -19,11 +17,23 @@ export function Compare() {
           <Shot name="before" alt="A node's summary page in stock Proxmox" />
         </div>
         <div
-          className="bg-kumo-brand pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2"
+          className="bg-brand pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2"
           style={{ left: `${at}%` }}
         >
-          <span className="bg-kumo-base text-kumo-default ring-kumo-line absolute top-1/2 left-1/2 flex size-9 -translate-1/2 items-center justify-center rounded-lg shadow-md ring">
-            <ArrowsHorizontalIcon size={18} />
+          <span className="bg-fd-card ring-line absolute top-1/2 left-1/2 flex size-9 -translate-1/2 items-center justify-center rounded-lg shadow-md ring">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 18 18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 6 2 9l3 3M13 6l3 3-3 3M2 9h14" />
+            </svg>
           </span>
         </div>
         <input
@@ -35,8 +45,8 @@ export function Compare() {
           onChange={(event) => setAt(Number(event.target.value))}
           className="absolute inset-0 size-full cursor-ew-resize touch-pan-y opacity-0"
         />
-      </LayerCard>
-      <figcaption className="text-kumo-subtle mt-2 flex justify-between text-sm">
+      </div>
+      <figcaption className="text-fd-muted-foreground mt-2 flex justify-between text-sm">
         <span>Stock Proxmox VE 9.3</span>
         <span>Restyled</span>
       </figcaption>

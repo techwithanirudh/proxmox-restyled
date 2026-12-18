@@ -1,8 +1,7 @@
-import { LinkButton } from "@cloudflare/kumo/components/button";
-import { Link } from "@cloudflare/kumo/components/link";
 import type { WakuRouteConfig } from "fumapress";
 
 import { asset } from "../components/asset";
+import { LinkButton } from "../components/button";
 import { Compare } from "../components/compare";
 import { Features } from "../components/features";
 
@@ -21,13 +20,19 @@ const STEPS = [
     text: (
       <>
         Install{" "}
-        <Link variant="current" href="https://www.tampermonkey.net">
+        <a
+          className="underline underline-offset-4"
+          href="https://www.tampermonkey.net"
+        >
           Tampermonkey
-        </Link>{" "}
+        </a>{" "}
         or{" "}
-        <Link variant="current" href="https://violentmonkey.github.io">
+        <a
+          className="underline underline-offset-4"
+          href="https://violentmonkey.github.io"
+        >
           Violentmonkey
-        </Link>{" "}
+        </a>{" "}
         in your browser.
       </>
     ),
@@ -48,18 +53,14 @@ export default function Home() {
       <h1 className="text-[2rem]/tight font-semibold tracking-[-0.02em]">
         Proxmox Restyled
       </h1>
-      <p className="text-kumo-subtle mt-2 max-w-[60ch] text-lg/relaxed text-pretty">
+      <p className="text-fd-muted-foreground mt-2 max-w-[60ch] text-lg/relaxed text-pretty">
         A userscript that restyles the Proxmox VE web interface.
       </p>
       <div className="mt-6 mb-10 flex flex-wrap gap-2">
-        <LinkButton
-          variant="primary"
-          size="lg"
-          href={asset("proxmox-restyled.user.js")}
-        >
+        <LinkButton variant="primary" href={asset("proxmox-restyled.user.js")}>
           Install script
         </LinkButton>
-        <LinkButton variant="secondary" size="lg" href={asset("docs")}>
+        <LinkButton variant="secondary" href={asset("docs")}>
           Read the docs
         </LinkButton>
       </div>
@@ -71,19 +72,21 @@ export default function Home() {
         </h2>
         <ol className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-3">
           {STEPS.map(({ name, text }, index) => (
-            <li key={name} className="border-kumo-hairline border-t pt-4">
+            <li key={name} className="border-t pt-4">
               <h3 className="font-semibold">
-                <span className="text-kumo-subtle mr-2 tabular-nums">
+                <span className="text-fd-muted-foreground mr-2 tabular-nums">
                   {index + 1}
                 </span>
                 {name}
               </h3>
-              <p className="text-kumo-subtle mt-1 text-pretty">{text}</p>
+              <p className="text-fd-muted-foreground mt-1 text-pretty">
+                {text}
+              </p>
             </li>
           ))}
         </ol>
       </section>
-      <footer className="border-kumo-hairline text-kumo-subtle mt-24 border-t py-8 text-sm text-pretty">
+      <footer className="text-fd-muted-foreground mt-24 border-t py-8 text-sm text-pretty">
         An unofficial, personal project, not affiliated with Proxmox Server
         Solutions GmbH. Read the code before you install it on a server you care
         about.

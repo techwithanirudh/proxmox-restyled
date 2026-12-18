@@ -1,63 +1,13 @@
-@source "../../node_modules/@cloudflare/kumo/dist/**/*.js";
-@import "@cloudflare/kumo/styles";
 @import "tailwindcss";
 @import "fumadocs-ui/css/neutral.css";
 @import "fumadocs-ui/css/preset.css";
 @import "fumapress/css/preset.css";
 @import "@fontsource-variable/inter";
-
-@theme {
-  --default-font-family: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-}
-
-/* Fumadocs' colors are Kumo's. Both themes are in each value, so .dark sets the same ones. */
-:root,
-.dark {
-  --color-fd-background: var(--color-kumo-canvas);
-  --color-fd-foreground: var(--text-color-kumo-default);
-  --color-fd-muted: var(--color-kumo-recessed);
-  --color-fd-muted-foreground: var(--text-color-kumo-subtle);
-  --color-fd-popover: var(--color-kumo-base);
-  --color-fd-popover-foreground: var(--text-color-kumo-default);
-  --color-fd-card: var(--color-kumo-base);
-  --color-fd-card-foreground: var(--text-color-kumo-default);
-  --color-fd-border: var(--color-kumo-hairline);
-  --color-fd-primary: var(--text-color-kumo-link);
-  --color-fd-primary-foreground: var(--color-kumo-base);
-  --color-fd-secondary: var(--color-kumo-control);
-  --color-fd-secondary-foreground: var(--text-color-kumo-default);
-  --color-fd-accent: var(--color-kumo-tint);
-  --color-fd-accent-foreground: var(--text-color-kumo-default);
-  --color-fd-ring: var(--color-kumo-brand);
-}
-
-.dark {
-  color-scheme: dark;
-}
+@import "./theme.css";
 
 html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-#nd-nav a[aria-label="GitHub"] {
-  margin-inline-end: -6px;
-}
-
-#nd-sidebar {
-  background: var(--color-kumo-canvas);
-}
-
-[data-search-full],
-[data-theme-toggle],
-[data-theme-toggle] > * {
-  border-radius: 8px;
-}
-
-#nd-sidebar a[data-active="true"] {
-  background: var(--color-kumo-tint);
-  color: var(--text-color-kumo-default);
-  font-weight: 500;
 }
 
 /* One version of the changelog: its number and date on the left, its notes on the right. */
@@ -65,7 +15,7 @@ html {
   display: grid;
   gap: 8px 32px;
   padding-block: 32px;
-  border-top: 1px solid var(--color-kumo-hairline);
+  border-top: 1px solid var(--color-fd-border);
 }
 
 .update:first-of-type {
@@ -83,7 +33,7 @@ html {
 }
 
 .update-label > p {
-  color: var(--text-color-kumo-subtle);
+  color: var(--color-fd-muted-foreground);
   font-size: 0.875rem;
 }
 

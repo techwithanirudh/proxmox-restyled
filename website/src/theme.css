@@ -1,0 +1,81 @@
+/* A Fumadocs theme with the colors of Cloudflare's Kumo, the same ones the userscript uses. */
+@theme {
+  --default-font-family: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-brand: oklch(57.72% 0.2324 260);
+  --color-brand-line: oklch(51.95% 0.209 260);
+  --color-line: oklch(14.5% 0 0 / 0.1);
+}
+
+:root {
+  color-scheme: light;
+  --color-fd-background: oklch(98.75% 0 0);
+  --color-fd-foreground: oklch(20.5% 0 0);
+  --color-fd-muted: oklch(96% 0 0);
+  --color-fd-muted-foreground: oklch(55.6% 0 0);
+  --color-fd-popover: #fff;
+  --color-fd-popover-foreground: oklch(20.5% 0 0);
+  --color-fd-card: #fff;
+  --color-fd-card-foreground: oklch(20.5% 0 0);
+  --color-fd-border: oklch(93.5% 0 0);
+  --color-fd-primary: oklch(42.4% 0.199 265.6);
+  --color-fd-primary-foreground: #fff;
+  --color-fd-secondary: #fff;
+  --color-fd-secondary-foreground: oklch(20.5% 0 0);
+  --color-fd-accent: oklch(97% 0 0);
+  --color-fd-accent-foreground: oklch(20.5% 0 0);
+  --color-fd-ring: var(--color-brand);
+}
+
+.dark {
+  color-scheme: dark;
+  --color-brand: oklch(51.95% 0.2324 260);
+  --color-brand-line: oklch(46.75% 0.209 260);
+  --color-line: oklch(32% 0 0);
+  --color-fd-background: oklch(10% 0 0);
+  --color-fd-foreground: oklch(97% 0 0);
+  --color-fd-muted: oklch(15% 0 0);
+  --color-fd-muted-foreground: oklch(70.8% 0 0);
+  --color-fd-popover: oklch(17% 0 0);
+  --color-fd-popover-foreground: oklch(97% 0 0);
+  --color-fd-card: oklch(17% 0 0);
+  --color-fd-card-foreground: oklch(97% 0 0);
+  --color-fd-border: oklch(26.9% 0 0);
+  --color-fd-primary: oklch(70.7% 0.165 254.6);
+  --color-fd-secondary: oklch(20.5% 0 0);
+  --color-fd-secondary-foreground: oklch(97% 0 0);
+  --color-fd-accent: oklch(26.9% 0 0);
+  --color-fd-accent-foreground: oklch(97% 0 0);
+}
+
+/* Links are a readable blue, filled buttons the brand blue. */
+.bg-fd-primary.text-fd-primary-foreground {
+  background: var(--color-brand);
+  box-shadow: 0 0 0 1px var(--color-brand-line);
+  &:hover {
+    background: var(--color-brand-line);
+  }
+}
+
+.border.bg-fd-secondary {
+  border-color: var(--color-line);
+}
+
+#nd-nav a[aria-label="GitHub"] {
+  margin-inline-end: -6px;
+}
+
+#nd-sidebar {
+  background: var(--color-fd-background);
+}
+
+[data-search-full],
+[data-theme-toggle],
+[data-theme-toggle] > * {
+  border-radius: 8px;
+}
+
+#nd-sidebar a[data-active="true"] {
+  background: var(--color-fd-accent);
+  color: var(--color-fd-foreground);
+  font-weight: 500;
+}
