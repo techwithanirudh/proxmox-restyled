@@ -1,0 +1,194 @@
+@use "../theme/mixins" as *;
+// Update history: the runs on the left, the chosen one on the right.
+.pt .pt-run {
+  h3 {
+    margin: 0;
+    @include type(16px, 600, 24px);
+    text-wrap: balance;
+  }
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+    margin: 4px 0 0;
+    color: var(--subtle);
+    font-variant-numeric: tabular-nums;
+    @include type(14px, 400, 21px);
+    > span + span::before {
+      content: "·";
+      margin-right: 8px;
+    }
+  }
+}
+.pt .pmx-apt-history-summary {
+  padding: 0 0 20px !important;
+  > div {
+    white-space: normal;
+    overflow: visible;
+  }
+  > .pmx-apt-history-command {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: var(--base);
+    box-shadow: 0 0 0 1px var(--hairline);
+  }
+  .pmx-apt-history-command-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text);
+    font: 13px/20px $mono;
+  }
+  .pmx-expandable > .pmx-apt-history-command-text {
+    cursor: pointer;
+  }
+  .pmx-expanded > .pmx-apt-history-command-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    cursor: auto;
+  }
+  .pmx-apt-history-command-toggle {
+    display: none;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-right: -4px;
+    border-radius: 4px;
+    color: var(--subtle);
+    cursor: pointer;
+    &::before {
+      width: 12px;
+      height: 12px;
+      min-width: 0;
+      margin: 4px;
+    }
+    &:hover {
+      background: var(--tint);
+      color: var(--text);
+    }
+    &:focus-visible {
+      @include focus;
+    }
+  }
+  .pmx-expandable > .pmx-apt-history-command-toggle {
+    display: block;
+  }
+  .pmx-expanded > .pmx-apt-history-command-toggle {
+    transform: rotate(180deg);
+  }
+}
+// What a tab can do stands beside the tabs, not in a second row.
+.pt .x-toolbar.pt-tab-row {
+  z-index: 2;
+  padding: 0 !important;
+  transform: translateY(-44px);
+  pointer-events: none;
+  .x-box-inner,
+  .x-box-target {
+    width: 100% !important;
+    height: 32px !important;
+  }
+  .x-box-target {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .x-btn {
+    position: static !important;
+    margin: 0 !important;
+    pointer-events: auto;
+  }
+}
+.pt .pt-history {
+  &:has(> .x-panel-bodyWrap > .x-panel-body .pt-empty) .pt-detail {
+    visibility: hidden; /* nothing to choose, so nothing to say about choosing */
+  }
+  .pt-tab-rows > .x-panel-bodyWrap > .x-panel-body {
+    overflow: visible;
+  }
+  .x-panel-body.pmx-apt-history-changelogs {
+    padding: 0;
+    border-radius: 8px;
+    background: var(--base);
+    box-shadow: 0 0 0 1px var(--hairline);
+    color: var(--subtle);
+    @include type(14px, 400, 21px);
+    .x-autocontainer-innerCt:not(:has(details)) {
+      padding: 16px 20px;
+    }
+  }
+  .x-panel-body.pmx-termlog {
+    border-radius: 8px;
+    background: var(--base);
+    box-shadow: 0 0 0 1px var(--hairline);
+    padding: 12px 16px;
+  }
+  details {
+    color: var(--text);
+    & + details {
+      border-top: 1px solid var(--hairline);
+    }
+  }
+  .pmx-apt-history-changelogs .x-autocontainer-outerCt,
+  .pmx-apt-history-changelogs .x-autocontainer-innerCt {
+    width: 100% !important;
+    table-layout: fixed;
+  }
+  .pmx-apt-history-changelogs summary {
+    gap: 8px;
+    align-items: center;
+    padding: 9px 20px 9px 12px;
+    border-radius: 8px;
+    &:hover {
+      background: var(--row-over);
+    }
+    &:focus-visible {
+      @include focus;
+      outline-offset: -2px;
+    }
+    > .fa-caret-right {
+      width: 16px;
+      height: 16px;
+      opacity: 1;
+      color: var(--subtle);
+      line-height: 16px;
+      transition: transform 0.16s var(--ease);
+      &::before {
+        width: 12px;
+        height: 12px;
+        min-width: 0;
+        margin: 2px;
+        vertical-align: top;
+      }
+    }
+  }
+  .pmx-apt-history-changelogs-name {
+    font-weight: 500;
+  }
+  .pmx-apt-history-changelogs-versions {
+    flex: 0 1 auto;
+    min-width: 80px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--subtle);
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  :is(.pmx-apt-history-changelogs-binaries, .pmx-apt-history-changelogs-meta) {
+    opacity: 1;
+    color: var(--subtle);
+    @include type(13px, 400, 18px);
+  }
+  .pmx-apt-history-changelogs-error {
+    color: var(--text-danger);
+  }
+  .pmx-apt-history-changelogs-entries {
+    padding: 4px 20px 16px 36px;
+  }
+}

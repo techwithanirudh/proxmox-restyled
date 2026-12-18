@@ -511,4 +511,15 @@
     border-radius: 1px;
     background: var(--brand);
   }
+  // Dragging a row: the same line, flat, between the rows it will land between.
+  .x-grid-drop-indicator {
+    height: 2px;
+    margin-top: -1px;
+    border-radius: 1px;
+    background: var(--brand);
+  }
+  .x-grid-drop-indicator-left,
+  .x-grid-drop-indicator-right {
+    display: none;
+  }
 }

@@ -121,21 +121,6 @@
       padding: 1px;
     }
   }
-  .pmx-apt-history-summary {
-    padding: 0 0 16px;
-    @include type(14px, 400, 24px);
-    color: var(--subtle);
-    .pmx-apt-history-status {
-      color: var(--text);
-    }
-    .pmx-apt-history-command-text {
-      color: var(--text);
-      font: 13px/24px $mono;
-    }
-    .fa {
-      color: var(--subtle);
-    }
-  }
   .pt-clip > .x-panel-bodyWrap > .x-panel-body {
     overflow: clip !important;
     overflow-clip-margin: 3px;

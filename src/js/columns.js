@@ -12,6 +12,7 @@ import {
   yes,
 } from "./cells.js";
 import { esc, strip, tip } from "./dom.js";
+import { runState } from "./history.js";
 import { say, sentence } from "./strings.js";
 import { taskState } from "./tasks.js";
 
@@ -556,6 +557,33 @@ export const PLANS = {
   ],
 };
 PLANS.pveStorageBackupView = PLANS.pveBackupView;
+/** Tables Proxmox builds from a plain grid: its runs of apt, and what each one changed. */
+export const LOOSE = [
+  [
+    (g) => g.stateId === "grid-apt-history",
+    [
+      ["Start time", "start-time", 150, (v) => num(when(v))],
+      ["Changes", "packages", 0, content],
+      ["Status", "status", 130, (_, r) => runState(r.data)],
+    ],
+  ],
+  [
+    (g) =>
+      g.itemId === "packages" &&
+      Ext.Array.from(g.columns).some((c) => c.dataIndex === "automatic"),
+    [
+      ["Package", "package", 0, (v) => strong(v)],
+      ["Action", "action", 100, (_, r, stock) => sub(stock)],
+      [
+        "Version",
+        "new-version",
+        230,
+        (_, r) => num(Proxmox.node.APTUtils.versionsText(r.data)),
+      ],
+      ["Old version", "old-version", 150, (v) => num(v), { hidden: true }],
+    ],
+  ],
+];
 
 const guestNames = (v) =>
   String(v ?? "")

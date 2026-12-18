@@ -1,0 +1,253 @@
+@use "../theme/mixins" as *;
+// Markdown, as Kumo draws it: guest and node notes, storage notes.
+.pt .pmx-md {
+  color: var(--text);
+  overflow-wrap: anywhere;
+  @include type(14px, 400, 22px);
+  > :first-child {
+    margin-top: 0;
+  }
+  > :last-child {
+    margin-bottom: 0;
+  }
+  :is(h1, h2, h3, h4, h5, h6) {
+    margin: 16px 0 8px;
+    color: var(--text);
+    @include type(14px, 600, 22px);
+  }
+  h1 {
+    margin: 4px 0 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--hairline);
+    @include type(18px, 600, 28px);
+  }
+  h2 {
+    margin: 24px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--hairline);
+    @include type(16px, 600, 24px);
+  }
+  h3 {
+    margin-top: 20px;
+  }
+  h6 {
+    color: var(--subtle);
+  }
+  p {
+    margin: 12px 0;
+  }
+  strong {
+    font-weight: 600;
+  }
+  a {
+    color: var(--link);
+    text-decoration: underline;
+    text-decoration-thickness: 0.0625em;
+    text-underline-offset: 0.15em;
+  }
+  :is(ul, ol) {
+    margin: 12px 0;
+    padding-left: 20px;
+  }
+  li {
+    margin: 4px 0;
+    &::marker {
+      color: var(--subtle);
+    }
+    > :is(ul, ol) {
+      margin: 4px 0;
+    }
+  }
+  code {
+    padding: 2px 4px;
+    border-radius: 4px;
+    background: var(--recessed);
+    font: 0.9em $mono;
+    white-space: break-spaces;
+  }
+  pre {
+    margin: 16px 0;
+    padding: 12px;
+    overflow: auto;
+    border-radius: 6px;
+    background: var(--recessed);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+    code {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: none;
+      white-space: pre;
+      font: 12px/20px $mono;
+    }
+  }
+  blockquote {
+    margin: 16px 0;
+    padding-left: 16px;
+    border-left: 2px solid var(--line);
+    color: var(--subtle);
+  }
+  hr {
+    margin: 24px 0;
+    border: 0;
+    border-top: 1px solid var(--hairline);
+  }
+  img {
+    max-width: 100%;
+    border-radius: 6px;
+  }
+  table {
+    margin: 16px 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px var(--hairline);
+    overflow: hidden;
+    tr,
+    td {
+      background: none !important;
+      border: 0;
+    }
+    :is(th, td) {
+      padding: 8px 12px;
+      text-align: left;
+      @include type(13px, 400, 20px);
+    }
+    th {
+      background: var(--elevated);
+      color: var(--subtle);
+      font-weight: 500;
+    }
+    tbody td {
+      border-top: 1px solid var(--hairline);
+    }
+    :is(th, td)[align="center"] {
+      text-align: center;
+    }
+    :is(th, td)[align="right"] {
+      text-align: right;
+    }
+  }
+}
+
+// A changelog: one entry per version, newest first.
+.pt {
+  .pmx-changelog,
+  .pmx-apt-history-changelogs-entries {
+    padding: 0;
+    color: var(--text);
+    @include type(14px, 400, 21px);
+  }
+  .pmx-changelog-entry {
+    margin: 0;
+    padding: 16px 0;
+    border-top: 1px solid var(--hairline);
+    &:first-child {
+      padding-top: 0;
+      border-top: 0;
+    }
+    &:last-child {
+      padding-bottom: 0;
+    }
+  }
+  .pmx-changelog-entry-header {
+    align-items: center;
+    gap: 4px 8px;
+    padding: 0;
+    border: 0;
+  }
+  .pmx-changelog-version {
+    font-variant-numeric: tabular-nums;
+    @include type(14px, 600, 21px);
+  }
+  .pmx-changelog-tag {
+    padding: 1px 8px;
+    border-radius: 99px;
+    background: var(--badge);
+    color: var(--badge-text);
+    @include type(12px, 500, 18px);
+  }
+  .pmx-changelog-urgent {
+    background: var(--warning-tint);
+    color: var(--text-warning);
+  }
+  .pmx-changelog-entry-header > .pmx-changelog-meta {
+    opacity: 1;
+    color: var(--subtle);
+    font-variant-numeric: tabular-nums;
+    @include type(13px, 400, 18px);
+  }
+  .pmx-changelog-changes {
+    margin: 8px 0 0;
+    padding-left: 20px;
+    > li {
+      margin: 4px 0;
+      line-height: 21px;
+      &::marker {
+        color: var(--subtle);
+      }
+    }
+    .pmx-changelog-changes {
+      margin: 4px 0;
+    }
+  }
+  .pmx-changelog-author {
+    margin: 12px 0 0;
+    opacity: 1;
+    font-style: normal;
+    color: var(--subtle);
+  }
+  .pmx-changelog-text {
+    margin: 8px 0 0;
+    line-height: 21px;
+  }
+  :is(.pmx-changelog, .pmx-changelog-changes, .pmx-changelog-text) a {
+    color: var(--link);
+    text-decoration: none;
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.15em;
+    }
+  }
+  .pmx-changelog-date {
+    margin-left: 16px;
+    opacity: 1;
+    color: var(--subtle);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// Colours of terminal and journal output.
+.pt {
+  .pmx-termlog {
+    padding: 0;
+    font: 13px/22px $mono;
+  }
+  :is(.pmx-journal-prio-7, .pmx-termlog-dim) {
+    color: var(--subtle);
+  }
+  :is(
+    .pmx-journal-prio-0,
+    .pmx-journal-prio-1,
+    .pmx-journal-prio-2,
+    .pmx-journal-prio-3,
+    .pmx-termlog-red
+  ) {
+    color: var(--text-danger);
+  }
+  :is(.pmx-journal-prio-4, .pmx-termlog-yellow) {
+    color: var(--text-warning);
+  }
+  .pmx-termlog-green {
+    color: var(--text-success);
+  }
+  .pmx-termlog-blue {
+    color: var(--link);
+  }
+  .pmx-termlog-magenta {
+    color: light-dark(oklch(0.49 0.22 303), oklch(0.76 0.15 305));
+  }
+  .pmx-termlog-cyan {
+    color: light-dark(oklch(0.52 0.09 223), oklch(0.8 0.12 212));
+  }
+}

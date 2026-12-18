@@ -37,6 +37,7 @@ const RENAME = {
   TFA: "Two factor",
   Logout: "Log out",
   "Hard Disk": "Hard disk",
+  "Case-Sensitive": "Case sensitive",
   "Network Device": "Network device",
   "CloudInit Drive": "CloudInit drive",
   "Serial Port": "Serial port",

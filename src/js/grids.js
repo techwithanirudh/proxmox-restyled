@@ -1,5 +1,5 @@
 import { named, none, strong, usage, yes } from "./cells.js";
-import { PLANS, planColumns } from "./columns.js";
+import { LOOSE, PLANS, planColumns } from "./columns.js";
 import { attempt, esc, icon, strip } from "./dom.js";
 import { asking, whenAnswered } from "./loading.js";
 import { say, sentence } from "./strings.js";
@@ -167,6 +167,7 @@ const FILES = {
 
 const planFor = (grid) =>
   PLANS[grid.xtype] ??
+  LOOSE.find(([is]) => is(grid))?.[1] ??
   (Ext.Array.from(grid.columns).some((c) => c.dataIndex === "bridge_vlan_aware")
     ? PLANS.proxmoxNodeNetworkView
     : null);
@@ -580,7 +581,81 @@ function tidy(c) {
   }
 }
 
+/** A table whose rows are fields to fill in: one even gap around and between them. */
+function fieldRows(grid) {
+  const cols = Ext.Array.from(grid.columns?.items ?? grid.columns),
+    isButton = (c) =>
+      c.xtype === "actioncolumn" || /button/i.test(c.widget?.xtype);
+  if (
+    cols[0]?.xtype !== "widgetcolumn" ||
+    !cols[0].widget ||
+    !/field|combo|picker|selector/i.test(cols[0].widget.xtype)
+  ) {
+    return;
+  }
+  grid.cls = `${grid.cls ?? ""} pt-fields`;
+  // The heading already says it, and these fields are too narrow to say it twice.
+  for (const { header, text = header, widget } of cols) {
+    if (text && widget?.emptyText === text) {
+      delete widget.emptyText;
+    }
+  }
+  const last = cols.at(-1);
+  if (isButton(last)) {
+    delete last.flex;
+    last.width = last.xtype === "actioncolumn" ? 46 : 54;
+  }
+  // As tall as its rows. With none, the button that adds one says enough, unless that button is in the table itself.
+  grid.height = undefined;
+  grid.minHeight = 0;
+  grid.maxHeight = 340;
+  grid.margin = 0;
+  grid.on("afterrender", () => {
+    const [bar] = grid.getDockedItems("toolbar");
+    if (bar?.dock === "top") {
+      return;
+    }
+    grid.addCls(bar ? "pt-fields-foot" : "pt-fields-bare");
+    const refit = () => {
+      const bare = !grid.getStore().getCount();
+      if (bar) {
+        grid.toggleCls("pt-fields-none", bare);
+        grid.updateLayout();
+      } else {
+        grid.setHidden(bare);
+      }
+    };
+    refit();
+    grid.on("show", refit); // Proxmox shows it again when its switch is turned off
+    grid.mon(grid.getStore(), {
+      add: refit,
+      remove: refit,
+      clear: refit,
+      refresh: refit,
+    });
+  });
+}
+
+/** Proxmox words an empty table anew when its filters change. Our card says the same. */
+function emptyWords() {
+  const p = Ext.panel.Table.prototype,
+    stock = p.setEmptyText;
+  p.setEmptyText = function (words) {
+    if (!this.ptCard || this.floating) {
+      return stock.apply(this, arguments);
+    }
+    this.ptFirstCard ??= this.ptCard;
+    this.ptFirstWords ??= words;
+    this.ptCard =
+      words === this.ptFirstWords
+        ? this.ptFirstCard
+        : ["ph:tray", strip(words).replace(/\.$/, ""), ""];
+    return stock.call(this, card(this.ptCard));
+  };
+}
+
 export function installGrids() {
+  attempt("empty words", emptyWords);
   // Column widths and order set while this script is on are kept apart, so turning it off gives back the tables as they were.
   const M = Ext.state.Manager,
     own = (id) => (/^(grid|tree|pve-grid)-/.test(id) ? `pt-${id}` : id);
@@ -651,6 +726,7 @@ export function installGrids() {
       plan = planFor(grid);
     grid.ptBorn = performance.now();
     grid.ptPlanned = !!plan;
+    attempt("field rows", () => fieldRows(grid));
     attempt("columns", () => {
       if (plan && grid.columns) {
         grid.stateful = false;

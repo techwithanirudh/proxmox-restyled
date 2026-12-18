@@ -1126,3 +1126,168 @@
     width: 6px;
   }
 }
+.pt {
+  // A color: its swatch sits in the field and opens the picker.
+  .pt-color {
+    .x-box-inner,
+    .x-box-target {
+      width: 100% !important;
+      overflow: visible !important;
+    }
+    .x-form-type-text {
+      left: 0 !important;
+      width: 100% !important;
+    }
+    .x-form-text {
+      padding-left: 36px;
+      font-variant-numeric: tabular-nums;
+    }
+    .x-box-target > .x-component:not(.x-form-item) {
+      left: 10px !important;
+      top: 10px !important;
+      z-index: 1;
+      width: 16px !important;
+      height: 16px !important;
+      margin: 0 !important;
+      overflow: hidden;
+      border: 0 !important;
+      border-radius: 4px;
+      box-shadow: inset 0 0 0 1px
+        color-mix(in oklab, var(--text) 20%, transparent);
+      input {
+        display: block;
+        height: 16px !important;
+        cursor: pointer;
+      }
+    }
+  }
+  .x-window .pt-tag-colors {
+    > .x-panel-bodyWrap > .x-toolbar-docked-top .x-box-target {
+      display: flex;
+      justify-content: space-between;
+      width: 100% !important;
+      > * {
+        position: static !important;
+        margin: 0 !important;
+      }
+      > .x-toolbar-fill {
+        display: none;
+      }
+    }
+    .pt-label {
+      margin: 0;
+      line-height: 32px;
+      white-space: nowrap;
+    }
+  }
+  // A table of fields: 12px around them and 12px between them, on every side.
+  .x-window .x-grid.pt-fields {
+    .x-column-header .x-column-header-inner {
+      padding-left: 6px;
+      padding-right: 6px;
+    }
+    .x-grid-cell .x-grid-cell-inner {
+      padding: 6px;
+    }
+    .x-column-header-first .x-column-header-inner,
+    .x-grid-cell-first .x-grid-cell-inner {
+      padding-left: 12px;
+    }
+    .x-column-header-last .x-column-header-inner,
+    .x-grid-cell-last .x-grid-cell-inner {
+      padding-right: 12px;
+    }
+    .x-grid-item:first-child .x-grid-cell-inner {
+      padding-top: 12px;
+    }
+    .x-grid-item:last-child .x-grid-cell-inner {
+      padding-bottom: 12px;
+    }
+    .x-grid-cell-inner-action-col {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: content-box;
+      height: 36px;
+    }
+    .x-grid-cell-inner .x-btn:not(:hover) {
+      background: none;
+      box-shadow: none;
+      color: var(--subtle);
+    }
+  }
+  .x-window .pt-fields-bare + :is(.x-btn, .x-container:not(.x-box-item)) {
+    margin: 8px 0 0 !important;
+  }
+  .x-window .pt-fields-bare[style*="display: none"] + .x-btn {
+    margin-top: 0 !important;
+  }
+  .x-window .pt-fields-bare + .x-container {
+    &,
+    .x-box-inner {
+      overflow: visible;
+    }
+    .x-box-target {
+      display: flex;
+      gap: 8px;
+    }
+    .x-btn {
+      position: static !important;
+      width: auto !important;
+      margin: 0 !important;
+    }
+  }
+  // No rows yet: only the button that adds one.
+  .x-window .x-grid.pt-fields-none > .x-panel-bodyWrap {
+    > :is(.x-grid-header-ct, .x-grid-body) {
+      display: none;
+    }
+    > .x-toolbar.x-docked-bottom {
+      top: 0 !important;
+      padding: 0 !important;
+    }
+  }
+  // Fields above a window's text stand on the same edge as its title.
+  .x-window
+    > .x-window-bodyWrap
+    > .x-toolbar-docked-top:not(.pt-logbar, .pt-tab-actions) {
+    padding: 2px 18px;
+    background: var(--base);
+    box-shadow:
+      -1px 0 0 var(--fill),
+      1px 0 0 var(--fill); /* the window's outline, between its header and its body */
+    .x-form-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .x-form-item-label {
+      flex: none;
+      padding: 0 !important;
+      &,
+      .x-form-item-label-inner {
+        width: auto !important;
+      }
+    }
+    .x-form-item-body {
+      flex: 1;
+      min-width: 0;
+      max-width: none;
+    }
+    .x-form-trigger-wrap {
+      width: 100% !important;
+    }
+    .x-box-target {
+      display: flex;
+      gap: 16px;
+    }
+    .x-box-item {
+      position: static !important;
+      margin: 0 !important;
+    }
+    .x-field {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+}

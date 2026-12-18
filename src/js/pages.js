@@ -9,6 +9,7 @@ import {
   whenRendered,
 } from "./dom.js";
 import { labelFields } from "./fields.js";
+import { dressHistory } from "./history.js";
 import { mountLog } from "./log.js";
 import { openMenu } from "./menu.js";
 import { title } from "./sections.js";
@@ -45,8 +46,11 @@ const BARS = {
   pveStorageBackupView: ["@search", "Restore", "Edit Notes", "Remove"],
 };
 const COUNTED =
-  /^(pveResourceGrid|pveStorageView|pveDcBackupView|pveUserView|proxmoxNodeNetworkView|proxmoxNodeAPT|pveFirewallRules|pmxDiskList|pveBackupView|pveGuestSnapshotTree|pveStorageImageView|pveStorageBackupView)$/;
-const FILTER = { pveResourceGrid: "Filter by name, ID or tag" };
+  /^(pveResourceGrid|pveStorageView|pveDcBackupView|pveUserView|proxmoxNodeNetworkView|proxmoxNodeAPT|proxmoxNodeAPTHistory|pveFirewallRules|pmxDiskList|pveBackupView|pveGuestSnapshotTree|pveStorageImageView|pveStorageBackupView)$/;
+const FILTER = {
+  pveResourceGrid: "Filter by name, ID or tag",
+  proxmoxNodeAPTHistory: "Filter by command or user",
+};
 const isRemove = (b) =>
   b.isXType("proxmoxStdRemoveButton") ||
   /^(Remove( Entry)?|Wipe Disk|Destroy|Delete)$/.test(strip(b.text));
@@ -60,9 +64,10 @@ function secondRow(tb) {
     !tb.down("textfield");
   tb.ptFilters = !info;
   tb.addCls(info ? "pt-info" : "pt-filters");
-  tb.setHeight(info ? 37 : 77);
-  tb.minHeight = 0;
   labelFields(tb);
+  const labels = tb.query("field,fieldcontainer").some((f) => f.fieldLabel);
+  tb.setHeight(info ? 37 : labels ? 77 : 48);
+  tb.minHeight = 0;
 }
 
 function pageBar(host, name) {
@@ -96,7 +101,11 @@ function pageBar(host, name) {
       c.isXType("segmentedbutton")
   );
   if (many.length > 3) {
-    under(many);
+    under(
+      tb.items.items.filter(
+        (c) => many.includes(c) || (c.isButton && c.enableToggle)
+      )
+    );
   }
   const items = tb.items.items.slice(),
     viewers = [],
@@ -110,14 +119,12 @@ function pageBar(host, name) {
       fields.find(
         (f) =>
           f.isXType("pveRecordSearchField") ||
-          /Search|Filter/i.test(
-            strip(
-              f.fieldLabel ||
-                f.previousSibling()?.text ||
-                f.previousSibling()?.previousSibling()?.text ||
-                f.emptyText
-            )
-          )
+          [
+            f.fieldLabel,
+            f.previousSibling()?.text,
+            f.previousSibling()?.previousSibling()?.text,
+            f.emptyText,
+          ].some((t) => /Search|Filter/i.test(strip(t)))
       ) ?? null;
   if (search) {
     search.setFieldLabel?.("");
@@ -638,32 +645,7 @@ export function dressPage(panel, page) {
     return;
   } // every part names itself
   if (page.xtype === "proxmoxNodeAPTHistory") {
-    // the list on the left says when and what; the rest is in the details beside it
-    const hide = (g, keys) =>
-      g?.headerCt.items.each((c) => {
-        if (keys.includes(c.dataIndex)) {
-          c.hide();
-        }
-      });
-    page.items.each((c) => {
-      if (c.region === "center") {
-        c.flex = 5;
-        hide(c, ["duration", "command-line"]);
-      } else if (c.isXType("splitter")) {
-        c.hide();
-      } else {
-        c.flex = 6;
-        c.split = false;
-        c.setMargin("0 0 0 24");
-        c.addCls("pt-detail");
-        c.setScrollable("y");
-        hide(c.down("#packages"), ["arch", "automatic"]);
-        const tabs = c.down("tabpanel");
-        if (tabs) {
-          tabs.minHeight = 300;
-        }
-      }
-    });
+    attempt("history", () => dressHistory(page));
   }
   if (page.xtype === "pveQemuMonitor") {
     page.addCls("pt-monitor");
