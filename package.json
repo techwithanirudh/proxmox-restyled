@@ -1,6 +1,6 @@
 {
   "name": "proxmox-restyled",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "private": true,
   "description": "A clean, flat interface for Proxmox VE",
   "license": "MIT",
