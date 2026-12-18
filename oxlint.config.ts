@@ -36,6 +36,7 @@ export default defineConfig({
 
     // Taste, not bugs.
     complexity: "off",
+    "no-await-in-loop": "off",
     "no-empty-function": ["error", { allow: ["arrowFunctions"] }],
     "no-inline-comments": "off",
     "no-loop-func": "off",
@@ -46,6 +47,7 @@ export default defineConfig({
     "one-var": "off",
     "prefer-destructuring": "off",
     "prefer-named-capture-group": "off",
+    "promise/avoid-new": "off",
     "require-unicode-regexp": "off",
     "sort-vars": "off",
     "unicorn/consistent-function-scoping": "off",

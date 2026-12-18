@@ -1,0 +1,1298 @@
+@use "../theme/mixins" as *;
+// Proxmox's manual (/pve-docs/): its AsciiDoc pages, laid out like Cloudflare's docs and drawn with Kumo's parts.
+$bar: 56px;
+$side: 272px;
+$aside: 264px;
+@mixin quiet {
+  color: var(--subtle);
+  text-decoration: none;
+  &:hover {
+    color: var(--text);
+  }
+}
+@mixin ring {
+  outline: 1.5px solid color-mix(in oklab, var(--focus) 50%, transparent);
+  outline-offset: 2px;
+}
+@media print {
+  .pt-docs
+    :is(
+      .pt-bar,
+      .pt-chapters,
+      .pt-contents,
+      .pt-inline,
+      .pt-pager,
+      .pt-copy,
+      .pt-crumbs,
+      .pt-shade,
+      .pt-i
+    ) {
+    display: none;
+  }
+}
+@media screen {
+  html.pt-docs {
+    background: var(--base);
+    scroll-padding-top: $bar + 32px;
+    scrollbar-color: var(--interact) transparent;
+    scroll-behavior: smooth;
+    @media (prefers-reduced-motion: reduce) {
+      scroll-behavior: auto;
+    }
+    *,
+    ::before,
+    ::after {
+      box-sizing: border-box;
+    }
+    body {
+      max-width: none !important;
+      min-height: 100vh;
+      margin: 0 !important;
+      padding: ($bar + 32px) ($aside + 40px) 64px ($side + 40px);
+      background: var(--base);
+      color: var(--text);
+      @include type(16px, 400, 1.75);
+      font-feature-settings: "calt", "cv02", "cv03", "cv04";
+      -webkit-font-smoothing: antialiased;
+    }
+    :is(p, li, dt, dd, td, th, caption, #header *, #footer *):not(
+      code,
+      .monospaced
+    ) {
+      font-family: $sans;
+    }
+    :is(p, li) {
+      font-size: inherit;
+      line-height: inherit;
+      text-wrap: pretty;
+    }
+    :is(#content, #header, #footer, #footnotes, .pt-pager) {
+      max-width: 720px;
+      margin-inline: auto;
+    }
+    button {
+      appearance: none;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    :focus-visible {
+      @include ring;
+      border-radius: 6px;
+    }
+
+    // Proxmox's own ways around, which ours replace
+    :is(#toc, .to-top, .nav-toggle, .menu-toggler, .menu-overlay) {
+      display: none !important;
+    }
+
+    // ---- the bar
+    .pt-bar {
+      position: fixed;
+      z-index: 30;
+      inset: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: $bar + 1px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--line);
+      background: var(--base);
+      @include type(14px, 500, 20px);
+      kbd {
+        min-width: 20px;
+        padding: 0 5px;
+        border-radius: 4px;
+        background: var(--fill);
+        color: var(--subtle);
+        text-align: center;
+        @include type(11px, 500, 20px);
+      }
+    }
+    .pt-home {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-right: auto;
+      text-decoration: none;
+      img {
+        height: 16px;
+        border-radius: 0;
+      }
+      span {
+        padding: 0 6px;
+        border-radius: 5px;
+        box-shadow: var(--ring);
+        color: var(--subtle);
+        @include type(12px, 500, 20px);
+      }
+    }
+    &[data-mode="dark"] .pt-home img {
+      filter: invert(1) hue-rotate(180deg);
+    } // the logo is black and orange
+    .pt-seek {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      width: 240px;
+      height: 36px;
+      padding: 0 8px 0 12px;
+      border-radius: 8px;
+      background: var(--control);
+      box-shadow: var(--ring);
+      color: var(--placeholder);
+      font-weight: 400;
+      span {
+        flex: 1;
+        padding-left: 4px;
+        text-align: left;
+      }
+      &:hover {
+        color: var(--subtle);
+      }
+    }
+    .pt-open {
+      padding: 8px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+      @include outline;
+      color: var(--text);
+    }
+    .pt-burger {
+      display: none;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      margin-left: -8px;
+      padding: 0;
+      border-radius: 8px;
+      &:hover {
+        background: var(--tint);
+      }
+    }
+
+    // ---- chapters
+    .pt-chapters {
+      position: fixed;
+      z-index: 20;
+      top: $bar + 1px;
+      bottom: 0;
+      left: 0;
+      width: $side;
+      padding: 16px 12px 32px;
+      border-right: 1px solid var(--line);
+      background: var(--base);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: transparent transparent;
+      &:hover {
+        scrollbar-color: var(--interact) transparent;
+      }
+      @include type(13px, 500, 20px);
+      a {
+        display: block;
+        padding: 6px 12px;
+        border-radius: 8px;
+        text-wrap: pretty;
+        @include quiet;
+        &:hover {
+          background: var(--tint);
+        }
+        &[aria-current] {
+          background: var(--fill);
+          color: var(--text);
+          font-weight: 600;
+        }
+      }
+      details {
+        margin-top: 8px;
+      }
+      summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 12px;
+        border-radius: 8px;
+        color: var(--text);
+        font-weight: 600;
+        cursor: pointer;
+        user-select: none;
+        &::-webkit-details-marker {
+          display: none;
+        }
+        &:hover {
+          background: var(--tint);
+        }
+      }
+    }
+    summary .pt-i {
+      color: var(--subtle);
+      transition: transform 0.15s var(--ease);
+    }
+    [open] > summary .pt-i {
+      transform: rotate(90deg);
+    }
+    .pt-shade {
+      position: fixed;
+      z-index: 15;
+      inset: $bar 0 0;
+      background: var(--mask);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s var(--ease);
+    }
+
+    // ---- on this page
+    .pt-contents {
+      position: fixed;
+      top: $bar + 1px;
+      right: 0;
+      bottom: 0;
+      width: $aside;
+      padding: 32px 24px 32px 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      @include type(13px, 400, 18px);
+      p {
+        margin: 0 0 12px;
+        @include type(13px, 600, 20px);
+      }
+      .pt-track {
+        border-left: 2px solid var(--hairline);
+      }
+      a {
+        display: block;
+        margin-left: -2px;
+        padding: 5px 0 5px 16px;
+        border-left: 2px solid transparent;
+        border-radius: 0;
+        overflow-wrap: anywhere;
+        @include quiet;
+        &[aria-current] {
+          border-color: var(--brand);
+          color: var(--text);
+          font-weight: 500;
+        }
+      }
+      .l2 {
+        padding-left: 28px;
+      }
+      .sub {
+        display: none;
+      }
+      .part.on .sub {
+        display: block;
+      }
+    }
+    .pt-inline {
+      display: none;
+      margin-top: 24px;
+      border-radius: 8px;
+      box-shadow: var(--ring);
+      @include type(14px, 400, 20px);
+      summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 16px;
+        font-weight: 500;
+        cursor: pointer;
+        &::-webkit-details-marker {
+          display: none;
+        }
+      }
+      > div {
+        max-height: 50vh;
+        padding: 8px 16px;
+        border-top: 1px solid var(--hairline);
+        overflow-y: auto;
+      }
+      a {
+        display: block;
+        padding: 6px 0;
+        @include quiet;
+      }
+      .l2 {
+        padding-left: 16px;
+      }
+    }
+    .cli {
+      font-family: $mono !important;
+      font-size: 12px !important;
+    }
+    .caps {
+      text-transform: lowercase;
+      &::first-letter {
+        text-transform: uppercase;
+      }
+    }
+
+    // ---- title
+    #header {
+      color: var(--subtle);
+      > :is(br, #email, #author, #revnumber, #revdate) {
+        display: none;
+      }
+      h1 {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        color: var(--text);
+        @include type(35px, 600, 1.25);
+        letter-spacing: -0.025em;
+      }
+    }
+    .pt-crumbs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      @include type(12px, 500, 16px);
+      a {
+        @include quiet;
+      }
+      span {
+        color: var(--text);
+      }
+      .pt-i {
+        color: var(--inactive);
+      }
+    }
+    .pt-meta {
+      display: flex;
+      flex-wrap: wrap;
+      margin: 12px 0 0;
+      @include type(13px, 400, 20px);
+      span + span::before {
+        content: "";
+        display: inline-block;
+        width: 1px;
+        height: 12px;
+        margin: 0 12px;
+        background: var(--line);
+        vertical-align: -1px;
+      }
+    }
+    &:not(.pt-start) #content {
+      margin-top: 24px;
+      padding-top: 4px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    // ---- headings
+    #content :is(h1, h2, h3, h4, h5, h6) {
+      float: none;
+      padding: 0;
+      border: 0;
+      color: var(--text);
+      text-wrap: balance;
+      > span {
+        border: 0;
+      }
+    }
+    #content h2 {
+      margin: 48px 0 0;
+      @include type(22px, 600, 1.4);
+      letter-spacing: -0.015em;
+    }
+    #content h3 {
+      margin: 36px 0 0;
+      @include type(18px, 600, 1.5);
+      letter-spacing: -0.01em;
+    }
+    #content h4 {
+      margin: 28px 0 0;
+      @include type(16px, 600, 1.5);
+    }
+    #content :is(h5, h6) {
+      margin: 24px 0 0;
+      @include type(14px, 600, 1.5);
+    }
+    #content h2.pt-caps {
+      text-transform: lowercase;
+      &::first-letter {
+        text-transform: uppercase;
+      }
+    }
+    #content a.headerlink {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      margin-left: 4px;
+      padding: 0;
+      border-radius: 4px;
+      color: var(--placeholder);
+      vertical-align: -0.1em;
+      visibility: visible;
+      opacity: 0;
+      transition: opacity 0.12s;
+      &::after {
+        content: "";
+        display: block;
+        @include icon(link-simple);
+      }
+      &:hover {
+        color: var(--text);
+      }
+      &:focus-visible {
+        opacity: 1;
+      }
+    }
+    :is(h2, h3, h4, h5, h6, div.paragraph[id]):hover a.headerlink {
+      opacity: 1;
+    }
+    :is(div.title, caption.title) {
+      margin: 24px 0 8px;
+      color: var(--text);
+      @include type(14px, 600, 21px);
+      text-align: left;
+    }
+
+    // ---- text
+    p {
+      margin: 16px 0 0;
+      color: inherit;
+    }
+    div.paragraph {
+      margin: 0;
+    }
+    #content :is(a, a:visited):not(.headerlink),
+    #footnotes a {
+      color: var(--link);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+      text-underline-offset: 3px;
+      &:hover {
+        text-decoration-color: currentColor;
+      }
+    }
+    :is(em, strong) {
+      color: inherit;
+    }
+    strong {
+      font-weight: 600;
+    }
+    :is(ul, ol) {
+      margin: 16px 0 0;
+      padding-left: 24px;
+      color: inherit;
+    }
+    li {
+      margin: 8px 0 0;
+      color: inherit;
+      > * {
+        color: inherit;
+      }
+      > p {
+        margin: 0;
+        + p {
+          margin-top: 8px;
+        }
+      }
+      &::marker {
+        color: var(--subtle);
+      }
+      > :is(.ulist, .olist) > :is(ul, ol) {
+        margin-top: 0;
+      }
+    }
+    dl {
+      margin: 0;
+    }
+    :is(dt, td.hdlist1) {
+      margin: 24px 0 0;
+      color: var(--text);
+      font-style: normal;
+      font-weight: 600;
+    }
+    dd {
+      margin: 0;
+      p {
+        margin-top: 4px;
+      }
+    }
+    td.hdlist1 {
+      padding: 8px 0;
+      vertical-align: top;
+      white-space: nowrap;
+    }
+    td.hdlist2 {
+      padding: 8px 0 8px 24px;
+      vertical-align: top;
+      p {
+        margin: 0;
+      }
+    }
+    .qanda ol {
+      padding: 0;
+      list-style: none;
+      li + li {
+        margin-top: 24px;
+        padding-top: 24px;
+        border-top: 1px solid var(--hairline);
+      }
+      li > p:first-child em {
+        font-style: normal;
+        font-weight: 600;
+      }
+    }
+    sup {
+      font-size: 0.75em;
+      line-height: 0;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid var(--hairline);
+    }
+
+    // ---- code
+    :is(code, .monospaced):not(div, p, #email) {
+      color: inherit;
+      font-family: $mono;
+      font-size: 0.875em;
+    }
+    :is(p, li, td, dt) > :is(code, span.monospaced) {
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: var(--recessed);
+      box-shadow: inset 0 0 0 1px var(--hairline);
+      overflow-wrap: anywhere;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+    p.monospaced {
+      font-family: $mono !important;
+      font-size: 13px;
+    }
+    :is(div.listingblock, div.literalblock) {
+      position: relative;
+      margin: 20px 0 0;
+      border-radius: 8px;
+      background: var(--elevated);
+      box-shadow: inset 0 0 0 1px var(--line);
+      > div.title {
+        margin: 0;
+        padding: 10px 56px 10px 16px;
+        border-bottom: 1px solid var(--line);
+        color: var(--subtle);
+        @include type(13px, 500, 20px);
+        .monospaced {
+          font-size: 12px;
+        }
+      }
+      > div.content {
+        padding: 14px 16px;
+        border: 0;
+        background: none;
+        overflow-x: auto;
+        scrollbar-width: thin;
+      }
+      pre {
+        width: max-content;
+        min-width: 100%;
+        margin: 0;
+        padding: 0 24px 0 0;
+        color: var(--text);
+        font: 13px/22px $mono;
+        white-space: pre;
+        tab-size: 4;
+      }
+    }
+    .pt-prompt {
+      color: var(--placeholder);
+      user-select: none;
+    }
+    .pt-copy {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 6px;
+      background: var(--elevated);
+      color: var(--subtle);
+      opacity: 0;
+      transition: opacity 0.12s;
+      .pt-i {
+        grid-area: 1 / 1;
+        transition:
+          opacity 0.15s var(--ease),
+          scale 0.15s var(--ease);
+        &:last-child {
+          color: var(--success);
+          opacity: 0;
+          scale: 0.6;
+        }
+      }
+      &.done .pt-i {
+        opacity: 0;
+        scale: 0.6;
+        &:last-child {
+          opacity: 1;
+          scale: 1;
+        }
+      }
+      &:hover {
+        background: var(--tint);
+        color: var(--text);
+      }
+      @media (hover: none) {
+        opacity: 1;
+      }
+    }
+    :is(.listingblock, .literalblock):hover .pt-copy,
+    .pt-copy:is(:focus-visible, .done) {
+      opacity: 1;
+    }
+    .title ~ .pt-copy {
+      top: 4px;
+    }
+
+    // ---- notes: Proxmox's icon is a bitmap, so ours and the word take its place
+    div.admonitionblock {
+      --tone: var(--brand);
+      margin: 20px 0 0;
+      border-radius: 8px;
+      background: color-mix(in oklab, var(--tone) 8%, transparent);
+      box-shadow: inset 0 0 0 1px
+        color-mix(in oklab, var(--tone) 28%, transparent);
+      color: var(--text);
+      &:has(img[alt="Warning"], img[alt="Caution"], img[alt="Important"]) {
+        --tone: var(--warning);
+      }
+      &:has(img[alt="Tip"]) {
+        --tone: var(--success);
+      }
+      :is(table, tbody) {
+        display: block;
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+      tr {
+        display: grid;
+        grid-template-columns: 18px minmax(0, 1fr);
+        gap: 12px;
+        padding: 12px 16px;
+      }
+      td.icon {
+        padding: 0;
+        &::before {
+          content: "";
+          display: block;
+          margin-top: 2px;
+          @include icon(info, 18px, var(--tone));
+        }
+        &:has(
+            img[alt="Warning"],
+            img[alt="Caution"],
+            img[alt="Important"]
+          )::before {
+          -webkit-mask-image: var(--i-warning);
+          mask-image: var(--i-warning);
+        }
+        &:has(img[alt="Tip"])::before {
+          -webkit-mask-image: var(--i-lightbulb);
+          mask-image: var(--i-lightbulb);
+        }
+        img {
+          display: none;
+        }
+      }
+      td.content {
+        max-width: none;
+        padding: 0;
+        border: 0;
+        color: inherit;
+        @include type(15px, 400, 24px);
+        &::before {
+          content: "Note";
+          display: block;
+          @include type(14px, 600, 22px);
+        }
+        p {
+          margin: 8px 0 0;
+        }
+        > .paragraph:first-child p {
+          margin: 0;
+        }
+        :is(.listingblock, .literalblock) {
+          margin-top: 12px;
+        }
+      }
+      @each $kind in Warning, Caution, Important, Tip {
+        td.icon:has(img[alt="#{$kind}"]) + td.content::before {
+          content: "#{$kind}";
+        }
+      }
+    }
+    :is(div.quoteblock, div.verseblock) {
+      margin: 20px 0 0;
+      padding: 0 0 0 16px;
+      border: 0;
+      border-left: 2px solid var(--line);
+      color: var(--subtle);
+      p:first-child {
+        margin: 0;
+      }
+      .attribution {
+        margin-top: 8px;
+        text-align: left;
+        @include type(14px, 400, 20px);
+      }
+    }
+    div.exampleblock {
+      margin: 20px 0 0;
+      > .content {
+        padding: 16px;
+        border: 0;
+        border-radius: 8px;
+        box-shadow: var(--ring);
+        > :first-child :is(p, .content):first-child {
+          margin-top: 0;
+        }
+      }
+    }
+
+    // ---- options of a command or a file
+    .pt-options {
+      margin-top: 16px;
+      > dt {
+        margin: 0;
+        padding-top: 16px;
+        border-top: 1px solid var(--hairline);
+        @include type(14px, 400, 24px);
+        > span.monospaced {
+          padding: 0;
+          background: none;
+          box-shadow: none;
+          font-size: 13px;
+          &:first-child {
+            margin-right: 8px;
+            color: var(--text);
+            font-weight: 600;
+          }
+        }
+        > .pt-type {
+          color: var(--subtle);
+        }
+      }
+      > dd {
+        padding-bottom: 16px;
+        color: var(--subtle);
+        @include type(15px, 400, 24px);
+        > p:empty {
+          display: none;
+        }
+      }
+      > dd:last-child {
+        padding-bottom: 0;
+      }
+    }
+    dd .pt-options {
+      padding-left: 20px;
+      border-left: 2px solid var(--hairline);
+      > dt:first-child {
+        padding-top: 0;
+        border-top: 0;
+      }
+    } // the parts of one option
+    .pt-default {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 0 6px;
+      border-radius: 5px;
+      background: var(--badge);
+      color: var(--subtle);
+      @include type(12px, 400, 20px);
+      .monospaced {
+        color: var(--text);
+        font-size: 12px;
+      }
+    }
+    div.paragraph[id^="cli_"] {
+      margin-top: 40px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: var(--elevated);
+      box-shadow: inset 0 0 0 1px var(--line);
+      p {
+        margin: 0;
+        @include type(13px, 400, 22px);
+        &,
+        strong,
+        .monospaced {
+          font-family: $mono !important;
+          font-size: 13px;
+        }
+      }
+      strong {
+        font-weight: 600;
+      }
+      .monospaced {
+        padding: 0;
+        background: none;
+        box-shadow: none;
+        color: var(--subtle);
+      }
+    }
+
+    // ---- pictures
+    img {
+      border-radius: 8px;
+    }
+    #content a.image {
+      display: block;
+      margin: 20px 0 0;
+      border-radius: 8px;
+      cursor: zoom-in;
+      img {
+        float: none !important;
+        display: block;
+        width: auto;
+        max-width: 100%;
+        height: auto;
+        max-height: 420px;
+        margin: 0;
+        padding: 0 !important;
+        box-shadow: 0 0 0 1px var(--line);
+        filter: none;
+      }
+    }
+    .pt-zoom {
+      max-width: none;
+      max-height: none;
+      width: 100vw;
+      height: 100vh;
+      padding: 32px;
+      border: 0;
+      background: none;
+      cursor: zoom-out;
+      &[open] {
+        display: grid;
+        place-items: center;
+      }
+      img {
+        max-width: 100%;
+        max-height: calc(100vh - 64px);
+        box-shadow: 0 0 0 1px var(--line);
+      }
+    }
+    dialog::backdrop {
+      background: var(--mask);
+    }
+
+    // ---- tables
+    div:has(> table.tableblock) {
+      margin-top: 20px;
+      scrollbar-width: thin;
+    }
+    table.tableblock {
+      margin: 0;
+      border: 1px solid var(--line);
+      border-collapse: separate;
+      border-spacing: 0;
+      border-radius: 8px;
+      overflow: hidden;
+      :is(th, td) {
+        padding: 10px 16px;
+        border: 0;
+        @include type(14px, 400, 21px);
+        overflow-wrap: anywhere;
+      }
+      th {
+        border-bottom: 1px solid var(--line);
+        background: var(--elevated);
+        color: var(--subtle);
+        font-weight: 500;
+        overflow-wrap: normal;
+      }
+      tr + tr > td {
+        border-top: 1px solid var(--hairline);
+      }
+      caption {
+        margin: 0;
+        padding: 0 0 8px;
+      }
+      p {
+        margin: 0;
+        color: inherit;
+      }
+    }
+
+    // ---- end of the page
+    .pt-pager {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 64px;
+      a {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 12px 16px;
+        border-radius: 8px;
+        box-shadow: var(--ring);
+        color: var(--text);
+        text-decoration: none;
+        &:hover {
+          background: var(--row-over);
+        }
+        &.next {
+          grid-column: 2;
+          text-align: right;
+        }
+      }
+      small {
+        color: var(--subtle);
+        @include type(12px, 400, 18px);
+      }
+      b {
+        @include type(14px, 500, 20px);
+      }
+    }
+    #footer {
+      display: none;
+    } // the version and date moved under the title
+    #footnotes {
+      margin-top: 48px;
+      color: var(--subtle);
+      @include type(14px, 400, 22px);
+      > hr {
+        width: auto;
+        margin: 0 0 16px;
+      }
+      &:not(:has(.footnote)) {
+        display: none;
+      }
+      .footnote {
+        margin-top: 8px;
+        font-size: inherit;
+        overflow-wrap: anywhere;
+      }
+    }
+
+    // ---- start page
+    &.pt-start {
+      body {
+        padding-right: 40px;
+      }
+      #content {
+        display: none;
+      }
+      :is(#header, .pt-overview) {
+        max-width: 960px;
+        margin-inline: auto;
+      }
+      #header h1 {
+        font-size: 0;
+        &::after {
+          content: "Proxmox VE documentation";
+          @include type(35px, 600, 1.25);
+        }
+        .image {
+          display: none;
+        }
+      }
+    }
+    .pt-overview {
+      h2 {
+        margin: 40px 0 16px;
+        padding: 0;
+        border: 0;
+        color: var(--text);
+        @include type(18px, 600, 1.5);
+        letter-spacing: -0.01em;
+      }
+      h3 {
+        margin: 0 0 8px;
+        color: var(--subtle);
+        @include type(13px, 500, 20px);
+      }
+      a {
+        color: var(--text);
+        text-decoration: none;
+      }
+    }
+    .pt-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(264px, 1fr));
+      gap: 12px;
+      a {
+        display: flex;
+        flex-direction: column;
+        padding: 16px;
+        border-radius: 8px;
+        box-shadow: var(--ring);
+        &:hover {
+          background: var(--row-over);
+        }
+      }
+      .pt-i {
+        margin-bottom: 12px;
+        color: var(--subtle);
+      }
+      b {
+        @include type(14px, 600, 20px);
+      }
+      span {
+        margin-top: 4px;
+        color: var(--subtle);
+        @include type(13px, 400, 20px);
+        text-wrap: pretty;
+      }
+      &.small {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        a {
+          flex-direction: row;
+          align-items: center;
+          gap: 12px;
+          padding: 14px 16px;
+        }
+        .pt-i {
+          flex: none;
+          margin: 0;
+        }
+        b {
+          font-weight: 500;
+        }
+      }
+    }
+    .pt-lists {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+      section + section {
+        margin-top: 24px;
+      }
+    }
+    .pt-list {
+      border-radius: 8px;
+      box-shadow: var(--ring);
+      overflow: hidden;
+      a {
+        display: grid;
+        grid-template-columns: 144px minmax(0, 1fr);
+        gap: 12px;
+        padding: 9px 16px;
+        @include type(14px, 400, 20px);
+        + a {
+          border-top: 1px solid var(--hairline);
+        }
+        &:hover {
+          background: var(--row-over);
+        }
+        &:focus-visible {
+          outline-offset: -2px;
+        }
+      }
+      code {
+        font-size: 13px;
+        font-weight: 500;
+      }
+      span {
+        color: var(--subtle);
+      }
+    }
+
+    // ---- search
+    .pt-find {
+      width: min(640px, calc(100vw - 32px));
+      max-height: min(560px, calc(100vh - 128px));
+      margin: 96px auto 0;
+      padding: 0;
+      border: 0;
+      border-radius: 12px;
+      background: var(--base);
+      box-shadow: var(--ring), var(--float);
+      color: var(--text);
+      overflow: hidden;
+      @include type(14px, 400, 20px);
+      &[open] {
+        display: flex;
+        flex-direction: column;
+      }
+      .pt-ask {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--line);
+        color: var(--subtle);
+      }
+      input {
+        flex: 1;
+        min-width: 0;
+        height: 52px;
+        padding: 0;
+        border: 0;
+        outline: 0;
+        background: none;
+        color: var(--text);
+        @include type(16px, 400, 24px);
+        &::placeholder {
+          color: var(--placeholder);
+        }
+      }
+      kbd {
+        padding: 0 6px;
+        border-radius: 4px;
+        background: var(--fill);
+        @include type(11px, 500, 20px);
+      }
+      .pt-read {
+        height: 2px;
+        margin-top: -1px;
+        background: linear-gradient(var(--brand), var(--brand)) 0 0 /
+          calc(var(--part, 0) * 100%) 100% no-repeat;
+        transition: background-size 0.2s linear;
+      }
+      #pt-hits {
+        flex: 1;
+        min-height: 0;
+        padding: 8px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scroll-padding: 8px;
+        scrollbar-width: thin;
+        > p {
+          margin: 0;
+          padding: 32px;
+          color: var(--subtle);
+          text-align: center;
+          @include type(14px, 400, 20px);
+        }
+      }
+      a {
+        display: flex;
+        gap: 12px;
+        padding: 8px;
+        border-radius: 8px;
+        color: var(--text);
+        text-decoration: none;
+        &[aria-selected="true"] {
+          background: var(--fill);
+        }
+        > span {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: 0 12px;
+          flex: 1;
+          min-width: 0;
+        }
+      }
+      .pt-i {
+        flex: none;
+        margin-top: 2px;
+        color: var(--subtle);
+      }
+      b {
+        font-weight: 500;
+      }
+      i {
+        color: var(--subtle);
+        font-size: 13px;
+        font-style: normal;
+      }
+      small {
+        grid-column: 1 / -1;
+        color: var(--subtle);
+        @include type(13px, 400, 20px);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      mark {
+        background: none;
+        color: var(--link);
+        font-weight: 500;
+      }
+    }
+
+    // ---- narrower windows: first the page's sections move into the text, then the chapters into a drawer
+    @media (width <= 1200px) {
+      body {
+        padding-right: 40px;
+      }
+      .pt-contents {
+        display: none;
+      }
+      .pt-inline {
+        display: block;
+      }
+    }
+    @media (width <= 900px) {
+      body,
+      &.pt-start body {
+        padding: ($bar + 24px) 20px 48px;
+        overflow-wrap: break-word;
+      }
+      .pt-burger {
+        display: grid;
+      }
+      .pt-seek {
+        width: auto;
+        kbd {
+          display: none;
+        }
+      }
+      .pt-chapters {
+        visibility: hidden;
+        transform: translateX(-100%);
+        transition:
+          transform 0.2s var(--ease),
+          visibility 0.2s;
+      }
+      &.pt-drawer .pt-chapters {
+        visibility: visible;
+        transform: none;
+      }
+      &.pt-drawer .pt-shade {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .pt-lists {
+        grid-template-columns: 1fr;
+      }
+      #header h1,
+      &.pt-start #header h1::after {
+        font-size: 28px;
+      }
+      &.pt-start #header h1 {
+        font-size: 0;
+      }
+      #header span {
+        font-size: inherit;
+        line-height: inherit;
+      }
+      :is(#content, #header) {
+        font-size: inherit;
+        line-height: inherit;
+      }
+    }
+    @media (width <= 560px) {
+      .pt-seek {
+        width: 36px;
+        padding: 0;
+        justify-content: center;
+        span {
+          display: none;
+        }
+      }
+      .pt-list a {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+    }
+  }
+}

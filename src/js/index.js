@@ -6,6 +6,7 @@ import { installGrids } from "./grids.js";
 import { installHistory } from "./history.js";
 import { asking, installLoading } from "./loading.js";
 import { installLogin } from "./login.js";
+import { installManual } from "./manual.js";
 import { installMenus } from "./menu.js";
 import { dressPage } from "./pages.js";
 import { installSearch } from "./search.js";
@@ -18,6 +19,8 @@ import { installTags } from "./tags.js";
 import { applyTheme } from "./theme.js";
 import { installTips } from "./tips.js";
 
+const MANUAL = /^\/pve-docs\//;
+
 function start() {
   const me = {};
   window.__pt = me;
@@ -29,8 +32,12 @@ function start() {
   style.id = "proxmox-restyled";
   style.textContent = css;
   html.append(style);
-  html.classList.add("pt");
   applyTheme();
+  if (MANUAL.test(location.pathname)) {
+    installManual();
+    return;
+  }
+  html.classList.add("pt");
   const show = () => html.classList.add("pt-ready");
   setTimeout(show, 4000); // never keep the page hidden if something goes wrong
   const frame = () =>
@@ -157,6 +164,12 @@ function waitFor(test, then, tries = 600) {
   setTimeout(() => waitFor(test, then, tries - 1), 50);
 }
 
-if (window.top === window && !/[?&](console|novnc)=/.test(location.search)) {
+// Consoles, the API viewer and plain API answers are pages of their own, and stay as Proxmox made them.
+const OTHER = /^\/(api2|novnc|xtermjs|pve2|pwt|pve-docs\/api-viewer)\//;
+if (
+  window.top === window &&
+  !/[?&](console|novnc)=/.test(location.search) &&
+  !OTHER.test(location.pathname)
+) {
   start();
 }
