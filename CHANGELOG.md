@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.2.1
+
 - New name and address: `proxmox-tweaks`. If you installed an earlier version, install it once more from the new page.
 - Buttons no longer turn white after you close a dialog.
 - The token secret, cluster join, encryption key and recovery key windows line up, show everything, and say Close.
