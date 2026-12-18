@@ -37,6 +37,6 @@ for (const f of ["package.json", "package-lock.json"]) {
 }
 writeFileSync("CHANGELOG.md", what === "back" ? log.replace(/^## (?=v)/m, () => `## v${next}\n\n${notes}\n\n## `) : log.replace("## Unreleased\n", () => `## Unreleased\n\n## v${next}\n`));
 execFileSync("npm", ["run", "build"], { stdio: "inherit" });
-git("add", "-A"); git("commit", "-m", what === "back" ? `Release v${next}: go back to ${arg}` : `Release v${next}`);
+git("add", "-A"); git("commit", "-m", what === "back" ? `revert: go back to ${arg} as v${next}` : `chore(release): v${next}`);
 git("tag", "-a", `v${next}`, "-m", `v${next}`); git("push", "--atomic", "origin", "main", `v${next}`);
 console.log(`v${next} is on its way: gh run watch`);

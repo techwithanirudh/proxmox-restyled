@@ -29,3 +29,4 @@
   .x-form-cb-focus { outline: none; } .x-form-checkbox:has(:focus-visible) { @include focus; }
   .x-form-cb-label, .x-form-cb-label-after { position: static; margin: 0; padding: 0 !important; color: CanvasText; @include type(14px, 400, 21px); cursor: pointer; }
 }
+.pt .x-box-item > .x-form-item-body { min-width: 0; } // Ext keeps 170px even for a field given less, and it ran under the next one

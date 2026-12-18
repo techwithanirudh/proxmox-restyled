@@ -1,7 +1,10 @@
 @use "mixins" as *;
 html.pt, html.pt body { overflow: hidden; } // a scrollbar before Ext's first layout makes every region 15px too narrow
 [hidden] { display: none !important; }
-html.pt:not(.pt-ready) .x-viewport { opacity: 0; }
+// Ext puts x-viewport on <html> itself, so the body is what waits.
+html.pt > body { transition: opacity .12s var(--ease); } html.pt:not(.pt-ready, .pt-logged-out) > body { opacity: 0; }
+// Behind the body, so it is still there while the page fades in over it.
+html.pt-frame:not(.pt-logged-out)::before { content: ""; position: fixed; z-index: -1; inset: 0; pointer-events: none; background: linear-gradient(var(--line), var(--line)) 259px 0 / 1px 100% no-repeat, linear-gradient(var(--line), var(--line)) 0 57px / 100% 1px no-repeat, linear-gradient(var(--line), var(--line)) 260px 115px / 100% 1px no-repeat, linear-gradient(var(--line), var(--line)) 0 calc(100% - 48px) / 100% 1px no-repeat; }
 html.pt, html.pt body, html.pt .x-body { background: var(--canvas); color: var(--text); @include type; font-feature-settings: "calt", "cv02", "cv03", "cv04"; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 .pt *, .pt *::before, .pt *::after { font-feature-settings: inherit; }
 // Ext sets its own font on these one by one.
@@ -12,5 +15,9 @@ html.pt, html.pt body, html.pt .x-body { background: var(--canvas); color: var(-
 .pt .dim { opacity: .6; }
 :where(.pt) :where(button, input) { font: inherit; letter-spacing: inherit; } :where(.pt) a { color: var(--brand); }
 .pt :focus-visible { outline-offset: 2px; }
+// The browser also shows its ring after a shortcut such as a reload or a screenshot. Only moving with the keyboard asks for one.
+html.pt:not(.pt-keys) :is(:focus-visible:not(input, textarea), .x-form-checkbox) { outline: none !important; }
 .pt *, .pt *::before { scrollbar-width: thin; scrollbar-color: var(--interact) transparent; }
 @media (prefers-reduced-motion: reduce) { .pt *, .pt *::before, .pt *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+// A slow server gets a spinner, but only once the wait is long enough to wonder about.
+html.pt-frame:not(.pt-ready, .pt-logged-out)::after { content: ""; position: fixed; left: calc(50% + 130px - 12px); top: calc(50% - 12px); width: 24px; height: 24px; background: var(--loader) center / contain no-repeat; animation: pt-wait .2s ease 1s backwards; }

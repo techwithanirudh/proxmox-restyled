@@ -8,7 +8,7 @@
 .pt-side-foot > div { box-sizing: border-box; height: 48px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0 11px; background: var(--canvas); }
 .pt .pt-side .x-tree-view {
   .x-grid-item { background: none; border-radius: 8px; margin-bottom: 1px; display: block; width: 100% !important; tbody, tr, td { display: block; width: 100% !important; } }
-  .x-grid-item-over, .x-grid-item-selected { background: var(--tint); color: var(--text); }
+  .x-grid-item-over { background: var(--row-over); } .x-grid-item-selected { background: var(--row-on); } .x-grid-item-over, .x-grid-item-selected { color: var(--text); }
   .x-grid-cell-inner { display: flex; align-items: center; height: 34px; min-height: 0; padding: 0 15px 0 5px; box-sizing: border-box; @include type(13px, 500, 18.5714px); }
   .x-tree-icon { display: none; } .x-tree-elbow, .x-tree-elbow-end { display: block; width: 20px !important; } .x-tree-elbow-img { width: 20px; height: 20px; margin: 0; flex: none; background: none; }
   .x-tree-elbow-plus, .x-tree-elbow-end-plus, .x-tree-expander { display: block; position: relative; width: 20px; &::before { content: ""; position: absolute; inset: 4px 8px 4px 0; @include icon(caret-right, 12px, var(--subtle)); transition: transform .15s var(--ease); } }

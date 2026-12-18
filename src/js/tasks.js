@@ -9,7 +9,7 @@ export const taskState = (d) => !d.status ? "run" : { ok: "on", warning: "warn" 
 /** The log panel shows its newest task on one line and expands to the full table. */
 export function mountTasks(south) {
   const strip1 = block("pt-tasks", `<button type="button"><b>${say("Tasks", gettext("Tasks"))}</b><span class="last"></span>${icon("ph:caret-up", 12, "end")}</button>`, { dock: "top", height: CLOSED });
-  const head = block("pt-tasks-head", `<div><div class="pt-tabs sm" role="tablist"><i class="ind"></i></div><button type="button" class="pt-btn ghost sm square" aria-label="Collapse" title="Collapse">${icon("ph:caret-down", 12)}</button></div>`, { dock: "top", height: 45, hidden: true });
+  const head = block("pt-tasks-head", `<div><div class="pt-tabs sm" role="tablist"><i class="ind"></i></div><button type="button" class="pt-btn ghost sm square" aria-label="Collapse" data-qtip="Collapse">${icon("ph:caret-down", 12)}</button></div>`, { dock: "top", height: 45, hidden: true });
   south.tabBar.hide(); south.minHeight = 0; south.insertDocked(0, [strip1, head]); south.setHeight(CLOSED);
   const open = (yes, save = true) => {
     Ext.suspendLayouts(); strip1.setHidden(yes); head.setHidden(!yes); south.setHeight(yes ? Math.min(OPEN, Ext.getBody().getHeight() - 250) : CLOSED); Ext.resumeLayouts(true);

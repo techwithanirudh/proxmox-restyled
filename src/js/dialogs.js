@@ -1,5 +1,6 @@
 import { chartCard } from "./chart.js";
 import { attempt, block, esc, icon, q, strip } from "./dom.js";
+import { mountLog } from "./log.js";
 import { say, sentence } from "./strings.js";
 
 const VERB = { Create: "Create", Add: "Add", Edit: "Edit", Remove: "Remove" };
@@ -81,13 +82,16 @@ function settle(win) {
   }
   if (form && !form.bodyPadding && win.bodyPadding === 10) win.bodyPadding = "2 18 0 18";
   if (form && !wizard) ends(form).forEach((c) => { if (c.isXType("tablepanel")) c.margin = "0 0 18 0"; }); // fields bring their own space below, these don't
+  win.query("field,fieldcontainer").forEach((c) => { if (!c.rendered && /^0 0 (5|10)(px)? 0$/.test(c.margin) && !c.ownerCt.isXType("fieldcontainer")) c.margin = undefined; }); // the same space below as every other field
+  win.items.each((c) => { if (c.style?.["font-family"] === "monospace") { c.style = { ...c.style, padding: null, "font-family": null }; c.addCls("pt-plain-text"); } }); // a changelog, a list of versions
+  win.query("proxmoxJournalView").forEach((p) => { win.width = Math.max(win.width, 880); win.minWidth = 640; win.minHeight = 320; attempt("log", () => mountLog(p)); });
   tables.forEach((t) => t.getDockedItems('toolbar[dock="bottom"]').forEach((b) => { b.padding = "12 0 0"; }));
   win.query("button").forEach((b) => { if (!b.up("toolbar[cls~=pt-dlg-foot]") && typeof b.text === "string" && b.text) b.setText(sentence(b.text)); });
   if (!wizard) win.query("tabpanel").forEach((t) => { if (!t.bodyPadding && t.items.items.some((c) => c.isXType("tablepanel"))) t.getTabBar().addCls("pt-gap"); });
   // Ext measures a new dialog before its fields have their final size, and it grows while its data loads. Keep it centred until someone drags it, and never taller than the page.
   let moved = false, capped = false; const place = () => { const max = Ext.getBody().getHeight() - 32; if (win.getHeight() > max) { if (edit) { win.setScrollable("y"); win.addCls("pt-scrolls"); capped = true; } win.setHeight(max); } if (!moved) win.center(); };
   if (edit) win.formPanel.on("resize", (f, w, h) => { if (capped && h + win.getHeight() - win.body.getHeight() < Ext.getBody().getHeight() - 32) { capped = false; win.removeCls("pt-scrolls"); setTimeout(() => !win.destroyed && win.setHeight(null), 0); } }); // fits again once the advanced fields are gone
-  win.on("show", () => { win.dd?.on("dragstart", () => { moved = true; }); place(); }); win.on("resize", () => { if (win.isVisible()) place(); });
+  win.on("show", () => { const own = () => { moved = true; }; win.dd?.on("dragstart", own); win.resizer?.on("beforeresize", own); place(); }); win.on("resize", () => { if (win.isVisible()) place(); });
 }
 
 /** Two stacks of fields Proxmox set side by side by hand (Clone, Migrate) fill row by row like every other form. */
@@ -160,6 +164,12 @@ export function installDialogs() {
   // Proxmox's fields look for a partner "next to" them (Mode switches Verify certificate on and off). We moved it, so look in the whole form.
   for (const name of ["nextSibling", "previousSibling"]) { const p = Ext.Component.prototype, find = p[name]; p[name] = p[name === "nextSibling" ? "next" : "prev"] = function (selector) { return find.apply(this, arguments) ?? ((selector && this.up?.("container[cls~=pt-form-grid]") && this.up("inputpanel")?.down(selector)) || null); }; }
   const patch = (cls, before, after) => { const p = cls.prototype, init = p.initComponent; p.initComponent = function () { if (before) attempt("dialog", () => before(this)); init.apply(this, arguments); if (after) attempt("dialog", () => after(this)); }; };
+  // Stock draws a dashed outline and resizes the window only once you let go. Here the window follows the pointer.
+  const resizable = Ext.window.Window.prototype.initResizable;
+  Ext.window.Window.prototype.initResizable = function (cfg) {
+    resizable.call(this, { ...(typeof cfg === "object" ? cfg : {}), dynamic: true });
+    const t = this.resizer?.resizeTracker; if (t) { t.minWidth = Math.max(t.minWidth, Math.min(400, +this.width || 400)); t.minHeight = Math.max(t.minHeight, Math.min(240, +this.height || 240)); } // small enough to still read
+  };
   patch(Ext.window.Window, dress, (w) => { settle(w); tune(w); });
   patch(Proxmox.panel.InputPanel, weave);
   // Labels sit on top of their field in every dialog. Decided at render time, when the field knows where it lives.
@@ -201,6 +211,9 @@ export function installDialogs() {
     host.on("afterrender", () => attempt("chart", () => { const card = chartCard(chart), title = chart.setTitle; host.el.dom.replaceChildren(card.el); chart.setTitle = function (t) { card.el.querySelector("h3").textContent = sentence(t); return title.apply(this, arguments); }; w.on("destroy", card.stop); }));
   });
   patch(Proxmox.panel.LogView, (p) => { p.cls = `${p.cls ?? ""} pt-logview`; });
+  if (PVE.storage?.wizard?.NodeIdentities) patch(PVE.storage.wizard.NodeIdentities, undefined, (g) => { g.margin = "0 0 20 0"; g.query("toolbar button").forEach((b) => { b.setText(sentence(b.text)); b.setIconCls(null); }); });
+  patch(Ext.form.field.File, undefined, (f) => { f.on("afterrender", () => f.button?.setText(sentence(f.buttonText))); });
+  patch(Proxmox.panel.WebhookEditPanel, undefined, (p) => { const method = p.down("[name=method]"); if (method) method.width = 104; });
   patch(Ext.form.FieldSet, (f) => { if (typeof f.title === "string") f.title = sentence(f.title.replace(/:$/, "")); });
   // Proxmox builds this footer by hand, in the middle and without a way out of a destructive question.
   patch(Proxmox.window.ConfirmRemoveDialog, undefined, (w) => {
@@ -219,7 +232,6 @@ export function installDialogs() {
     g.columns = g.columns.map((c) => ({ ...c, ...set[c.dataIndex] }));
   });
   patch(Ext.form.Label, (l) => { if ((l.reference ?? l.itemId) === "cpuFlagsLabel") { l.text = sentence(l.text.replace(/:$/, "")); l.cls = `${l.cls ?? ""} pt-label`; } });
-  patch(Ext.form.field.File, (f) => { f.buttonText = sentence(strip(f.buttonText)); });
   patch(Ext.form.RadioGroup, (g) => { if (g.height === "15px") g.height = undefined; });
   for (const cls of [Ext.form.field.Base, Ext.form.FieldContainer]) patch(cls, (f) => { if (f.fieldLabel) f.fieldLabel = sentence(String(f.fieldLabel).replace(/:$/, "")); f.labelSeparator = ""; });
 

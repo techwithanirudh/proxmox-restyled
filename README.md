@@ -2,10 +2,8 @@
 
 My personal tweaks to the Proxmox VE web interface, to make it nicer to look at.
 
-> [!WARNING]
-> **This is a personal project.** Claude wrote nearly all of it, for my own server and my own taste. It might break on your version, or after any Proxmox update. There is no support and no roadmap. Use it if you like it, and read the code first: it runs on the page that controls your server.
-
-Not affiliated with Proxmox Server Solutions GmbH. "Proxmox" is their trademark.
+> [!NOTE]
+> This is a personal project and not affiliated with Proxmox Server Solutions GmbH. Give the code a quick read before you install it on a server you care about.
 
 ![Node summary](site/summary.jpg)
 

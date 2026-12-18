@@ -20,11 +20,16 @@ const isAdd = (b) => /^(Add|Create|Take Snapshot|Backup now|Upload)\b/.test(stri
 
 /* A second toolbar is a row of its own under the page bar: fields to filter by, each under its label, or a value to copy. */
 const text = (c) => strip(c.text || c.html || c.autoEl?.cn || "").replace(/:$/, "");
-function secondRow(tb) {
-  const items = tb.items.items.slice(), info = items.some((c) => c.isXType("displayfield")) && !tb.down("textfield"); tb.ptFilters = !info;
-  tb.addCls(info ? "pt-info" : "pt-filters"); tb.setHeight(info ? 37 : 77); tb.minHeight = 0;
+/** Gives every field its label on top, in our wording, instead of the loose text Proxmox sets before it. */
+export function labelFields(tb) {
+  const items = tb.items.items.slice();
   items.forEach((c, i) => { const next = items[i + 1]; if (c.xtype === "box" && text(c) && next?.isXType("field") | next?.isXType("fieldcontainer")) { next.fieldLabel = text(c); c.addCls("pt-gone"); } if (c.isButton && c.text) c.setText(sentence(strip(c.text))); });
   tb.query("field,fieldcontainer").forEach((f) => { if (f.fieldLabel) f.setFieldLabel(sentence(strip(f.fieldLabel))); if (f.store?.isStore) f.getStore().each((r) => { const k = f.displayField, t = sentence(String(r.get(k))); if (t !== r.get(k)) r.set(k, t, { silent: true }); }); });
+}
+
+function secondRow(tb) {
+  const info = tb.items.items.some((c) => c.isXType("displayfield")) && !tb.down("textfield"); tb.ptFilters = !info;
+  tb.addCls(info ? "pt-info" : "pt-filters"); tb.setHeight(info ? 37 : 77); tb.minHeight = 0; labelFields(tb);
 }
 
 function pageBar(host, name) {
@@ -64,7 +69,7 @@ function pageBar(host, name) {
   });
   const order = shown.sort((a, b) => rank(a) - rank(b));
   const head = block("pt-page-title", `<h2>${esc(name)}<span></span></h2>`);
-  const more = extra.length || viewers.length ? block("pt-page-more", `<button type="button" class="pt-btn square" aria-label="More actions" title="More actions">${icon("ph:dots-three-bold", 14)}</button>`) : null;
+  const more = extra.length || viewers.length ? block("pt-page-more", `<button type="button" class="pt-btn square" aria-label="More actions" data-qtip="More actions">${icon("ph:dots-three-bold", 14)}</button>`) : null;
   tb.addCls("pt-pagebar"); tb.setHeight(72); tb.minHeight = 0;
   tb.insert(0, [head, ...(more ? [more] : [])]); order.forEach((c, i) => tb.move(c, i + (more ? 2 : 1)));
   if (more) whenRendered(more, () => on(more.el.dom.firstElementChild, "click", (e) => openMenu(e.currentTarget, extra.filter((c) => !c.hidden || c.hasCls("pt-gone") && !c.hidden).map((c) =>
@@ -165,6 +170,7 @@ export function dressPage(panel, page) {
     page.items.each((c) => { if (c.region === "center") { c.flex = 5; hide(c, ["duration", "command-line"]); } else if (c.isXType("splitter")) c.hide(); else { c.flex = 6; c.split = false; c.setMargin("0 0 0 24"); c.addCls("pt-detail"); c.setScrollable("y"); hide(c.down("#packages"), ["arch", "automatic"]); const tabs = c.down("tabpanel"); if (tabs) tabs.minHeight = 300; } });
   }
   if (page.xtype === "pveQemuMonitor") page.addCls("pt-monitor");
+  if (page.xtype === "pvePoolSummary") { page.setScrollable(false); page.setBodyStyle({ padding: 0, overflow: "visible" }); page.items.each((c) => { c.width = undefined; c.header = false; c.title = null; c.addCls("pt-part"); c.setStyle({ padding: 0 }); }); }
   if (page.xtype === "pmxNotesView" || page.xtype === "pveDcSupport") { page.addCls("pt-text-page"); page.bodyPadding = "16 20"; const set = page.setNotes; if (set) page.setNotes = (v) => (v?.trim() ? set.call(page, v) : page.update(`<p class="pt-sub">${say("No notes yet.", gettext("None"))}</p>`)); }
   attempt("page bar", () => {
     const inner = page.xtype === "proxmoxNodeAPTRepositories" ? page.down("proxmoxNodeAPTRepositoriesGrid") : page;

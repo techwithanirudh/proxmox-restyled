@@ -8,7 +8,7 @@
 // Page bar: Ext's own toolbar, laid out by flex. Name left, actions right.
 .pt .x-toolbar { background: none; border: 0; padding: 0; }
 .pt .x-toolbar, .pt .x-toolbar .x-box-inner, .pt .x-tab-bar, .pt .x-tab-bar-body, .pt .x-tab-bar .x-box-inner { overflow: visible !important; margin: 0 !important; } .pt .x-toolbar .x-box-scroller, .pt .x-tab-bar .x-box-scroller { display: none; } // button outlines sit outside the button
-.pt .pt-pagebar, .pt .pt-inset-page > .x-panel-bodyWrap > .x-toolbar-docked-top:not(.pt-filters, .pt-info) {
+.pt .pt-pagebar, .pt .pt-inset-page > .x-panel-bodyWrap > .x-toolbar-docked-top:not(.pt-filters, .pt-info, .pt-pop) {
   padding: 24px 0 16px; overflow: visible; .x-box-inner { height: 32px !important; width: 100% !important; overflow: visible; } .x-box-target { display: flex; align-items: center; gap: 8px; width: 100% !important; height: 32px !important; } .x-box-target > * { position: static !important; width: auto !important; flex: none; margin: 0 !important; }
   .pt-page-title { flex: 1 1 auto !important; min-width: 0; h2 { margin: 0; white-space: nowrap; @include type(16px, 600, 24px); display: flex; align-items: baseline; gap: 8px; } span { color: var(--subtle); @include type(14px, 400, 21px); &:empty { display: none; } } }
   .x-box-target > .pt-filter { position: relative !important; left: 0 !important; top: 0 !important; width: 224px !important; .x-form-trigger-wrap { position: static; } .x-form-text { padding: 0 12px 0 34px; } } .pt-field { width: 128px !important; } .x-form-item:not(.pt-filter):not(.pt-field):not(.x-form-type-checkbox) { width: 160px !important; }
@@ -26,7 +26,7 @@
 }
 .pt .pt-info:is(.x-toolbar) { > .x-box-inner > .x-box-target { align-items: center; gap: 8px; } .x-form-item { flex: none; max-width: none; display: flex; gap: 8px; } .x-form-item-label { width: auto !important; white-space: nowrap; color: var(--subtle); } .x-form-display-field { white-space: nowrap; color: var(--text); } .x-btn { box-shadow: none; background: none; height: 21px !important; &:hover { background: var(--tint); } } }
 .pt .pt-search-icon { position: absolute; z-index: 1; left: 8px; top: 0; bottom: 0; margin: auto 0; color: var(--subtle); pointer-events: none; } .pt .pt-filter { position: relative !important; }
-.pt .pt-inset-page > .x-panel-bodyWrap > .pt-banner { margin-top: 24px; box-sizing: border-box; } .pt .pt-inset-page.pt-has-banner > .x-panel-bodyWrap > .x-toolbar-docked-top:not(.pt-filters, .pt-info), .pt .pt-has-banner .pt-pagebar { padding-top: 20px; }
+.pt .pt-inset-page > .x-panel-bodyWrap > .pt-banner { margin-top: 24px; box-sizing: border-box; } .pt .pt-inset-page.pt-has-banner > .x-panel-bodyWrap > .x-toolbar-docked-top:not(.pt-filters, .pt-info, .pt-pop), .pt .pt-has-banner .pt-pagebar { padding-top: 20px; }
 // Card edges are drawn 1px outside the box, so the panels around a card must not cut them off.
 .pt .pt-inset-page { &, > .x-panel-bodyWrap, > .x-panel-bodyWrap > .x-border-layout-ct, .x-box-inner:not(.x-scroller), .x-box-layout-ct { overflow: clip; overflow-clip-margin: 3px; } }
 

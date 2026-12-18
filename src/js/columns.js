@@ -1,4 +1,4 @@
-import { esc, strip } from "./dom.js";
+import { esc, strip, tip } from "./dom.js";
 import { say, sentence } from "./strings.js";
 import { badge, named, none, num, state, strong, sub, text, toggle, usage, yes } from "./cells.js";
 import { taskState } from "./tasks.js";
@@ -12,6 +12,8 @@ export const resourceName = (r, stock) => (guest(r.data) ? r.data.name || r.data
 const content = (_, __, stock) => text(stock);
 const share = (v) => (v > 0 ? usage(v) : none);
 const anyOf = (v) => sub(v || say("Any", gettext("any")));
+/** How a task ended. Every outcome reads the same way: a dot, then words on the same left edge. */
+const taskStatus = (d) => { const s = taskState(d); return s === "run" ? state("warn", say("Running", gettext("running")), true) : s === "on" ? state(s, "OK", true) : `<span class="pt-fail ${s}" ${tip(d.status)}>${state(s, d.status)}</span>`; };
 /** Proxmox hands us dates as Date objects, Unix seconds or "2026-12-18 02:00:04". */
 const when = (v) => { const d = !v ? null : v instanceof Date ? v : typeof v === "number" ? new Date(v * 1000) : new Date(String(v).replace(" ", "T")); return d && !Number.isNaN(+d) ? Ext.Date.format(d, "M d H:i:s") : v || ""; };
 /** Proxmox's calendar events in plain words. Anything more elaborate than a time on some days stays as written. */
@@ -38,7 +40,7 @@ export const PLANS = {
   pveResourceGrid: RESOURCES, pvePoolMembers: RESOURCES,
   proxmoxNodeTasks: [
     ["Start time", "starttime", 160, (v) => num(when(v))], ["End time", "endtime", 160, (v) => num(when(v))], ["User", "user", 150, (v) => sub(v)], ["Description", "upid", 0, content],
-    ["Status", "status", 320, (v, r) => { const s = taskState(r.data); return state(s === "run" ? "warn" : s, s === "run" ? "Running" : s === "on" ? "OK" : String(v), s === "on"); }],
+    ["Status", "status", 320, (v, r) => taskStatus(r.data)],
   ],
   pveTokenView: [
     ["User name", "userid", 0, (v) => named("ph:user", v.replace(/@[^@]*$/, ""))], ["Realm", "userid", 100, (v) => sub(v.replace(/^.*@/, ""))], ["Token", "tokenid", 240, (v) => text(v)], ["Comment", "comment", 240, (v) => sub(v)],
@@ -56,7 +58,7 @@ export const PLANS = {
     ["Shared", "shared", 100, (v) => yes(v)], ["Enabled", "disable", 100, (v) => yes(!v)],
   ],
   pveDcBackupView: [
-    ["Schedule", "schedule", 170, (v) => `<span title="${esc(v)}">${esc(say(plainSchedule(v), v))}</span>`], ["Next run", "next-run", 170, (v) => num(v ? Ext.Date.format(new Date(v * 1000), "M d H:i") : "")], ["Selection", "vmid", 0, (v, r, stock) => text(guestNames(v) || stock)], ["Storage", "storage", 120, (v) => sub(v)],
+    ["Schedule", "schedule", 170, (v) => `<span ${tip(v)}>${esc(say(plainSchedule(v), v))}</span>`], ["Next run", "next-run", 170, (v) => num(v ? Ext.Date.format(new Date(v * 1000), "M d H:i") : "")], ["Selection", "vmid", 0, (v, r, stock) => text(guestNames(v) || stock)], ["Storage", "storage", 120, (v) => sub(v)],
     ["Retention", "prune-backups", 200, (v, r, stock) => sub(retention(v, r) || stock)], ["Comment", "comment", 170, (v) => sub(v)], ["Enabled", "enabled", 100, null, { align: "right" }],
   ],
   pveUserView: [
@@ -93,8 +95,8 @@ export const PLANS = {
     ["Name", "text", 0, (v) => named("ph:hard-drive", String(v).replace(/^.*[:/]/, ""))], ["Guest", "vmid", 200, (v) => text(guestNames(String(v ?? "")))], ["Date", "vdate", 190, (v, r) => num(when(v || r.data.ctime))], ["Format", "format", 110, (v) => sub(v)], ["Size", "size", 130, (v) => num(Proxmox.Utils.format_size(v)), { align: "right" }],
   ],
   pveClusterTasks: [
-    ["Start time", "starttime", 152, (v) => num(Ext.Date.format(v, "M d H:i:s"))], ["End time", "endtime", 144, (v, r) => (r.data.status || r.data.endtime ? num(Ext.Date.format(v, "M d H:i:s")) : sub(say("Running", gettext("running"))))], ["Node", "node", 96, (v) => num(v)], ["User name", "user", 104, (v) => num(v)], ["Description", "upid", 0, (_, r, stock) => `<span class="pt-tab-num">${Ext.htmlEncode(stock)}</span>`],
-    ["Status", "status", 336, (v, r) => { const s = taskState(r.data); return s === "run" ? state("warn", say("Running", gettext("running")), true) : s === "error" ? badge("error", /^(ERROR|Error)/.test(v) ? v : `Error: ${v}`) : `<span class="pt-inset">${state(s, v === "OK" ? "OK" : v, true)}</span>`; }], ["", "caret", 40, () => '<i class="pt-go"></i>'],
+    ["Start time", "starttime", 152, (v) => num(Ext.Date.format(v, "M d H:i:s"))], ["End time", "endtime", 144, (v, r) => (r.data.status || r.data.endtime ? num(Ext.Date.format(v, "M d H:i:s")) : none)], ["Node", "node", 96, (v) => num(v)], ["User name", "user", 104, (v) => num(v)], ["Description", "upid", 0, (_, r, stock) => `<span class="pt-tab-num">${Ext.htmlEncode(stock)}</span>`],
+    ["Status", "status", 336, (v, r) => taskStatus(r.data)], ["", "caret", 58, () => '<i class="pt-go"></i>'],
   ],
 };
 PLANS.pveStorageBackupView = PLANS.pveBackupView;

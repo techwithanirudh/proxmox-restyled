@@ -4,8 +4,8 @@
 .pt-sub, .pt-num { color: var(--subtle); } .pt-num, .pt-tab-num { font-variant-numeric: tabular-nums; } .pt-strong { font-weight: 500; }
 .pt-named { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 500; .pt-i { opacity: .4; } > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
 .pt-state { display: flex; align-items: center; gap: 8px; min-width: 0; > span { overflow: hidden; text-overflow: ellipsis; } }
-.pt-inset { display: block; padding-left: 8px; }
-.pt-badge { display: inline-flex; max-width: 100%; box-sizing: border-box; align-items: center; padding: 2px 8px; border-radius: 99px; vertical-align: middle; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; @include type(12px, 500, 16px); background: var(--badge); color: var(--badge-text); &.warning { background: var(--warning-tint); color: var(--text-warning); } &.error { background: var(--danger-tint); color: var(--text-danger); display: block; width: fit-content; } }
+.pt-state > span { white-space: nowrap; } .pt-fail { color: var(--text-danger); &.warn { color: var(--text-warning); } }
+.pt-badge { display: inline-flex; max-width: 100%; box-sizing: border-box; align-items: center; padding: 2px 8px; border-radius: 99px; vertical-align: middle; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; @include type(12px, 500, 16px); background: var(--badge); color: var(--badge-text); &.warning { background: var(--warning-tint); color: var(--text-warning); } }
 .pt-meter { position: relative; display: block; height: 6px; border-radius: 99px; background: var(--fill); overflow: hidden; > i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--brand); transition: width .5s var(--ease); } &.high > i { background: var(--warning); } &.thin { width: 64px; height: 4px; flex: none; } }
 .pt-usage { display: flex; align-items: center; gap: 12px; }
 // Kumo's switch: squircle corners, 32x16 in tables and 36x18 beside a label.
@@ -23,3 +23,4 @@
 }
 .pt-empty-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 64px 40px; border-radius: 12px; background: var(--base); border: 1px solid var(--fill); box-sizing: border-box; text-align: center; color: var(--text); white-space: normal; > .pt-i { color: var(--inactive); } > div { display: flex; flex-direction: column; align-items: center; gap: 10px; } h2 { margin: 0; @include type(20px, 600, 28px); } p { margin: 0; color: var(--subtle); max-width: 560px; @include type(14px, 400, 21px); text-wrap: pretty; } }
 .pt-banner > div { > div { flex: 1; } .pt-btn { align-self: center; color: inherit; } display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-radius: 8px; background: var(--warning-tint); color: var(--text-warning); .pt-i { margin-top: 2.6px; } p { margin: 0; @include type(14px, 500, 19.25px); } p + p { margin-top: 2px; @include type(13px, 400, 17.875px); } }
+:is(.x-grid-item-over, .x-grid-item-selected) .pt-meter { background: var(--interact); } // the track would be the colour of the row

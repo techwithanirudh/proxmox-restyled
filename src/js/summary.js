@@ -1,5 +1,5 @@
 import { slider } from "./tabs.js";
-import { attempt, block, dot, esc, icon, on, q, strip, whenRendered } from "./dom.js";
+import { attempt, block, dot, esc, icon, on, q, strip, tip, whenRendered } from "./dom.js";
 import { openMenu } from "./menu.js";
 import { say, sentence } from "./strings.js";
 import { badge, meter, none, num, state, strong, usage } from "./cells.js";
@@ -11,9 +11,9 @@ const pair = (used, max) => { const a = size(used), b = size(max), unit = b.spli
 const share = (used, max, digits = 2) => { const p = max > 0 ? (used / max) * 100 : 0; return { value: `${p.toFixed(digits)}%`, percent: p, note: pair(used, max) }; };
 const long = (s) => (s > 0 ? Proxmox.Utils.format_duration_long(s) : "");
 
-const tiles = (items) => `<div class="pt-tiles" style="--n:${items.length}">${items.map((t) => `<section class="pt-tile${t.percent === undefined ? " plain" : ""}"><p>${esc(t.label)}</p><p class="v"><b>${esc(t.value)}</b>${t.note ? `<span title="${esc(t.note)}">${esc(t.note)}</span>` : ""}</p>${t.percent === undefined ? "" : meter(t.percent)}</section>`).join("")}</div>`;
+const tiles = (items) => `<div class="pt-tiles" style="--n:${items.length}">${items.map((t) => `<section class="pt-tile${t.percent === undefined ? " plain" : ""}"><p>${esc(t.label)}</p><p class="v"><b>${esc(t.value)}</b>${t.note ? `<span ${tip(t.note)}>${esc(t.note)}</span>` : ""}</p>${t.percent === undefined ? "" : meter(t.percent)}</section>`).join("")}</div>`;
 const card = (cls, title, action, body) => `<section class="pt-card ${cls}"><header><h3>${esc(title)}</h3>${action ? `<span class="act">${action}</span>` : ""}</header><div class="in">${body}</div></section>`;
-const facts = (title, rows, wide, action) => card(`pt-facts${wide ? " wide" : ""}`, title, action, rows.filter(([, v]) => v !== undefined && v !== "").map(([k, v]) => `<span class="k">${esc(k)}</span><span title="${esc(strip(v))}">${v}</span>`).join(""));
+const facts = (title, rows, wide, action) => card(`pt-facts${wide ? " wide" : ""}`, title, action, rows.filter(([, v]) => v !== undefined && v !== "").map(([k, v]) => `<span class="k">${esc(k)}</span><span ${tip(strip(v))}>${v}</span>`).join(""));
 const small = (act, text) => `<button type="button" class="pt-btn ghost sm flush" data-act="${act}">${esc(text)}</button>`;
 const heading = (text, right = "") => `<div class="pt-heading"><h2>${esc(text)}</h2><div>${right}</div></div>`;
 const bannerHtml = (title, note) => `<div class="pt-banner"><div role="status">${icon("ph:warning-fill", 14)}<div><p>${esc(title)}</p><p>${esc(note)}</p></div></div></div>`;

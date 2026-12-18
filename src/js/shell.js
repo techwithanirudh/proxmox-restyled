@@ -1,5 +1,5 @@
 import { slider } from "./tabs.js";
-import { attempt, block, dot, esc, icon, on, q, strip, whenRendered } from "./dom.js";
+import { attempt, block, dot, esc, icon, on, q, strip, tip, whenRendered } from "./dom.js";
 import { openMenu } from "./menu.js";
 import { say, sentence } from "./strings.js";
 import { label, TABS } from "./sections.js";
@@ -15,7 +15,7 @@ const visible = (c) => !c.hidden && !c.isHidden?.();
 const children = (b) => (b?.menu?.items?.items ?? []).filter((i) => i.text && visible(i));
 
 export const button = (cls, text, { ico, caret, aria } = {}) =>
-  `<button type="button" class="pt-btn ${cls}"${aria ? ` aria-label="${esc(aria)}" title="${esc(aria)}"` : ""}>${ico ? icon(ico, 14) : ""}${esc(text)}${caret ? icon("ph:caret-down", 12, "dim") : ""}</button>`;
+  `<button type="button" class="pt-btn ${cls}"${aria ? ` aria-label="${esc(aria)}" ${tip(aria)}` : ""}>${ico ? icon(ico, 14) : ""}${esc(text)}${caret ? icon("ph:caret-down", 12, "dim") : ""}</button>`;
 
 /* ---------------------------------------------------------------- frame and sidebar */
 
@@ -33,8 +33,8 @@ export function mountShell(ws) {
 
   const head = block("pt-side-head", `<div><img src="${esc(logo)}" alt="Proxmox"><span class="pt-version"></span></div>`, { height: 58 });
   const searchBox = Ext.create("Ext.container.Container", { cls: "pt-side-search", height: 58, layout: "fit", padding: "12 11 10 11" });
-  const viewRow = block("pt-side-view", `<div><button type="button" class="pt-btn ghost sm" data-view></button><button type="button" class="pt-btn ghost sm square" data-gear aria-label="Tree settings" title="Tree settings">${icon("ph:sliders-horizontal", 12)}</button></div>`, { height: 38 });
-  const foot = block("pt-side-foot", `<div><button type="button" class="pt-btn ghost sm pt-account"></button><button type="button" class="pt-btn ghost sm square" data-docs aria-label="Documentation" title="Documentation">${icon("ph:book-open", 12)}</button></div>`, { height: 48 });
+  const viewRow = block("pt-side-view", `<div><button type="button" class="pt-btn ghost sm" data-view></button><button type="button" class="pt-btn ghost sm square" data-gear aria-label="Tree settings" data-qtip="Tree settings">${icon("ph:sliders-horizontal", 12)}</button></div>`, { height: 38 });
+  const foot = block("pt-side-foot", `<div><button type="button" class="pt-btn ghost sm pt-account"></button><button type="button" class="pt-btn ghost sm square" data-docs aria-label="Documentation" data-qtip="Documentation">${icon("ph:book-open", 12)}</button></div>`, { height: 48 });
   selview.up("container").hide();
   west.insert(0, [head, searchBox, viewRow]); west.add(foot); searchBox.add(search); tree.setMargin("0 11 12 11");
   search.setMargin(0); search.maxWidth = undefined; search.setEmptyText(say("Quick search…", search.emptyText));
@@ -169,7 +169,7 @@ export function mountTabs(panel, { tree }) {
     const held = el.querySelector(".pt-start,.pt-power"); if (!power.length && held) { held.disabled = true; el.dataset.key = ""; return; } // starting or stopping: the button waits for the new state
     el.dataset.key = key;
     el.innerHTML = (power.length ? only ? button("pt-start", sentence(stockLabel(power[0])), { ico: "ph:play" }) : button("pt-power", say("Power", gettext("Shutdown")), { ico: "ph:power", caret: true }) : "")
-      + `<button type="button" class="pt-btn square pt-more" aria-label="More actions" title="More actions">${icon("ph:dots-three-bold", 14)}</button>`;
+      + `<button type="button" class="pt-btn square pt-more" aria-label="More actions" data-qtip="More actions">${icon("ph:dots-three-bold", 14)}</button>`;
     const go = (c) => (c.isMenuItem ? runItem(c) : run(c));
     el.querySelector(".pt-start")?.addEventListener("click", () => go(power[0])());
     el.querySelector(".pt-power")?.addEventListener("click", (e) => { const last = kind === "node" ? 1 : 6;
