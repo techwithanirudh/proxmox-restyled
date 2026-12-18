@@ -1,0 +1,40 @@
+---
+title: Contributing
+description: Build the script, test it and send a change.
+---
+
+You need [Bun](https://bun.sh).
+
+```bash
+git clone https://github.com/techwithanirudh/proxmox-restyled
+cd proxmox-restyled
+bun install
+```
+
+## Build
+
+| Command           | What it does                              |
+| ----------------- | ----------------------------------------- |
+| `bun run build`   | Writes `dist/proxmox-restyled.user.js`    |
+| `bun run watch`   | Builds again on every change              |
+| `bun run check`   | Checks lint and formatting with Ultracite |
+| `bun run fix`     | Fixes what it can                         |
+| `bun run website` | Runs this site                            |
+
+To try a build, open the file from `dist` in your browser with the manager installed.
+
+## Test
+
+`tests/crawl` opens every page, menu and dialog on a test server and reports layout faults. It blocks requests that would change something, but point it at a test server anyway.
+
+## Send a change
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org). A Git hook checks them and formats what you commit.
+
+If people will notice the change, run `bun run changeset` and describe it in a sentence. It ends up in the [changelog](/docs/changelog).
+
+## Release
+
+On `main`, a pull request collects those notes with the next version number. Merging it publishes the release: a Git tag, a GitHub release with the script attached, and this site, which userscript managers update from.
+
+To go back to an older version, run `git checkout v0.3.0 -- src`, add a changeset and release as usual. Managers only install higher version numbers.

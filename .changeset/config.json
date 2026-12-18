@@ -4,5 +4,9 @@
   "baseBranch": "main",
   "changelog": "./changelog.mjs",
   "commit": false,
-  "privatePackages": { "tag": false, "version": true }
+  "privatePackages": {
+    "tag": false,
+    "version": true
+  },
+  "ignore": ["website"]
 }

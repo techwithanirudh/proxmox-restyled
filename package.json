@@ -4,16 +4,22 @@
   "private": true,
   "description": "A clean, flat interface for Proxmox VE",
   "license": "MIT",
+  "workspaces": [
+    ".",
+    "website"
+  ],
   "type": "module",
   "scripts": {
     "build": "bun build.ts",
     "watch": "bun build.ts --watch",
     "check": "ultracite check",
     "fix": "ultracite fix",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && bun run --cwd website typecheck",
     "changeset": "changeset",
     "version": "bun version.ts",
     "parity": "python3 tests/parity/parity.py",
+    "website": "bun run --cwd website dev",
+    "website:build": "bun run --cwd website build",
     "prepare": "lefthook install"
   },
   "devDependencies": {

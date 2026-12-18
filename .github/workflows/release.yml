@@ -52,18 +52,38 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.version.outputs.tag }}
-      - name: Build the install page
+
+  # The site goes out with every push. It always serves the last released script, not the one on main.
+  website:
+    needs: [version, publish]
+    if: ${{ !cancelled() && !failure() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run website:build
+      - name: Add the script and the licenses
         run: |
-          mkdir _site
-          cp site/* dist/proxmox-restyled.user.js LICENSE _site/
-          cp node_modules/@fontsource-variable/inter/LICENSE _site/LICENSE-Inter.txt
-          cp node_modules/@phosphor-icons/core/LICENSE _site/LICENSE-Phosphor.txt
+          out=website/dist/public
+          gh release download --pattern proxmox-restyled.user.js --dir "$out"
+          cp LICENSE "$out/"
+          cp node_modules/@fontsource-variable/inter/LICENSE "$out/LICENSE-Inter.txt"
+          cp node_modules/@phosphor-icons/core/LICENSE "$out/LICENSE-Phosphor.txt"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: _site
+          path: website/dist/public
 
   deploy:
-    needs: publish
+    needs: website
+    if: ${{ !cancelled() && needs.website.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       pages: write

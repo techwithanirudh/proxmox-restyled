@@ -1,0 +1,19 @@
+---
+title: How it works
+description: What the script changes, and what it leaves alone.
+---
+
+Proxmox's interface is an [Ext JS](https://www.sencha.com/products/extjs/) app that runs in your browser. The script loads before it and does two things:
+
+- `src/styles` restyles the markup that Ext JS draws, with the colors and sizes of Cloudflare's [Kumo](https://github.com/cloudflare/kumo).
+- `src/js` changes Ext JS classes where CSS is not enough, such as the page layout, table columns and dialog forms.
+
+## What stays the same
+
+The script changes what you see, not what Proxmox does. Forms send the same fields to the same addresses, and your permissions are checked on the server as before.
+
+It loads nothing from the network. The font and the icons are inside the file.
+
+## When Proxmox changes
+
+Each part installs separately. If one fails on a newer Proxmox, the stock control stays in its place and the rest keeps working.

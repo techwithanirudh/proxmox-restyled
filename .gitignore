@@ -1,6 +1,5 @@
 node_modules/
 dist/
-_site/
 .DS_Store
 __pycache__/
 tests/crawl/out/
@@ -8,3 +7,5 @@ tests/crawl/out/
 tests/parity/*
 !tests/parity/boot.js
 !tests/parity/clip.js
+.source/
+pages.gen.ts

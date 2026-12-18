@@ -5,7 +5,10 @@ A clean, flat interface for Proxmox VE, in light and dark.
 > [!NOTE]
 > This is a personal project and not affiliated with Proxmox Server Solutions GmbH. Give the code a quick read before you install it on a server you care about.
 
-![Node summary](site/summary.jpg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="website/public/shots/after-dark.jpg">
+  <img alt="A node's summary page" src="website/public/shots/after-light.jpg">
+</picture>
 
 ## Install
 
@@ -13,11 +16,7 @@ A clean, flat interface for Proxmox VE, in light and dark.
 2. Open **[proxmox-restyled.user.js](https://techwithanirudh.github.io/proxmox-restyled/proxmox-restyled.user.js)** and confirm.
 3. Reload Proxmox.
 
-It runs on any `https://…:8006` address. If yours is on another port or behind a proxy, add the address under the script's settings.
-
-New versions arrive through the extension. Turn off updates for the script if you want to read changes first.
-
-To get the stock interface back, switch the script off and reload. Nothing is installed on the server.
+The [docs](https://techwithanirudh.github.io/proxmox-restyled/docs) cover other ports and domains, updates, removing it and what to do when something looks wrong.
 
 ## What it does
 
@@ -28,36 +27,17 @@ To get the stock interface back, switch the script off and reload. Nothing is in
 
 Tested on Proxmox VE 9.2 and 9.3. Windows narrower than about 1100 px are not designed for.
 
-## How it works
-
-Proxmox's interface is an ExtJS app that runs in the browser. The script loads before it and does two things:
-
-- `src/styles` restyles the markup ExtJS draws.
-- `src/js` overrides the ExtJS classes where CSS is not enough, such as the page layout, table columns and dialog forms.
-
-Each part installs separately. If one fails on a newer Proxmox, the stock control stays in its place. The font and icons are inside the file, so it loads nothing from the network.
-
 ## Develop
 
 You need [Bun](https://bun.sh).
 
 ```sh
 bun install
-bun run build      # writes dist/proxmox-restyled.user.js
-bun run watch
-bun run check      # lint and formatting, with Ultracite
-bun run fix
+bun run build   # writes dist/proxmox-restyled.user.js
+bun run website # runs the site
 ```
 
-Commit messages follow [Conventional Commits](https://www.conventionalcommits.org). A Git hook checks them and formats what you commit.
-
-`tests/crawl/` opens every page, menu and dialog on a test server and reports layout faults. It blocks requests that would change something, but point it at a test server anyway.
-
-### Releases
-
-Run `bun run changeset` with each change people will notice and describe it in a sentence. On `main`, a pull request collects those notes with the next version number. Merging it publishes the release: a Git tag, a GitHub release with the script attached, and the install page that Tampermonkey updates from.
-
-To go back to an older version, run `git checkout v0.2.3 -- src`, add a changeset and release as usual. Tampermonkey only installs higher version numbers.
+[How it works](https://techwithanirudh.github.io/proxmox-restyled/docs/how-it-works) and [Contributing](https://techwithanirudh.github.io/proxmox-restyled/docs/contributing) have the rest.
 
 ## License
 
