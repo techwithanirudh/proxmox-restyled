@@ -1,12 +1,10 @@
 import { LinkButton } from "@cloudflare/kumo/components/button";
-import { LayerCard } from "@cloudflare/kumo/components/layer-card";
 import { Link } from "@cloudflare/kumo/components/link";
 import type { WakuRouteConfig } from "fumapress";
-import type { ReactNode } from "react";
 
 import { asset } from "../components/asset";
 import { Compare } from "../components/compare";
-import { Shot } from "../components/shot";
+import { Features } from "../components/features";
 
 export function getConfig() {
   return {
@@ -18,31 +16,57 @@ export function getConfig() {
   } satisfies WakuRouteConfig;
 }
 
-const Section = ({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) => (
-  <section className="text-kumo-subtle mt-12 max-w-[64ch] text-pretty">
-    <h2 className="text-kumo-default mb-3 text-lg/snug font-semibold">
-      {title}
-    </h2>
-    {children}
-  </section>
-);
+const STEPS = [
+  {
+    name: "Add a script manager",
+    text: (
+      <>
+        Install{" "}
+        <Link variant="current" href="https://www.tampermonkey.net">
+          Tampermonkey
+        </Link>{" "}
+        or{" "}
+        <Link variant="current" href="https://violentmonkey.github.io">
+          Violentmonkey
+        </Link>{" "}
+        in your browser.
+      </>
+    ),
+  },
+  {
+    name: "Install the script",
+    text: "Choose Install script and confirm. New versions install themselves.",
+  },
+  {
+    name: "Reload Proxmox",
+    text: "To go back, switch the script off and reload again.",
+  },
+];
+
+const PROMISES = [
+  {
+    name: "Nothing on the server",
+    text: "The script runs in your browser. It makes no requests of its own.",
+  },
+  {
+    name: "Same requests",
+    text: "Forms send what the stock interface sends, and the server still checks your permissions.",
+  },
+  {
+    name: "Stock as a fallback",
+    text: "If a part fails on a newer Proxmox, you see the stock control in its place.",
+  },
+];
 
 export default function Home() {
   return (
-    <div className="mx-auto w-full max-w-(--fd-layout-width) px-4 pt-18 pb-24 text-base/relaxed">
-      <h1 className="text-[1.75rem]/tight font-semibold tracking-[-0.015em]">
+    <div className="mx-auto w-full max-w-(--fd-layout-width) px-4 pt-18 text-base/relaxed">
+      <h1 className="text-[2rem]/tight font-semibold tracking-[-0.02em]">
         Proxmox Restyled
       </h1>
-      <p className="text-kumo-subtle mt-2 max-w-[64ch] text-lg/relaxed text-pretty">
-        A userscript that restyles the Proxmox VE web interface. This is an
-        unofficial, personal project, so read the code before you install it on
-        a server you care about.
+      <p className="text-kumo-subtle mt-2 max-w-[60ch] text-lg/relaxed text-pretty">
+        A userscript that restyles the Proxmox VE web interface, in light and
+        dark.
       </p>
       <div className="mt-6 mb-10 flex flex-wrap gap-2">
         <LinkButton
@@ -57,46 +81,41 @@ export default function Home() {
         </LinkButton>
       </div>
       <Compare />
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <LayerCard>
-          <Shot name="hardware" alt="Hardware table of a virtual machine" />
-        </LayerCard>
-        <LayerCard>
-          <Shot name="dialog" alt="Dialog that creates a virtual machine" />
-        </LayerCard>
-      </div>
-      <Section title="Install">
-        <ol className="list-decimal space-y-1 pl-5">
-          <li>
-            Add{" "}
-            <Link variant="current" href="https://www.tampermonkey.net">
-              Tampermonkey
-            </Link>{" "}
-            or{" "}
-            <Link variant="current" href="https://violentmonkey.github.io">
-              Violentmonkey
-            </Link>{" "}
-            to your browser.
-          </li>
-          <li>Choose Install script above and confirm.</li>
-          <li>Reload Proxmox.</li>
+      <Features />
+      <section className="mt-24 grid gap-x-8 gap-y-6 sm:grid-cols-3">
+        <h2 className="text-2xl/tight font-semibold tracking-[-0.015em] sm:col-span-3">
+          What stays the same
+        </h2>
+        {PROMISES.map(({ name, text }) => (
+          <div key={name} className="border-kumo-hairline border-t pt-4">
+            <h3 className="font-semibold">{name}</h3>
+            <p className="text-kumo-subtle mt-1 text-pretty">{text}</p>
+          </div>
+        ))}
+      </section>
+      <section className="mt-24">
+        <h2 className="text-2xl/tight font-semibold tracking-[-0.015em]">
+          Install
+        </h2>
+        <ol className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-3">
+          {STEPS.map(({ name, text }, index) => (
+            <li key={name} className="border-kumo-hairline border-t pt-4">
+              <h3 className="font-semibold">
+                <span className="text-kumo-subtle mr-2 tabular-nums">
+                  {index + 1}
+                </span>
+                {name}
+              </h3>
+              <p className="text-kumo-subtle mt-1 text-pretty">{text}</p>
+            </li>
+          ))}
         </ol>
-      </Section>
-      <Section title="What stays the same">
-        <p>
-          Forms send what the stock interface sends, and the server still checks
-          your permissions. If a part fails on a newer Proxmox, you see the
-          stock control in its place.
-        </p>
-      </Section>
-      <Section title="Remove">
-        <p>
-          Switch the script off and reload. It installs nothing on the server.
-        </p>
-      </Section>
-      <Section title="Not official">
-        <p>Not affiliated with Proxmox Server Solutions GmbH.</p>
-      </Section>
+      </section>
+      <footer className="border-kumo-hairline text-kumo-subtle mt-24 border-t py-8 text-sm text-pretty">
+        An unofficial, personal project, not affiliated with Proxmox Server
+        Solutions GmbH. Read the code before you install it on a server you care
+        about.
+      </footer>
     </div>
   );
 }
