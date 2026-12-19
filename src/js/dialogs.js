@@ -1222,7 +1222,7 @@ export function installDialogs() {
         }
       });
       const adv = !!w.down("#advancedcb");
-      w.formPanel.bodyPadding = `2 18 ${adv ? 31 : w instanceof Proxmox.window.NotesEdit ? 18 : 0} 18`;
+      w.formPanel.bodyPadding = `2 18 ${adv ? 31 : w.down("[height=100%]") ? 18 : 0} 18`;
       w.formPanel.query("inputpanel").forEach((p) => {
         p.bodyPadding = 0;
       });
@@ -1395,6 +1395,14 @@ export function installDialogs() {
       );
     });
   }
+  // Stock centers it on the table it covers, and an empty table of ours is short.
+  PVE.ceph.Install.prototype.center = function () {
+    const page = Ext.getCmp("content").items.getAt(0)?.body;
+    if (page && this.el) {
+      this.alignTo(page, "c-c");
+    }
+    return this;
+  };
   patch(PVE.CephSetFlags, undefined, (w) => {
     const [, name, about] = w.down("#flaggrid").getColumns();
     name.setWidth(140);
