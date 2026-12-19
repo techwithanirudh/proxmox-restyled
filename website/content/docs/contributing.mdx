@@ -37,4 +37,4 @@ If people will notice the change, run `bun run changeset` and describe it in one
 
 A workflow on `main` opens a pull request with those sentences and the next version number. When you merge it, the workflow creates the Git tag and a GitHub release with the script attached. Vercel then builds this site with the new script, and **Update Proxmox Restyled** finds it here.
 
-To go back to an older version, run `git checkout v0.3.0 -- src`, add a changeset and release as usual. Managers only install higher version numbers. Versions before 0.7.0 have no **Update Proxmox Restyled** window, so people who install such a version have to come back to this site for the next one.
+To go back to an older version, run `git checkout v0.3.0 -- src`, add a changeset and release as usual. Managers only install higher version numbers. If that code is from before 0.7.0, the release has no **Update Proxmox Restyled** window, so people who install it have to come back to this site for the next one.
