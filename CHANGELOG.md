@@ -1,5 +1,12 @@
 # proxmox-restyled
 
+## v0.6.1
+
+### Improved and fixed
+
+- Confirmations that erase data, such as removing a backup or an unused disk, now ask the question in the title and put the warning in its own line below.
+- The Managers and Metadata servers tables on the Ceph pages say why they did not load instead of showing placeholder rows.
+
 ## v0.6.0
 
 ### New
