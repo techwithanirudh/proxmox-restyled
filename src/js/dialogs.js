@@ -130,7 +130,10 @@ const questionHtml = (html) => {
         : `${name} - ${verb}${to ? ` ${to}` : ""}`,
     };
   }
-  const plain = html.match(
+  const [, asked, loss = ""] = html.match(
+      /^(.+?)(?:[.?]?(?:<br>|\s)(This will permanently .+|The saved VM state .+))?$/s
+    ),
+    plain = asked.match(
       /^(?:(?:Are you sure you want|Do you want) to )?([^<?]+)\??$/
     ),
     line = plain && plain[1][0].toUpperCase() + plain[1].slice(1),
@@ -139,12 +142,12 @@ const questionHtml = (html) => {
     line &&
     !/\. /.test(line) &&
     strip(line).length <= 110 &&
-    (verb || html.endsWith("?"))
+    (verb || asked.endsWith("?"))
   ) {
     return {
       title: `${verb ? line.replace(verb, sentence(verb)) : line}?`,
       verb,
-      rest: "",
+      rest: loss,
     };
   }
   const late = html.match(new RegExp(`want to (${ASK})\\b`, "i"))?.[1];
