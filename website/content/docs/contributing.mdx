@@ -6,8 +6,8 @@ description: Build the script, test it and send a change.
 You need [Bun](https://bun.sh), and [Node.js](https://nodejs.org) 24 or newer for the website.
 
 ```bash
-git clone https://github.com/techwithanirudh/proxmox-restyled
-cd proxmox-restyled
+git clone https://github.com/techwithanirudh/proxmox-tweaks
+cd proxmox-tweaks
 bun install
 ```
 
@@ -15,7 +15,7 @@ bun install
 
 | Command           | What it does                              |
 | ----------------- | ----------------------------------------- |
-| `bun run build`   | Writes `dist/proxmox-restyled.user.js`    |
+| `bun run build`   | Writes `dist/proxmox-tweaks.user.js`      |
 | `bun run watch`   | Builds again on every change              |
 | `bun run check`   | Checks lint and formatting with Ultracite |
 | `bun run fix`     | Fixes what it can                         |
@@ -35,6 +35,6 @@ If people will notice the change, run `bun run changeset` and describe it in one
 
 ## Release
 
-A workflow on `main` opens a pull request with those sentences and the next version number. When you merge it, the workflow creates the Git tag and a GitHub release with the script attached. Vercel then builds this site with the new script, and **Update Proxmox Restyled** finds it here.
+A workflow on `main` opens a pull request with those sentences and the next version number. When you merge it, the workflow creates the Git tag and a GitHub release with the script attached. Vercel then builds this site with the new script, and **Update Proxmox Tweaks** finds it here.
 
-To go back to an older version, run `git checkout v0.3.0 -- src`, add a changeset and release as usual. Managers only install higher version numbers. If that code is from before 0.7.0, the release has no **Update Proxmox Restyled** window, so people who install it have to come back to this site for the next one.
+To go back to an older version, run `git checkout v0.3.0 -- src`, add a changeset and release as usual. Managers only install higher version numbers. If that code is from before 0.7.0, the release has no **Update Proxmox Tweaks** window, so people who install it have to come back to this site for the next one.

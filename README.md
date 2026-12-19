@@ -1,4 +1,4 @@
-# Proxmox Restyled
+# Proxmox Tweaks
 
 A userscript that restyles the Proxmox VE web interface.
 
@@ -13,10 +13,10 @@ A userscript that restyles the Proxmox VE web interface.
 ## Install
 
 1. Install [Tampermonkey](https://www.tampermonkey.net) or [Violentmonkey](https://violentmonkey.github.io).
-2. Open [proxmox-restyled.user.js](https://proxmox-restyled.vercel.app/proxmox-restyled.user.js) and confirm.
+2. Open [proxmox-tweaks.user.js](https://proxmox-tweaks.vercel.app/proxmox-tweaks.user.js) and confirm.
 3. Reload Proxmox.
 
-The [docs](https://proxmox-restyled.vercel.app/docs) explain how to use another port or domain, how to update or remove the script, and what to check when something looks wrong.
+The [docs](https://proxmox-tweaks.vercel.app/docs) explain how to use another port or domain, how to update or remove the script, and what to check when something looks wrong.
 
 ## What it changes
 
@@ -34,11 +34,11 @@ You need [Bun](https://bun.sh).
 
 ```sh
 bun install
-bun run build   # writes dist/proxmox-restyled.user.js
+bun run build   # writes dist/proxmox-tweaks.user.js
 bun run website # runs the site
 ```
 
-[How it works](https://proxmox-restyled.vercel.app/docs/how-it-works) explains the code, and [Contributing](https://proxmox-restyled.vercel.app/docs/contributing) explains tests and releases.
+[How it works](https://proxmox-tweaks.vercel.app/docs/how-it-works) explains the code, and [Contributing](https://proxmox-tweaks.vercel.app/docs/contributing) explains tests and releases.
 
 ## License
 

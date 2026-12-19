@@ -9,7 +9,7 @@ export function getConfig() {
   return {
     data: {
       description: "A userscript that restyles the Proxmox VE web interface.",
-      title: "Proxmox Restyled",
+      title: "Proxmox Tweaks",
     },
   } satisfies WakuRouteConfig;
 }
@@ -51,13 +51,13 @@ export default function Home() {
   return (
     <div className="mx-auto w-full max-w-(--fd-layout-width) px-4 pt-18 text-base/relaxed">
       <h1 className="text-[2rem]/tight font-semibold tracking-[-0.02em]">
-        Proxmox Restyled
+        Proxmox Tweaks
       </h1>
       <p className="text-fd-muted-foreground mt-2 max-w-[60ch] text-lg/relaxed text-pretty">
         A userscript that restyles the Proxmox VE web interface.
       </p>
       <div className="mt-6 mb-10 flex flex-wrap gap-2">
-        <LinkButton variant="primary" href={asset("proxmox-restyled.user.js")}>
+        <LinkButton variant="primary" href={asset("proxmox-tweaks.user.js")}>
           Install script
         </LinkButton>
         <LinkButton variant="secondary" href={asset("docs")}>

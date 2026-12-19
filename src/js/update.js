@@ -22,7 +22,7 @@ const save = (version) => {
   try {
     localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), version }));
   } catch (error) {
-    console.debug("[Proxmox Restyled] update", error); // full storage must not stop an install
+    console.debug("[Proxmox Tweaks] update", error); // full storage must not stop an install
   }
 };
 let draw = () => {};
@@ -80,7 +80,7 @@ export async function lookForUpdate() {
   try {
     await newest();
   } catch (error) {
-    console.debug("[Proxmox Restyled] update", error);
+    console.debug("[Proxmox Tweaks] update", error);
   }
 }
 
@@ -101,7 +101,7 @@ export function openUpdate() {
       hidden: true,
     });
   const win = Ext.create("Ext.window.Window", {
-    title: "Update Proxmox Restyled",
+    title: "Update Proxmox Tweaks",
     modal: true,
     width: 460,
     items: [text],
@@ -154,7 +154,7 @@ export function openUpdate() {
         );
       }
     } catch (error) {
-      console.warn("[Proxmox Restyled] update", error);
+      console.warn("[Proxmox Tweaks] update", error);
       show(
         `<p>Could not reach ${new URL(release.site).host}. Check that this browser has internet access.</p>`,
         "close",

@@ -19,7 +19,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run check
       - run: bun run typecheck
-      - run: bun run build && node --check dist/proxmox-restyled.user.js
+      - run: bun run build && node --check dist/proxmox-tweaks.user.js
       - run: bun run website:build
       - name: Commit messages
         if: github.event_name == 'pull_request'

@@ -9,7 +9,7 @@ export function Compare() {
   return (
     <figure>
       <div className="border-line has-focus-visible:ring-brand relative overflow-hidden rounded-lg border shadow-xs select-none has-focus-visible:ring-2">
-        <Shot name="after" alt="The same page with Proxmox Restyled" />
+        <Shot name="after" alt="The same page with Proxmox Tweaks" />
         <div
           className="absolute inset-0"
           style={{ clipPath: `inset(0 ${100 - at}% 0 0)` }}
