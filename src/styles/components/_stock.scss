@@ -53,6 +53,10 @@
       color: var(--link, var(--brand));
     }
   }
+  .pt-code > .x-panel-bodyWrap > .x-panel-body {
+    font: 13px / 20px $mono;
+    tab-size: 2;
+  }
   .pt-text-page > .x-panel-bodyWrap > .x-panel-body {
     height: auto !important;
     max-height: calc(100% - 72px);
@@ -78,16 +82,15 @@
     opacity: 1;
     > .x-mask {
       background: var(--canvas);
-      &::after {
-        content: "Select a VNet to see its rules.";
-        position: absolute;
-        top: 96px;
-        width: 100%;
-        text-align: center;
-        color: var(--subtle);
-        @include type(14px, 400, 21px);
-      }
     }
+  }
+  .pt-part-tabs > .pt-empty-card {
+    position: absolute;
+    z-index: 200;
+    inset: 72px 0 auto;
+  }
+  .pt-part-tabs:not(.x-item-disabled) > .pt-empty-card {
+    display: none;
   }
   .pt-part-text.x-panel,
   .pt-part-text > .x-panel-bodyWrap {

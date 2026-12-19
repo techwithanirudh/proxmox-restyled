@@ -10,10 +10,12 @@ import {
   whenRendered,
 } from "./dom.js";
 import { labelFields } from "./fields.js";
+import { card } from "./grids.js";
 import { dressHistory } from "./history.js";
 import { mountLog } from "./log.js";
 import { openMenu } from "./menu.js";
 import { title } from "./sections.js";
+import { clearSkeleton, textSkeleton } from "./skeleton.js";
 import { english, say, sentence, renamed } from "./strings.js";
 import { mountSummary } from "./summary.js";
 
@@ -517,6 +519,7 @@ const EXTRA = {
   },
 };
 
+const waitText = [320, 240, 280].map((w) => `<p>${bone(w)}</p>`).join("");
 const STACKED =
   /^(pveClusterAdministration|pveHAStatus|pveHARulesView|pveSDNStatus|pveSDNOptions|pveACMEClusterView|pmxNotificationConfigView|pveCertificatesView|pveNodeCephMonMgr|pveNodeCephFSPanel|pveNodeCephConfigCrush|pveDcSAN)$/;
 const SIDE =
@@ -558,7 +561,7 @@ function dressParts(page, type, name) {
     page.setScrollable("y");
     page.on("afterlayout", () => {
       const { padding } = page.layout,
-        body = page.body.dom,
+        body = (page.body ?? page.el).dom,
         right = 24 - (body.offsetWidth - body.clientWidth);
       if (padding.right !== right) {
         padding.right = right;
@@ -569,7 +572,11 @@ function dressParts(page, type, name) {
   }
   for (const c of page.items.items.slice()) {
     if (c.isXType("splitter")) {
-      c.hide();
+      if (stacked) {
+        page.remove(c);
+      } else {
+        c.hide();
+      }
       continue;
     }
     if (!c.isPanel) {
@@ -594,6 +601,16 @@ function dressParts(page, type, name) {
     }
     if (c.isXType("tabpanel")) {
       c.addCls("pt-part-tabs");
+      c.on("afterrender", () =>
+        c.el.insertHtml(
+          "beforeEnd",
+          card([
+            "ph:shield",
+            say("No VNet selected", "VNet"),
+            say("Select a VNet to see its rules.", ""),
+          ])
+        )
+      );
       c.padding = "24 0 0 0";
       c.items.each(
         (t) =>
@@ -612,6 +629,10 @@ function dressParts(page, type, name) {
     if (!c.isXType("tablepanel")) {
       c.addCls("pt-part-text");
       c.bodyPadding = "16 20";
+      if (!c.items.getCount()) {
+        c.addCls("pt-code");
+        c.html = waitText;
+      }
     }
     attempt("part bar", () => pageBar(c, label || name));
   }
@@ -678,6 +699,10 @@ export function dressPage(panel, page) {
       command.emptyText = say("Type a command, such as info status", "");
     }
   }
+  if (page.xtype === "proxmoxNodeHostsView") {
+    page.on("afterrender", () => textSkeleton(page.body.dom));
+    page.store.on("load", () => clearSkeleton(page.body.dom));
+  }
   if (page.xtype === "pvePoolSummary") {
     page.setScrollable(false);
     page.setBodyStyle({ padding: 0, overflow: "visible" });
@@ -692,7 +717,7 @@ export function dressPage(panel, page) {
   if (page.xtype === "pmxNotesView" || page.xtype === "pveDcSupport") {
     page.addCls("pt-text-page");
     page.bodyPadding = "16 20";
-    page.html = [320, 240, 280].map((w) => `<p>${bone(w)}</p>`).join("");
+    page.html = waitText;
     const set = page.setNotes;
     if (set) {
       page.setNotes = (v) =>

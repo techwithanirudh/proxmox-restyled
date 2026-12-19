@@ -196,7 +196,7 @@ const planFor = (grid) =>
     ? PLANS.proxmoxNodeNetworkView
     : null);
 
-const card = ([ico, head, note], cls = "") =>
+export const card = ([ico, head, note], cls = "") =>
   `<div class="pt-empty-card ${cls}">${icon(ico, 40)}<div><h2>${esc(head)}</h2>${note ? `<p>${esc(note)}</p>` : ""}</div></div>`;
 
 const textWidth = (e) => {

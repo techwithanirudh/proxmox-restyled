@@ -73,6 +73,9 @@ export function tableSkeleton(grid) {
   return head.bottom - box.top + count * height;
 }
 
+export const textSkeleton = (box) =>
+  place(box, rows([{ at: 20, room: 240 }], 3, 24), "top:16px;left:0;right:0");
+
 export const logSkeleton = (box) =>
   place(
     box,

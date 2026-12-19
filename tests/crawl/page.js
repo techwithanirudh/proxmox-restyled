@@ -47,13 +47,7 @@
     }
     if (C.net.fail && method === "GET")
       Object.assign(o2, { url: "/api2/extjs/failed-by-test" });
-    if (!C.net.delay) return req.call(this, o2);
-    busy++;
-    setTimeout(() => {
-      busy--;
-      req.call(this, o2);
-    }, C.net.delay);
-    return { abort() {} };
+    return req.call(this, o2);
   };
   const xo = XMLHttpRequest.prototype.open;
   XMLHttpRequest.prototype.open = function (method, url, ...r) {
@@ -72,7 +66,8 @@
   XMLHttpRequest.prototype.send = function () {
     busy++;
     this.addEventListener("loadend", () => busy--);
-    return open.apply(this, arguments);
+    if (!C.net.delay) return open.apply(this, arguments);
+    setTimeout(() => open.apply(this, arguments), C.net.delay);
   };
   C.classes = new Set();
   const cp = Ext.Component.prototype,

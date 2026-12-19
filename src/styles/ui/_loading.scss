@@ -168,7 +168,9 @@
     align-items: center;
     min-height: 24px;
   }
-  .pt-text-page:has(.pt-bone) > .x-mask.pt-load {
+  :is(.pt-text-page, .pt-part-text):has(.pt-bone) > .x-mask.pt-load,
+  .pt-page:has(> .x-panel-bodyWrap > .x-panel-body > .pt-skeleton)
+    .x-mask.pt-load {
     visibility: hidden;
   }
   .pt-skeleton {
