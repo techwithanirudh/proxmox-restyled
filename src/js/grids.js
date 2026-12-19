@@ -573,7 +573,11 @@ function keyValue(grid) {
 const FIRST = /proxmox|pve/i;
 function groupCards(grid, plan) {
   const cols = plan.filter(([, , , , extra]) => !extra?.hidden),
-    tracks = cols.map(([, , w]) => (w ? `${w}px` : "minmax(0, 1fr)")).join(" ");
+    tracks = cols
+      .map(([, , w, , { flex = 1, minWidth = 100 } = {}]) =>
+        w ? `${w}px` : `minmax(${minWidth}px, ${flex}fr)`
+      )
+      .join(" ");
   const tpl = `<div class="pt-group"><i></i><b>{name:htmlEncode}</b><div class="cols" style="grid-template-columns:${tracks}">${cols.map(([h, key]) => `<span data-key="${key}">${esc(h)}</span>`).join("")}</div></div>`;
   grid.features = Ext.Array.from(grid.features).map((f) => {
     if (!(f.ftype === "grouping" || f instanceof Ext.grid.feature.Grouping)) {
