@@ -155,6 +155,22 @@
       box-shadow: none;
     }
   }
+  .pt-bone {
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: middle;
+    @include skeleton;
+  }
+  [aria-busy="true"] {
+    animation: pt-wait 0.2s ease 0.2s backwards;
+  }
+  .pt-tile .v:has(.pt-bone) {
+    align-items: center;
+    min-height: 24px;
+  }
+  .pt-text-page:has(.pt-bone) > .x-mask.pt-load {
+    visibility: hidden;
+  }
   .pt-skeleton {
     position: absolute;
     overflow: hidden;

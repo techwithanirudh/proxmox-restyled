@@ -1,4 +1,20 @@
-import { badge, meter, num, state, usage } from "./cells.js";
+import {
+  bannerHtml,
+  card,
+  facts,
+  heading,
+  long,
+  share,
+  size,
+  small,
+  table,
+  tiles,
+  waitFacts,
+  waitTable,
+  waitTiles,
+} from "./blocks.js";
+import { badge, num, state, usage } from "./cells.js";
+import { cephPage } from "./ceph.js";
 import { chartCard } from "./chart.js";
 import {
   attempt,
@@ -8,49 +24,11 @@ import {
   on,
   q,
   strip,
-  tip,
   whenRendered,
 } from "./dom.js";
 import { openMenu } from "./menu.js";
 import { say, sentence } from "./strings.js";
 import { slider } from "./tabs.js";
-
-const size = (b) => (b > 0 ? Proxmox.Utils.render_size(b) : "0");
-const pair = (used, max) => {
-  const a = size(used),
-    b = size(max),
-    unit = b.split(" ")[1];
-  return `${a.endsWith(` ${unit}`) ? a.slice(0, -unit.length - 1) : a} of ${b}`;
-};
-const share = (used, max, digits = 2) => {
-  const p = max > 0 ? (used / max) * 100 : 0;
-  return { value: `${p.toFixed(digits)}%`, percent: p, note: pair(used, max) };
-};
-const long = (s) => (s > 0 ? Proxmox.Utils.format_duration_long(s) : "");
-
-const tiles = (items) =>
-  `<div class="pt-tiles" style="--n:${items.length}">${items.map((t) => `<section class="pt-tile${t.percent === undefined ? " plain" : ""}"><p>${esc(t.label)}</p><p class="v"><b>${esc(t.value)}</b>${t.note ? `<span ${tip(t.note)}>${esc(t.note)}</span>` : ""}</p>${t.percent === undefined ? "" : meter(t.percent)}</section>`).join("")}</div>`;
-const card = (cls, title, action, body) =>
-  `<section class="pt-card ${cls}"><header><h3>${esc(title)}</h3>${action ? `<span class="act">${action}</span>` : ""}</header><div class="in">${body}</div></section>`;
-const facts = (title, rows, wide, action) =>
-  card(
-    `pt-facts${wide ? " wide" : ""}`,
-    title,
-    action,
-    rows
-      .filter(([, v]) => v !== undefined && v !== "")
-      .map(
-        ([k, v]) =>
-          `<span class="k">${esc(k)}</span><span ${tip(strip(v))}>${v}</span>`
-      )
-      .join("")
-  );
-const small = (act, text) =>
-  `<button type="button" class="pt-btn ghost sm flush" data-act="${act}">${esc(text)}</button>`;
-const heading = (text, right = "") =>
-  `<div class="pt-heading"><h2>${esc(text)}</h2><div>${right}</div></div>`;
-const bannerHtml = (title, note) =>
-  `<div class="pt-banner"><div role="status">${icon("ph:warning-fill", 14)}<div><p>${esc(title)}</p><p>${esc(note)}</p></div></div></div>`;
 
 function patch(el, html) {
   if (el.ptHtml === html) {
@@ -153,6 +131,12 @@ function rangeBar(title) {
   return el;
 }
 
+const section = (html) => {
+  const el = document.createElement("div");
+  el.className = "pt-section";
+  patch(el, html);
+  return el;
+};
 const value = (store) => (key) => store.getById(key)?.data.value;
 
 function nodePage(page) {
@@ -164,6 +148,16 @@ function nodePage(page) {
     stores: [store],
     ready: () => v("memory"),
     timer: 2000,
+    wait: [
+      () =>
+        waitTiles([
+          "CPU",
+          say("Memory", gettext("Memory")),
+          "Swap",
+          say("Root disk", gettext("Disk")),
+        ]),
+      () => waitFacts(say("Node details", gettext("Status")), 8, true),
+    ],
     parts: [
       () => {
         const m = v("memory"),
@@ -262,12 +256,13 @@ const repositoryNote = (repo) => {
 function guestPage(page, type) {
   const store = page.statusStore,
     v = value(store),
-    template = !!page.pveSelNode.data.template,
+    { data } = page.pveSelNode,
+    template = !!data.template,
     vm = type === "qemu",
     panel = () => page.up("pvePanelConfig") ?? page.ownerCt;
   const ipView = page.down(vm ? "pveIPViewQEMU" : "pveIPViewLXC"),
     notes = page.down("#notesview"),
-    { node } = page.pveSelNode.data;
+    { node } = data;
   let note = notes?.html ?? "";
   if (notes) {
     const stock = notes.update;
@@ -277,7 +272,8 @@ function guestPage(page, type) {
       page.ptDraw?.();
     };
   }
-  const running = () => v("status") === "running",
+  const running = () =>
+      v("status") ? v("status") === "running" : Boolean(data.running),
     ips = () => {
       const all = strip(
           String(ipView?.down("#ipBox")?.el?.dom.innerHTML ?? "").replaceAll(
@@ -299,10 +295,26 @@ function guestPage(page, type) {
         page.down("#unprivileged")?.data?.text ??
         ""
     );
+  const idle = () =>
+    `<div class="pt-empty-card">${icon(template ? "ph:stack" : "ph:power", 40)}<div><h2>${esc(v("name") ?? data.name)} ${template ? "is a template" : "is stopped"}</h2><p>${template ? "Clone it to create a new guest." : "Start it to see usage and open the console."}</p></div>${template ? "" : `<button type="button" class="pt-btn lg" data-act="start">${icon("ph:play", 14)}${esc(gettext("Start"))}</button>`}</div>`;
   return {
     stores: [store],
     ready: () => v("status"),
     timer: 3000,
+    wait: [
+      () =>
+        running()
+          ? waitTiles([
+              "CPU",
+              say("Memory", gettext("Memory")),
+              vm
+                ? say("Host memory", gettext("Host memory usage"))
+                : say("Boot disk", gettext("Bootdisk size")),
+            ])
+          : idle(),
+      () =>
+        `<div class="pt-split">${waitFacts(vm ? say("VM details", "VM") : say("Container details", "CT"), vm && running() ? 4 : running() ? 6 : 5)}${card("pt-notes", say("Notes", gettext("Notes")), "", "")}</div>`,
+    ],
     parts: [
       () =>
         running()
@@ -342,7 +354,7 @@ function guestPage(page, type) {
                     },
                   ]),
             ])
-          : `<div class="pt-empty-card">${icon(template ? "ph:stack" : "ph:power", 40)}<div><h2>${esc(v("name"))} ${template ? "is a template" : "is stopped"}</h2><p>${template ? "Clone it to create a new guest." : "Start it to see usage and open the console."}</p></div>${template ? "" : `<button type="button" class="pt-btn lg" data-act="start">${icon("ph:play", 14)}${esc(gettext("Start"))}</button>`}</div>`,
+          : idle(),
       () => {
         const ha = v("ha"),
           noHa = say("None", gettext("none")),
@@ -400,6 +412,16 @@ function guestPage(page, type) {
 const hostMemory = (node) =>
   PVE.data.ResourceStore.getById(`node/${node}`)?.data.maxmem;
 
+const NODE_COLS = [
+  ["Name"],
+  ["ID", 90],
+  ["Support", 150],
+  ["Server address", 190],
+  ["CPU usage", 170],
+  ["Memory usage", 170],
+  ["Uptime", 170],
+];
+
 function dcPage(page) {
   const nodes = page.down("#nodeview").getStore(),
     cluster = nodes.rstore,
@@ -422,6 +444,13 @@ function dcPage(page) {
   return {
     stores: [all, cluster],
     ready: () => of("node").length && cluster.getCount(),
+    wait: [
+      () =>
+        waitTiles(["Health", "Nodes", "Virtual machines", "Containers"], []),
+      () => heading("Resources"),
+      () => waitTiles(["CPU", "Memory", "Storage"]),
+      () => waitTable("Nodes", NODE_COLS),
+    ],
     parts: [
       () => {
         const c = cluster.getRange().map((r) => r.data),
@@ -507,40 +536,40 @@ function dcPage(page) {
         ]);
       },
       () => {
-        const cols = [
-            ["Name"],
-            ["ID", 90],
-            ["Support", 150],
-            ["Server address", 190],
-            ["CPU usage", 170],
-            ["Memory usage", 170],
-            ["Uptime", 170],
-          ],
-          info = new Map(
-            cluster
-              .getRange()
-              .filter((r) => r.data.type === "node")
-              .map((r) => [r.data.name, r.data])
-          );
+        const info = new Map(
+          cluster
+            .getRange()
+            .filter((r) => r.data.type === "node")
+            .map((r) => [r.data.name, r.data])
+        );
         const level = {
           c: "Community",
           b: "Basic",
           s: "Standard",
           p: "Premium",
         };
-        return card(
-          "pt-grid-card",
+        return table(
           "Nodes",
-          "",
-          `<table><colgroup>${cols.map(([, w]) => `<col${w ? ` style="width:${w}px"` : ""}>`).join("")}</colgroup><thead><tr>${cols.map(([n]) => `<th>${n}</th>`).join("")}</tr></thead><tbody>${of(
-            "node"
-          )
-            .map((d) => {
-              const i = info.get(d.node) ?? {},
-                up = i.online ?? d.status === "online";
-              return `<tr data-act="open" data-id="${esc(d.id)}">${[state(up ? "on" : "error", d.node).replace('<span class="">', '<span class="pt-strong">'), num(i.nodeid || ""), badge("secondary", level[i.level] ?? "No subscription"), num(i.ip), usage(d.cpu), usage(d.maxmem ? d.mem / d.maxmem : Number.NaN), num(long(d.uptime))].map((c) => `<td>${c}</td>`).join("")}</tr>`;
-            })
-            .join("")}</tbody></table>`
+          NODE_COLS,
+          of("node").map((d) => {
+            const i = info.get(d.node) ?? {},
+              up = i.online ?? d.status === "online";
+            return {
+              attrs: ` data-act="open" data-id="${esc(d.id)}"`,
+              cells: [
+                state(up ? "on" : "error", d.node).replace(
+                  '<span class="">',
+                  '<span class="pt-strong">'
+                ),
+                num(i.nodeid || ""),
+                badge("secondary", level[i.level] ?? "No subscription"),
+                num(i.ip),
+                usage(d.cpu),
+                usage(d.maxmem ? d.mem / d.maxmem : Number.NaN),
+                num(long(d.uptime)),
+              ],
+            };
+          })
         );
       },
     ],
@@ -555,6 +584,17 @@ function storagePage(page) {
   return {
     stores: [store],
     ready: () => v("total") !== undefined,
+    wait: [
+      () =>
+        waitTiles(
+          [
+            say("Usage", gettext("Usage")),
+            say("Type", gettext("Type")),
+            say("Content", gettext("Content")),
+          ],
+          [say("Usage", gettext("Usage"))]
+        ),
+    ],
     parts: [
       () => {
         const kinds = strip(PVE.Utils.format_content_types(v("content")))
@@ -629,6 +669,7 @@ export function mountSummary(page, type) {
     pveGuestSummary: guestPage,
     pveDcSummary: dcPage,
     pveStorageSummary: storagePage,
+    pveNodeCephStatus: cephPage,
   }[page.xtype](page, type);
   page.addCls("pt-summary-page");
   page.setBodyStyle("padding", 0);
@@ -648,15 +689,17 @@ export function mountSummary(page, type) {
   columns(page);
   whenRendered(root, () => {
     const box = root.el.dom.firstElementChild,
-      parts = spec.parts.map((draw) => {
-        const el = document.createElement("div");
-        el.className = "pt-section";
+      parts = spec.parts.map((draw, i) => {
+        const el = section(spec.wait[i]?.() ?? "");
         box.append(el);
         return { el, draw };
       });
+    box.setAttribute("aria-busy", "true");
     const cards = [];
     if (spec.charts.length) {
-      const bar = rangeBar(say("Usage", gettext("Usage"))),
+      const bar = spec.bar
+          ? section(spec.bar)
+          : rangeBar(say("Usage", gettext("Usage"))),
         grid = document.createElement("div");
       grid.className = `pt-charts${spec.charts.length === 1 ? " one" : ""}`;
       box.append(bar, grid);
@@ -672,6 +715,16 @@ export function mountSummary(page, type) {
       }
       page.ptCharts = [bar, grid];
     }
+    const showCharts = () =>
+      page.ptCharts?.forEach((el) => {
+        const hide = spec.chartsOn && !spec.chartsOn();
+        if (el.hidden !== !!hide) {
+          el.hidden = !!hide;
+          if (!hide) {
+            cards.forEach((c) => c.draw());
+          }
+        }
+      });
     const draw = () =>
       attempt("summary", () => {
         if (page.destroyed || !spec.ready()) {
@@ -680,16 +733,8 @@ export function mountSummary(page, type) {
         for (const p of parts) {
           patch(p.el, p.draw());
         }
-        page.ptCharts?.forEach((el) => {
-          const hide = spec.chartsOn && !spec.chartsOn();
-          if (el.hidden !== !!hide) {
-            el.hidden = !!hide;
-            if (!hide) {
-              cards.forEach((c) => c.draw());
-            }
-          }
-        });
-        box.classList.add("ready");
+        showCharts();
+        box.removeAttribute("aria-busy");
         const h = box.offsetHeight;
         if (h !== root.ptH) {
           root.ptH = h;
@@ -714,6 +759,7 @@ export function mountSummary(page, type) {
       }
     });
     page.on("destroy", () => cards.forEach((c) => c.stop()));
+    showCharts();
     draw();
     cards.forEach((c) => c.draw());
   });

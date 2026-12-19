@@ -165,12 +165,13 @@ export function mountLog(page, name, plain) {
             );
           page.ptNote?.();
         };
+      const content = ctl.lookup("content"),
+        { update } = content;
       if (plain) {
+        plainStates(page, ctl, content);
         return mark();
       }
-      const content = ctl.lookup("content"),
-        { update } = content,
-        note = states(page, ctl, vm, body);
+      const note = states(page, ctl, vm, body);
       content.update = function (html) {
         update.call(
           this,
@@ -184,6 +185,33 @@ export function mountLog(page, name, plain) {
       mark();
     })
   );
+}
+
+const LATE = "Proxmox didn’t answer in time. Trying again…";
+
+function plainStates(page, ctl, content) {
+  let filled = false;
+  const { update } = content,
+    box = page.body.dom,
+    show = (note) => {
+      box.dataset.note = note;
+      clearSkeleton(box);
+    };
+  content.update = function (html) {
+    const none = html === "no content" || (!html && ctl.running);
+    update.call(this, none ? "" : html);
+    filled = Boolean(html) && !none;
+    show(none ? say("Nothing logged", gettext("No Data available")) : "");
+    if (!(html || none)) {
+      logSkeleton(box);
+    }
+  };
+  page.mon(Ext.Ajax, "requestexception", (c, r, o) => {
+    if (String(o.url).endsWith(page.url) && !filled) {
+      show(say(LATE, gettext("Connection error")));
+    }
+  });
+  logSkeleton(box);
 }
 
 function states(page, ctl, vm, body) {
@@ -200,10 +228,7 @@ function states(page, ctl, vm, body) {
         ? say("No lines match", gettext("No matches found"))
         : ""
       : failed
-        ? say(
-            "Proxmox didn’t answer in time. Trying again…",
-            gettext("Connection error")
-          )
+        ? say(LATE, gettext("Connection error"))
         : live || ctl.running
           ? answered
             ? say("Nothing logged", gettext("No Data available"))

@@ -83,7 +83,7 @@ export function chartCard(chart) {
     }
     return [
       d,
-      ` ${UNITS[i]}${i && base === 1024 ? "i" : ""}B${/net|disk/.test(series[0].field) && chart.unit !== "bytes" ? "/s" : ""}`,
+      ` ${UNITS[i]}${i && base === 1024 ? "i" : ""}B${/net|disk|reads/.test(series[0].field) && chart.unit !== "bytes" ? "/s" : ""}`,
     ];
   };
   const show = (v, [d, unit]) =>

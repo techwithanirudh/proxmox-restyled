@@ -1,3 +1,4 @@
+import { bone } from "./blocks.js";
 import {
   attempt,
   block,
@@ -392,6 +393,18 @@ const join = (names) =>
         )}${names.length > 3 ? ` and ${names.length - 3} more` : ""}`;
 
 const EXTRA = {
+  pveClusterAdministration: (page) => {
+    const info = page.items.first(),
+      alone = info.items.last(),
+      words = alone.value;
+    alone.htmlEncode = false;
+    alone.setValue(bone(176));
+    const known = () => {
+      alone.htmlEncode = true;
+      alone.setValue(words);
+    };
+    info.store.on("load", known, null, { single: true });
+  },
   pveDcBackupView: (page) => {
     const check = () =>
       api("/cluster/backup-info/not-backed-up", (guests) => {
@@ -600,6 +613,7 @@ const SUMMARY = new Set([
   "pveGuestSummary",
   "pveDcSummary",
   "pveStorageSummary",
+  "pveNodeCephStatus",
 ]);
 
 export function dressPage(panel, page) {
@@ -638,8 +652,9 @@ export function dressPage(panel, page) {
       strip(page.title)
     ),
     parts = attempt("parts", () => dressParts(page, type, name));
+  const extras = () => attempt("page extras", () => EXTRA[page.xtype]?.(page));
   if (parts && !page.getDockedItems?.('toolbar[dock="top"]').length) {
-    return;
+    return extras();
   }
   if (page.xtype === "proxmoxNodeAPTHistory") {
     attempt("history", () => dressHistory(page));
@@ -667,6 +682,7 @@ export function dressPage(panel, page) {
   if (page.xtype === "pmxNotesView" || page.xtype === "pveDcSupport") {
     page.addCls("pt-text-page");
     page.bodyPadding = "16 20";
+    page.html = [320, 240, 280].map((w) => `<p>${bone(w)}</p>`).join("");
     const set = page.setNotes;
     if (set) {
       page.setNotes = (v) =>
@@ -688,6 +704,6 @@ export function dressPage(panel, page) {
     }
     pageBar(inner, name);
   });
-  attempt("page extras", () => EXTRA[page.xtype]?.(page));
+  extras();
 }
 export { banner, unbanner };

@@ -15,6 +15,9 @@
   &.error {
     background: var(--danger);
   }
+  &.busy {
+    background: var(--brand);
+  }
   &.none {
     background: none;
   }
@@ -99,6 +102,9 @@
   }
   &.high > i {
     background: var(--warning);
+  }
+  &.calm > i {
+    background: var(--brand);
   }
   &.thin {
     width: 64px;

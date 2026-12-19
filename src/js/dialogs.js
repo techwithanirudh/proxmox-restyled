@@ -1005,6 +1005,15 @@ export function installDialogs() {
       }
     };
   };
+  const focusTarget = Ext.window.Window.prototype.getDefaultFocus;
+  Ext.window.Window.prototype.getDefaultFocus = function () {
+    const field = focusTarget.call(this);
+    if (field?.isXType?.("combobox") && !this.containsFocus) {
+      // Proxmox opens an editable list when it gets focus, here over the dialog.
+      field.skip_expand_on_focus = true;
+    }
+    return field;
+  };
   const resizable = Ext.window.Window.prototype.initResizable;
   Ext.window.Window.prototype.initResizable = function (cfg) {
     resizable.call(this, {
@@ -1173,9 +1182,6 @@ export function installDialogs() {
         `${icon("ph:hard-drives", 40)}<h2>${esc(first.replace(/\.$/, ""))}</h2><p>${esc(rest.join(" "))}</p>`
       );
     };
-  });
-  patch(PVE.ceph.ServiceList, (c) => {
-    c.title = sentence(c.title);
   });
   patch(PVE.form.DiskStorageSelector, (c) => {
     c.defaults = { ...c.defaults, margin: "0 0 20 0" };
