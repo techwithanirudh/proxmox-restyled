@@ -1,5 +1,12 @@
 # proxmox-restyled
 
+## v0.6.4
+
+### Improved and fixed
+
+- The notes window of a backup has space below the text box.
+- The "Ceph is not installed" message sits in the middle of the page on every Ceph page.
+
 ## v0.6.3
 
 ### Improved and fixed
