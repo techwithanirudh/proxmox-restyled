@@ -18,13 +18,22 @@ const docs = defineDocs({
   meta: { schema: metaSchema },
 });
 
+const NAME = "Proxmox Restyled";
+
 export const app = createPress(docs.toFumadocsSource());
 
 export default app.config({
+  async head({ page }) {
+    if (!page) {
+      return;
+    }
+    const { title } = await this.getPageData(page);
+    return [{ children: `${title} | ${NAME}`, tag: "title" }];
+  },
   site: {
     baseUrl: "https://proxmox-restyled.vercel.app",
     git: { branch: "main", repo: "proxmox-restyled", user: "techwithanirudh" },
-    name: "Proxmox Restyled",
+    name: NAME,
   },
   ui: {
     layoutProps: {
