@@ -1,5 +1,20 @@
 # proxmox-restyled
 
+## v0.6.0
+
+### New
+
+- Restyle the Ceph status page, with one list for warnings, one table for services and live charts for throughput and operations. Show placeholders on every summary page, Notes, Support, Cluster and the firewall log until Proxmox answers. A stopped guest says so right away. Dialogs no longer open with a list covering them.
+
+### Improved and fixed
+
+- The Ceph configuration page shows its three parts one under the other, without the empty screen between them. Hosts, Ceph configuration and the PCI and USB device pages show placeholders while they load. The VNet firewall page has a clear card until a VNet is selected.
+- Show why a page or list did not load, instead of an empty table, endless placeholders or a message over a dimmed page. Give the Ceph OSD, pool, monitor and manager lists and the certificates list readable columns. Keep pages laying out when the ACME accounts cannot be read.
+- The backup job dialog hides the guest list when it backs up everything, and shows which guests are in a pool. A node without Ceph gets a proper page. The console has no grey frame, and links in warnings are readable.
+- Every window with a log looks the same, including the Ceph service log, the replication log and task output. Choosing a time span works in the Ceph service log. The Ceph flags list shows full names and descriptions.
+- Add menus line up with their button and every item has an icon. Realms, options and hardware rows read more clearly, and long pages have equal margins on both sides.
+- The site and the script moved to [proxmox-restyled.vercel.app](https://proxmox-restyled.vercel.app). Install the script from there once, because the old address is gone and can no longer deliver updates.
+
 ## v0.5.0
 
 ### New
