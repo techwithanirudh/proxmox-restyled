@@ -17,7 +17,6 @@
     "typecheck": "tsc --noEmit && bun run --cwd website typecheck",
     "changeset": "changeset",
     "version": "bun version.ts",
-    "parity": "python3 tests/parity/parity.py",
     "website": "bun run --cwd website dev",
     "website:build": "bun run --cwd website build",
     "vercel-build": "bun run build && bun run website:build && sh website/assets.sh",

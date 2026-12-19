@@ -10,7 +10,6 @@ import { Logo } from "./src/components/logo";
 const docs = defineDocs({
   dir: "content",
   docs: {
-    lastModified: true,
     mdxOptions: applyMdxPreset({
       remarkPlugins: (defaults) => [remarkChangelog, ...defaults],
     }),
