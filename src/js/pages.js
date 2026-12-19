@@ -663,6 +663,8 @@ function dressParts(page, type, name) {
       continue;
     }
     c.header = false;
+    const stockTitle = c.title;
+    c.getTitle = () => stockTitle; // Ceph's "Create" dialog is named after it
     c.title = null;
     c.addCls("pt-part");
     c.ptDetail = !stacked && !list;

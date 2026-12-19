@@ -223,6 +223,11 @@
 .pt .x-window .pt-log > .x-panel-bodyWrap > .pt-pop.pt-pop {
   top: 42px !important;
 }
+.pt .x-window .pt-log-plain > .x-panel-bodyWrap > .pt-pop.pt-pop {
+  left: 0 !important;
+  right: auto !important;
+  transform-origin: left top;
+}
 .pt .pt-log [data-note]:not([data-note=""])::after {
   content: attr(data-note);
   position: absolute;

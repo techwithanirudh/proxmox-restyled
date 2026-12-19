@@ -430,11 +430,12 @@ function settle(win) {
       c.addCls("pt-plain-text");
     }
   });
-  win.query("proxmoxJournalView").forEach((p) => {
+  win.query("proxmoxJournalView, proxmoxLogView").forEach((p) => {
     win.width = Math.max(win.width, 880);
+    win.height = Math.max(win.height, 500);
     win.minWidth = 640;
     win.minHeight = 320;
-    attempt("log", () => mountLog(p));
+    attempt("log", () => mountLog(p, undefined, p.isXType("proxmoxLogView")));
   });
   tables.forEach((t) =>
     t.getDockedItems('toolbar[dock="bottom"]').forEach((b) => {
@@ -1391,6 +1392,11 @@ export function installDialogs() {
       );
     });
   }
+  patch(PVE.CephSetFlags, undefined, (w) => {
+    const [, name, about] = w.down("#flaggrid").getColumns();
+    name.setWidth(140);
+    about.tdCls = "x-wrap-cell";
+  });
   patch(Proxmox.panel.LogView, (p) => {
     p.cls = `${p.cls ?? ""} pt-logview`;
   });

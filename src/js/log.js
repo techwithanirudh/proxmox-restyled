@@ -23,6 +23,9 @@ export function mountLog(page, name, plain) {
   const ctl = page.getController(),
     vm = page.getViewModel();
   page.lineHeight = 24; // Proxmox works out which lines to load from this
+  if (!vm.get("submitFormat")) {
+    vm.set("submitFormat", "Y-m-d"); // the Ceph log windows have none, so choosing dates throws
+  }
   const row = (time, who, text, bad) =>
     `<div class="row${bad ? " bad" : ""}"><span>${esc(time)}</span><span ${tip(who)}>${esc(who)}</span><span>${esc(text)}</span></div>`;
   const parse = (line) => {
@@ -69,6 +72,11 @@ export function mountLog(page, name, plain) {
         .join("");
       return out;
     };
+  }
+  if (plain && !name && !page.log_select_timespan) {
+    return whenRendered(page, () =>
+      attempt("log", () => plainStates(page, ctl, ctl.lookup("content")))
+    );
   }
   const bars = page.getDockedItems("toolbar"),
     dates = bars[0],
