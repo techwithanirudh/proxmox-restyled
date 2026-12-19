@@ -16,6 +16,7 @@ import { say, sentence } from "./strings.js";
 import { slider } from "./tabs.js";
 import { editTags } from "./tags.js";
 import { mountTasks } from "./tasks.js";
+import { openUpdate } from "./update.js";
 
 const stockLogo = () =>
   document
@@ -147,23 +148,25 @@ export function mountShell(ws) {
       ["ph:sign-out", /log ?out/i],
     ];
     const order = user?.menu ? user.getMenu().items.items : [];
-    on(foot.el.dom.querySelector(".pt-account"), "click", (e) =>
-      openMenu(
-        e.currentTarget,
-        order.filter(visible).map((i, n) =>
-          !i.isXType("menuseparator") && strip(i.text)
-            ? {
-                icon:
-                  (icons.find(([, r]) => r.test(i.text)) ?? icons[n])?.[0] ??
-                  "ph:gear-six",
-                label: sentence(strip(i.text)),
-                run: runItem(i),
-              }
-            : "-"
-        ),
-        { side: "top", fill: true }
-      )
-    );
+    on(foot.el.dom.querySelector(".pt-account"), "click", (e) => {
+      const items = order.filter(visible).map((i, n) =>
+        !i.isXType("menuseparator") && strip(i.text)
+          ? {
+              icon:
+                (icons.find(([, r]) => r.test(i.text)) ?? icons[n])?.[0] ??
+                "ph:gear-six",
+              label: sentence(strip(i.text)),
+              run: runItem(i),
+            }
+          : "-"
+      );
+      items.splice(items.lastIndexOf("-"), 0, "-", {
+        icon: "ph:download-simple",
+        label: "Update Proxmox Restyled",
+        run: openUpdate,
+      });
+      openMenu(e.currentTarget, items, { side: "top", fill: true });
+    });
     const docs = q("proxmoxHelpButton", north)[0];
     on(foot.el.dom.querySelector("[data-docs]"), "click", () =>
       docs ? run(docs)() : open("/pve-docs/", "_blank")

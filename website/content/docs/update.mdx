@@ -1,13 +1,22 @@
 ---
 title: Update and remove
-description: Get new versions, turn updates off, or go back to the stock interface.
+description: Check for a new version, read what changed, or go back to the stock interface.
 ---
 
 ## Updates
 
-Your userscript manager checks for new versions and installs them. To get one right away, open the [script](https://proxmox-restyled.vercel.app/proxmox-restyled.user.js) again and confirm.
+The script never updates by itself. It runs on the page where you manage your server, so new code waits until you install it.
 
-To read changes before you get them, turn off updates for the script in the manager. The [changelog](/docs/changelog) lists every version, and each [release](https://github.com/techwithanirudh/proxmox-restyled/releases) has its script attached.
+1. In Proxmox, open the menu with your user name at the bottom of the sidebar.
+2. Choose **Update Proxmox Restyled**. The window shows the newest version and yours.
+3. Choose **View changes** to read the [changelog](/docs/changelog), or **Install** to open the new script in your userscript manager.
+4. Confirm in the manager and reload Proxmox.
+
+Opening that window downloads the script from this site to read its version, and runs nothing from it. The site then sees your IP address and the address you use for Proxmox. If you don't want that, open the [script](https://proxmox-restyled.vercel.app/proxmox-restyled.user.js) yourself when you want a new version.
+
+To read the code first, compare two versions on GitHub. Each [release](https://github.com/techwithanirudh/proxmox-restyled/releases) also has its script attached.
+
+Versions before 0.7.0 updated by themselves. If you have one of those, your manager installs 0.7.0 and then stops.
 
 ## Coming from Proxmox Tweaks
 

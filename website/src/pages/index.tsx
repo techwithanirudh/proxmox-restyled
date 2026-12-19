@@ -39,7 +39,7 @@ const STEPS = [
   },
   {
     name: "Install the script",
-    text: "Choose Install script and confirm. New versions install themselves.",
+    text: "Choose Install script and confirm. It never updates without asking you.",
   },
   {
     name: "Reload Proxmox",

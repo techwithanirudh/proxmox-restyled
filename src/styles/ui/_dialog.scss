@@ -583,6 +583,9 @@
       @include type(14px, 400, 21px);
     }
   }
+  .pt-update p + p {
+    margin-top: 8px;
+  }
   .pt-msg-bare {
     > .x-window-header {
       padding-bottom: 6px;
