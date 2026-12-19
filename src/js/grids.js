@@ -1063,7 +1063,9 @@ export function installGrids() {
           Ext.defer(() => grid.destroyed || again(), ms)
         );
         whenAnswered(grid, again);
-        if (!/ceph/i.test(grid.xtype)) {
+        // Proxmox watches its Ceph tables itself, except the second one on a page.
+        const second = grid.type && !grid.showCephInstallMask;
+        if (second || !/ceph/i.test(grid.xtype)) {
           attempt("failures", () => reportFailures(grid, again));
         }
         Ext.defer(() => grid.destroyed || again(), 70);
