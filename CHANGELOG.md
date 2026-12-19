@@ -1,5 +1,11 @@
 # proxmox-restyled
 
+## v0.6.3
+
+### Improved and fixed
+
+- New logo, on the site and in your script manager.
+
 ## v0.6.2
 
 ### Improved and fixed
