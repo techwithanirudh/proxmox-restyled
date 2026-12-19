@@ -1,5 +1,5 @@
 {
-  "name": "proxmox-restyled",
+  "name": "proxmox-tweaks",
   "version": "0.6.5",
   "private": true,
   "description": "A userscript that restyles the Proxmox VE web interface",

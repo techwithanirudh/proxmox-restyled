@@ -9,8 +9,8 @@ import { version as packageVersion } from "./package.json";
 
 const root = import.meta.dirname;
 const version = process.env.VERSION ?? packageVersion;
-const site = "https://proxmox-restyled.vercel.app";
-const scriptName = "proxmox-restyled.user.js";
+const site = "https://proxmox-tweaks.vercel.app";
+const scriptName = "proxmox-tweaks.user.js";
 const modules = join(root, "node_modules");
 
 const iconPath = (name: string) => {
@@ -115,8 +115,8 @@ const banner = `// Seeing this text instead of an install page? Your browser has
 // then open this page again. Help: ${site}/docs
 
 // ==UserScript==
-// @name         Proxmox Restyled
-// @namespace    proxmox-restyled
+// @name         Proxmox Tweaks
+// @namespace    proxmox-tweaks
 // @version      ${version}
 // @description  Restyles the Proxmox VE web interface, in light and dark
 // @icon         data:image/svg+xml,${encodeURIComponent(icon)}

@@ -26,7 +26,7 @@ export const attempt = (what, fn) => {
   try {
     return fn();
   } catch (error) {
-    console.warn(`[Proxmox Restyled] ${what}`, error);
+    console.warn(`[Proxmox Tweaks] ${what}`, error);
     (window.__errs ??= []).push(`${what}: ${error.stack}`);
   }
 };

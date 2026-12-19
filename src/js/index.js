@@ -28,7 +28,7 @@ function start() {
   document.querySelector("#proxmox-tweaks")?.remove();
   const html = document.documentElement,
     style = document.createElement("style");
-  style.id = "proxmox-restyled";
+  style.id = "proxmox-tweaks";
   style.textContent = css;
   html.append(style);
   applyTheme();

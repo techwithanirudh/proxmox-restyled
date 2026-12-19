@@ -132,7 +132,7 @@ export function mountShell(ws) {
   const update = () => {
     const el = head.el.dom.querySelector(".pt-update-button"),
       found = newVersion(),
-      text = `Proxmox Restyled ${found} is available`;
+      text = `Proxmox Tweaks ${found} is available`;
     el.hidden = !found;
     el.dataset.qtip = text;
     el.ariaLabel = text;
@@ -177,7 +177,7 @@ export function mountShell(ws) {
       );
       items.splice(items.lastIndexOf("-"), 0, "-", {
         icon: "ph:download-simple",
-        label: "Update Proxmox Restyled",
+        label: "Update Proxmox Tweaks",
         run: openUpdate,
       });
       openMenu(e.currentTarget, items, { side: "top", fill: true });

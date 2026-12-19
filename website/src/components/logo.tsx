@@ -15,7 +15,7 @@ export function Logo() {
           fill="#fff"
         />
       </svg>
-      Proxmox Restyled
+      Proxmox Tweaks
     </span>
   );
 }

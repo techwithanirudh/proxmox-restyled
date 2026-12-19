@@ -5,7 +5,7 @@ H = os.path.dirname(os.path.abspath(__file__)); U = os.path.dirname(os.path.dirn
 run, mode, only = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "light"), (sys.argv[3] if len(sys.argv) > 3 else "")
 out = f"{H}/out/{run}"; os.makedirs(out, exist_ok=True); log = open(f"{out}/log.jsonl", "a"); lock = threading.Lock()
 pw = open(os.environ["PT_PW"]).read().strip(); read = lambda p: open(p).read()
-const = {"BASE": "https://" + os.environ["PT_HOST"] + ":8006", "MODE": mode, "STATE": os.environ.get("PT_STATE", ""), "WIDE": int(os.environ.get("PT_WIDE", "1440")), "PW": pw, "US": read(U + "/dist/proxmox-restyled.user.js"), "BOOT": read(U + "/tests/parity/boot.js"), "CLIP": read(U + "/tests/parity/clip.js"), "PAGE": read(H + "/page.js"), "AUDIT": read(H + "/audit.js")}
+const = {"BASE": "https://" + os.environ["PT_HOST"] + ":8006", "MODE": mode, "STATE": os.environ.get("PT_STATE", ""), "WIDE": int(os.environ.get("PT_WIDE", "1440")), "PW": pw, "US": read(U + "/dist/proxmox-tweaks.user.js"), "BOOT": read(U + "/tests/parity/boot.js"), "CLIP": read(U + "/tests/parity/clip.js"), "PAGE": read(H + "/page.js"), "AUDIT": read(H + "/audit.js")}
 
 def repl(code, title="Proxmox crawl"):
     r = subprocess.run(["aside", "repl", "--json", "--agent", "claude-code", "--title", title, code], capture_output=True, text=True)

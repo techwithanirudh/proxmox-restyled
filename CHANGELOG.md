@@ -1,4 +1,4 @@
-# proxmox-restyled
+# proxmox-tweaks
 
 ## v0.6.5
 

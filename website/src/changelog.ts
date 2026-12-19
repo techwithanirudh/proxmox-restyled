@@ -67,7 +67,7 @@ export const remarkChangelog = () => {
   const walk = (node: Node) => {
     const { children = [] } = node;
     const title = children.findIndex(
-      (child) => child.depth === 1 && textOf(child) === "proxmox-restyled"
+      (child) => child.depth === 1 && textOf(child) === "proxmox-tweaks"
     );
     if (title === -1) {
       children.forEach(walk);
