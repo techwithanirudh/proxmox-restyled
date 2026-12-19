@@ -18,8 +18,13 @@ const saved = () => {
     return {};
   }
 };
-const save = (version) =>
-  localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), version }));
+const save = (version) => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), version }));
+  } catch (error) {
+    console.debug("[Proxmox Restyled] update", error); // full storage must not stop an install
+  }
+};
 let draw = () => {};
 
 export const newVersion = () => {
@@ -67,8 +72,9 @@ export async function lookForUpdate() {
   if (!Proxmox.UserName) {
     return;
   }
+  draw(); // another tab may have looked
   if (Math.abs(Date.now() - at) < DAY) {
-    return draw(); // another tab may have looked
+    return;
   }
   save(version); // a server without internet access also asks once a day, not once an hour
   try {
