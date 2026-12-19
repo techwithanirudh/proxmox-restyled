@@ -488,7 +488,7 @@ export function mountTabs(panel) {
         shown
           .map(
             (g) =>
-              `<button type="button" role="tab" class="pt-tab" data-label="${esc(g.name)}">${g.menu ? `<span>${esc(g.name)}${icon("ph:caret-down", 12, "dim")}</span>` : esc(g.name)}</button>`
+              `<button type="button" role="tab" class="pt-tab" ${g.menu ? 'aria-haspopup="menu" ' : ""}data-label="${esc(g.name)}">${g.menu ? `<span>${esc(g.name)}${icon("ph:caret-down", 12, "dim")}</span>` : esc(g.name)}</button>`
           )
           .join("")
       );

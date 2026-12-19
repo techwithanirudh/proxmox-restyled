@@ -87,7 +87,7 @@ export function mountLog(page, name, plain) {
   });
   const bar = block(
     "pt-logbar",
-    `${name ? `<h2>${esc(name)}</h2>` : ""}<button type="button" class="pt-btn square" ${plain ? "hidden " : ""}aria-label="${say("More filters", "Filter")}" ${tip(say("More filters", "Filter"))}>${icon("ph:sliders-horizontal", 14)}</button><label class="pt-input"${plain ? " hidden" : ""}>${icon("ph:magnifying-glass", 18)}<input type="text" placeholder="${say("Filter", gettext("Search"))}" aria-label="${say("Filter", gettext("Search"))}"></label><div class="pt-tabs" role="tablist"${vm.get("hide_timespan") ? " hidden" : ""}><i class="ind"></i><button type="button" class="pt-tab" role="tab" data-live="1">Live</button><button type="button" class="pt-tab" role="tab">${say("Time span", gettext("Select Timespan"))}</button></div>`,
+    `${name ? `<h2>${esc(name)}</h2>` : ""}<button type="button" class="pt-btn square" ${plain ? "hidden " : ""}aria-label="${say("More filters", "Filter")}" ${tip(say("More filters", "Filter"))}>${icon("ph:sliders-horizontal", 14)}</button><label class="pt-input"${plain ? " hidden" : ""}>${icon("ph:magnifying-glass", 18)}<input type="text" placeholder="${say("Filter", gettext("Search"))}" aria-label="${say("Filter", gettext("Search"))}"></label><div class="pt-tabs" role="tablist"${vm.get("hide_timespan") ? " hidden" : ""}><i class="ind"></i><button type="button" class="pt-tab" role="tab" data-live="1">Live</button><button type="button" class="pt-tab" role="tab" aria-haspopup="dialog">${say("Time span", gettext("Select Timespan"))}</button></div>`,
     { dock: "top", height: name ? 72 : 50 }
   );
   if (!name) {
