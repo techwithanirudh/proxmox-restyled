@@ -130,8 +130,13 @@
   }
 }
 .pt-notes .md {
-  max-height: 260px;
+  box-sizing: border-box;
+  max-height: 292px;
+  margin: -16px -20px;
+  padding: 16px 20px;
   overflow: auto;
+  overscroll-behavior: contain;
+  @include fade;
   :first-child {
     margin-top: 0;
   }

@@ -94,6 +94,29 @@ html.pt:not(.pt-keys)
   scrollbar-width: thin;
   scrollbar-color: var(--interact) transparent;
 }
+@each $name in (fade-top, fade-bottom, scrolls) {
+  @property --pt-#{$name} {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+  }
+}
+@keyframes pt-fade-top {
+  to {
+    --pt-fade-top: 1;
+  }
+}
+@keyframes pt-fade-bottom {
+  from {
+    --pt-fade-bottom: 1;
+  }
+}
+@keyframes pt-scrolls {
+  from,
+  to {
+    --pt-scrolls: 1;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .pt *,
   .pt *::before,

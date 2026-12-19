@@ -52,6 +52,54 @@ $mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   outline: 2px solid var(--brand);
   outline-offset: 0;
 }
+@mixin scroll-progress($scroller) {
+  animation:
+    pt-fade-top linear both,
+    pt-fade-bottom linear both,
+    pt-scrolls linear both;
+  animation-timeline: scroll($scroller);
+  animation-range:
+    0 24px,
+    calc(100% - 24px) 100%,
+    0 calc(100% + 1px);
+} // Chrome keeps a finished animation's value once nothing scrolls, so pt-scrolls never finishes
+@mixin fade {
+  @supports (animation-timeline: scroll()) {
+    @include scroll-progress(self);
+    mask-image: linear-gradient(
+      transparent,
+      #000 calc(var(--pt-fade-top) * var(--pt-scrolls) * 24px),
+      #000 calc(100% - var(--pt-fade-bottom) * var(--pt-scrolls) * 24px),
+      transparent
+    );
+  }
+}
+@mixin veil {
+  @supports (animation-timeline: scroll()) {
+    &::before,
+    &::after {
+      content: "";
+      position: sticky;
+      z-index: 10;
+      display: block;
+      height: 24px;
+      pointer-events: none;
+      @include scroll-progress(nearest);
+    }
+    &::before {
+      top: 0;
+      margin-bottom: -24px;
+      background: linear-gradient(var(--base), transparent);
+      opacity: calc(var(--pt-fade-top) * var(--pt-scrolls));
+    }
+    &::after {
+      bottom: 0;
+      margin-top: -24px;
+      background: linear-gradient(transparent, var(--base));
+      opacity: calc(var(--pt-fade-bottom) * var(--pt-scrolls));
+    }
+  }
+} // for a scroll box with its own background, which a mask would fade too
 @mixin squircle {
   border-radius: 5px;
   @supports (corner-shape: squircle) {

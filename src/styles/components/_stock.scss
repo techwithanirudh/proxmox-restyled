@@ -60,6 +60,7 @@
   .pt-text-page > .x-panel-bodyWrap > .x-panel-body {
     height: auto !important;
     max-height: calc(100% - 72px);
+    @include veil;
   }
   .pt-stack > .x-panel-bodyWrap > .x-panel-body,
   .pt-stack {

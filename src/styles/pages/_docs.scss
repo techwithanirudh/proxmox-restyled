@@ -222,6 +222,7 @@ $aside: 264px;
       overflow-y: auto;
       overscroll-behavior: contain;
       scrollbar-width: none;
+      @include fade;
       @include type(13px, 400, 18px);
       p {
         margin: 0 0 12px;
