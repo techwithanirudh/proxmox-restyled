@@ -62,16 +62,6 @@
     margin-left: max(auto, 24px);
   }
 }
-.pt-news {
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--brand);
-  .pt-menu-item > & {
-    margin-left: auto;
-  }
-}
 .pt-menu-sep {
   height: 1px;
   margin: 4px -4px;

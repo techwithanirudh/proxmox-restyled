@@ -10,15 +10,15 @@ import {
   tip,
   whenRendered,
 } from "./dom.js";
-import { NEWS, openMenu } from "./menu.js";
+import { openMenu } from "./menu.js";
 import { label, TABS } from "./sections.js";
 import { say, sentence } from "./strings.js";
 import { slider } from "./tabs.js";
 import { editTags } from "./tags.js";
 import { mountTasks } from "./tasks.js";
 import {
-  hasUpdate,
   lookForUpdate,
+  newVersion,
   openUpdate,
   watchUpdates,
 } from "./update.js";
@@ -77,7 +77,7 @@ export function mountShell(ws) {
 
   const head = block(
     "pt-side-head",
-    `<div><img src="${esc(logo)}" alt="Proxmox"><span class="pt-version"></span></div>`,
+    `<div><img src="${esc(logo)}" alt="Proxmox"><button type="button" class="pt-btn ghost sm square pt-update-button" hidden>${icon("ph:download-simple", 14)}</button><span class="pt-version"></span></div>`,
     { height: 58 }
   );
   const searchBox = Ext.create("Ext.container.Container", {
@@ -126,8 +126,16 @@ export function mountShell(ws) {
   const account = () => {
     const el = foot.el?.dom.querySelector(".pt-account");
     if (el) {
-      el.innerHTML = `${icon("ph:user", 14)}<span>${esc(Proxmox.UserName || "")}</span>${hasUpdate() ? NEWS : ""}${icon("ph:caret-up-down", 12)}`;
+      el.innerHTML = `${icon("ph:user", 14)}<span>${esc(Proxmox.UserName || "")}</span>${icon("ph:caret-up-down", 12)}`;
     }
+  };
+  const update = () => {
+    const el = head.el.dom.querySelector(".pt-update-button"),
+      found = newVersion(),
+      text = `Proxmox Restyled ${found} is available`;
+    el.hidden = !found;
+    el.dataset.qtip = text;
+    el.ariaLabel = text;
   };
   const view = () => {
     viewRow.el.dom.querySelector("[data-view]").innerHTML =
@@ -135,6 +143,8 @@ export function mountShell(ws) {
   };
   whenRendered(head, () => {
     version();
+    on(head.el.dom.querySelector(".pt-update-button"), "click", openUpdate);
+    attempt("updates", () => watchUpdates(update));
     whenRendered(search, () =>
       search.el.dom.insertAdjacentHTML(
         "afterbegin",
@@ -144,7 +154,6 @@ export function mountShell(ws) {
   });
   whenRendered(foot, () => {
     account();
-    attempt("updates", () => watchUpdates(account));
     const icons = [
       ["ph:gear-six", /setting/i],
       ["ph:key", /password/i],
@@ -169,7 +178,6 @@ export function mountShell(ws) {
       items.splice(items.lastIndexOf("-"), 0, "-", {
         icon: "ph:download-simple",
         label: "Update Proxmox Restyled",
-        news: hasUpdate(),
         run: openUpdate,
       });
       openMenu(e.currentTarget, items, { side: "top", fill: true });

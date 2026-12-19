@@ -22,7 +22,27 @@ const save = (version) =>
   localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), version }));
 let draw = () => {};
 
-export const hasUpdate = () => newer(saved().version ?? "", release.version);
+export const newVersion = () => {
+  const { version = "" } = saved();
+  return newer(version, release.version) ? version : "";
+};
+
+/** Reloads when the user is back from the manager's install page. The wait skips the moment between the tabs it opens and closes. */
+function reloadOnReturn(win) {
+  const stop = new AbortController();
+  let timer;
+  const back = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (!document.hidden && document.hasFocus() && !win.destroyed) {
+        location.reload();
+      }
+    }, 1000);
+  };
+  window.addEventListener("focus", back, { signal: stop.signal });
+  document.addEventListener("visibilitychange", back, { signal: stop.signal });
+  win.on("destroy", () => stop.abort());
+}
 
 /** Reads the version out of the file that Install opens. The answer stays text: nothing here runs it. */
 async function newest() {
@@ -88,10 +108,16 @@ export function openUpdate() {
         "Install",
         () => {
           visit(release.script);
-          win.close();
+          show(
+            "<p>Confirm the update in the tab that opened. Proxmox reloads when you come back here.</p>",
+            "close",
+            "reload"
+          );
+          reloadOnReturn(win);
         },
         "pt-dlg-primary"
       ),
+      button("reload", "Reload now", () => location.reload(), "pt-dlg-primary"),
     ],
   });
   const show = (html, ...names) => {
@@ -111,7 +137,7 @@ export function openUpdate() {
       const found = await newest();
       if (newer(found, release.version)) {
         show(
-          `<p>Version ${found} is available. You have ${release.version}.</p><p>Your script manager shows the new script and asks before it installs it. Reload Proxmox afterwards.</p>`,
+          `<p>Version ${found} is available. You have ${release.version}.</p><p>Your script manager shows the new script and asks before it installs it.</p>`,
           "changes",
           "install"
         );

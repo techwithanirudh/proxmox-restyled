@@ -1,9 +1,6 @@
 import { attempt, esc, icon } from "./dom.js";
 import { sentence } from "./strings.js";
 
-export const NEWS =
-  '<i class="pt-news" role="img" aria-label="Update available" data-qtip="Update available"></i>';
-
 let close = () => {};
 export const closeMenu = () => close();
 
@@ -43,7 +40,7 @@ export function openMenu(
     if (it.off) {
       row.setAttribute("aria-disabled", "true");
     }
-    row.innerHTML = `${it.icon ? icon(it.icon) : ""}<span>${esc(it.label)}</span>${it.on ? icon("ph:check", 16, "end") : ""}${it.news ? NEWS : ""}`;
+    row.innerHTML = `${it.icon ? icon(it.icon) : ""}<span>${esc(it.label)}</span>${it.on ? icon("ph:check", 16, "end") : ""}`;
     row.onclick = () => {
       if (it.off) {
         return;
