@@ -1,5 +1,13 @@
 # proxmox-restyled
 
+## v0.6.2
+
+### Improved and fixed
+
+- Container and VM pages open more than twice as fast.
+- The script file starts with a note for people who see its text because they have no script manager yet.
+- The left and right arrow keys move between the tabs at the top of a page, like in every other tab bar. Home and End go to the first and last tab, and Down opens a tab's menu.
+
 ## v0.6.1
 
 ### Improved and fixed
