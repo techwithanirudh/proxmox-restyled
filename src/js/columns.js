@@ -510,22 +510,23 @@ export const PLANS = {
     ["Description", "Title", 0, (v) => sub(v)],
   ],
   proxmoxNodeAPTRepositoriesGrid: [
-    ["Enabled", "Enabled", 100, (v) => toggle(v)],
-    ["Type", "Types", 90, (v) => sub(v?.join(" "))],
+    ["Enabled", "Enabled", 84, (v) => toggle(v)],
+    ["Type", "Types", 112, (v) => sub(v?.join(" "))],
     ["URI", "URIs", 0, (v) => text(v?.join(" "))],
-    ["Suite", "Suites", 170, (v) => sub(v?.join(" "))],
+    ["Suite", "Suites", 0, (v) => sub(v?.join(" ")), { flex: 0.74 }],
     [
       "Components",
       "Components",
-      210,
+      0,
       (v, r) => {
         const t = v?.join(" ");
         return r.data.Enabled && /(-no-subscription|test)\s*$/.test(t)
           ? badge("warning", t)
           : sub(t);
       },
+      { flex: 0.4, minWidth: 190 },
     ],
-    ["Origin", "Origin", 120, (v) => text(v || say("Other", gettext("Other")))],
+    ["Origin", "Origin", 92, (v) => text(v || say("Other", gettext("Other")))],
   ],
   pveFirewallRules: [
     ["On", "enable", 72, null],
