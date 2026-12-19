@@ -10,13 +10,18 @@ import {
   tip,
   whenRendered,
 } from "./dom.js";
-import { openMenu } from "./menu.js";
+import { NEWS, openMenu } from "./menu.js";
 import { label, TABS } from "./sections.js";
 import { say, sentence } from "./strings.js";
 import { slider } from "./tabs.js";
 import { editTags } from "./tags.js";
 import { mountTasks } from "./tasks.js";
-import { openUpdate } from "./update.js";
+import {
+  hasUpdate,
+  lookForUpdate,
+  openUpdate,
+  watchUpdates,
+} from "./update.js";
 
 const stockLogo = () =>
   document
@@ -121,7 +126,7 @@ export function mountShell(ws) {
   const account = () => {
     const el = foot.el?.dom.querySelector(".pt-account");
     if (el) {
-      el.innerHTML = `${icon("ph:user", 14)}${esc(Proxmox.UserName || "")}${icon("ph:caret-up-down", 12)}`;
+      el.innerHTML = `${icon("ph:user", 14)}<span>${esc(Proxmox.UserName || "")}</span>${hasUpdate() ? NEWS : ""}${icon("ph:caret-up-down", 12)}`;
     }
   };
   const view = () => {
@@ -139,6 +144,7 @@ export function mountShell(ws) {
   });
   whenRendered(foot, () => {
     account();
+    attempt("updates", () => watchUpdates(account));
     const icons = [
       ["ph:gear-six", /setting/i],
       ["ph:key", /password/i],
@@ -163,6 +169,7 @@ export function mountShell(ws) {
       items.splice(items.lastIndexOf("-"), 0, "-", {
         icon: "ph:download-simple",
         label: "Update Proxmox Restyled",
+        news: hasUpdate(),
         run: openUpdate,
       });
       openMenu(e.currentTarget, items, { side: "top", fill: true });
@@ -198,6 +205,7 @@ export function mountShell(ws) {
     updateUserInfo() {
       this.callParent(arguments);
       account();
+      lookForUpdate();
     },
     updateVersionInfo() {
       this.callParent(arguments);

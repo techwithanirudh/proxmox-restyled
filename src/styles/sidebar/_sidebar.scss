@@ -75,6 +75,20 @@
   justify-content: space-between;
   padding: 0 11px;
   background: var(--canvas);
+  > .pt-btn {
+    flex: none;
+  }
+  > .pt-account {
+    flex: 0 1 auto;
+    min-width: 0;
+    > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    > :not(span) {
+      flex: none;
+    }
+  }
 }
 .pt .pt-side .x-tree-view {
   .x-grid-item {

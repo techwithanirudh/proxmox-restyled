@@ -5,14 +5,16 @@ description: Check for a new version, read what changed, or go back to the stock
 
 ## Updates
 
-The script never updates by itself. It runs on the page where you manage your server, so new code waits until you install it.
+The script never installs an update by itself. It runs on the page where you manage your server, so new code waits until you install it. When there is a new version, a blue dot appears next to your user name at the bottom of the sidebar.
 
-1. In Proxmox, open the menu with your user name at the bottom of the sidebar.
+1. In Proxmox, open the menu with your user name.
 2. Choose **Update Proxmox Restyled**. The window shows the newest version and yours.
 3. Choose **View changes** to read the [changelog](/docs/changelog), or **Install** to open the new script in your userscript manager.
 4. Confirm in the manager and reload Proxmox.
 
-Opening that window downloads the script from this site to read its version, and runs nothing from it. The site then sees your IP address and the address you use for Proxmox. If you don't want that, open the [script](https://proxmox-restyled.vercel.app/proxmox-restyled.user.js) yourself when you want a new version.
+If a Proxmox update ever breaks the sidebar and you can't reach that menu, [install the script again](/docs) to get the newest version.
+
+To know the newest version, the script downloads its own file from this site once a day and each time you open that window. It only reads the version and runs nothing from it. The site then sees your IP address and the address you use for Proxmox. There is no setting for this. If you don't want it, block `proxmox-restyled.vercel.app` in your browser, and everything else keeps working.
 
 To read the code first, compare two versions on GitHub. Each [release](https://github.com/techwithanirudh/proxmox-restyled/releases) also has its script attached.
 

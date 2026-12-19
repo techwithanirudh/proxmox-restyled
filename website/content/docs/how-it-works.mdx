@@ -14,7 +14,7 @@ Forms send the same fields to the same addresses as the stock interface, and the
 
 ## Why the font is in the file
 
-The script makes no requests of its own, except when you open [Update Proxmox Restyled](/docs/update). The Inter font and the icons are inside the file as text, for three reasons:
+The script makes one kind of request of its own: once a day it [looks for a new version](/docs/update). The Inter font and the icons are inside the file as text, for three reasons:
 
 - Proxmox often runs on networks without internet access, where a font from a CDN would not load.
 - A font from a CDN would tell that CDN each time you open your server's page.
