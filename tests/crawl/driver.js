@@ -211,7 +211,9 @@ if (STATE) {
         crash: `${e.message} ${e.stack}`.replaceAll(PW, "***").slice(0, 400),
       });
       say({ more: { ...job, tries: (job.tries ?? 0) + 1 } });
-      await boot().catch(() => {});
+      await boot().catch((e) =>
+        say({ job: job.k, crash: `boot ${e.message}` })
+      );
     }
   }
 } else

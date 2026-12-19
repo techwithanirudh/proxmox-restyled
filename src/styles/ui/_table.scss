@@ -127,6 +127,10 @@
   .x-grid-item-focused .x-grid-cell-inner::before {
     display: none;
   }
+  .x-grid-row-summary .x-grid-cell {
+    background: none !important;
+    border: 0 !important;
+  }
   .x-grid-cell {
     border: 0;
     vertical-align: middle;

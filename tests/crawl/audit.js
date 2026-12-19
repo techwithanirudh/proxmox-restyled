@@ -381,6 +381,9 @@
         getComputedStyle(e.closest(".x-form-trigger-wrap")).backgroundColor
     )
       add("invisible-input", e);
+  if (Ext.Component.layoutSuspendCount) {
+    out.push({ type: "layout-off", what: "", text: "", note: "" });
+  }
   (window.__errs ?? []).splice(0).forEach((x) =>
     out.push({
       type: "error",

@@ -116,6 +116,21 @@ const EMPTY = {
     "No prefix lists",
     "Add one to filter routes by network.",
   ],
+  pveDcPCIMapView: [
+    "ph:cpu",
+    "No PCI mappings",
+    "A mapping gives a device one name on every node, so guests can move.",
+  ],
+  pveDcUSBMapView: [
+    "ph:usb",
+    "No USB mappings",
+    "A mapping gives a device one name on every node, so guests can move.",
+  ],
+  pveDcDirMapView: [
+    "ph:folder",
+    "No directory mappings",
+    "A mapping shares a folder of the node with VMs through Virtiofs.",
+  ],
   vmselector: [
     "ph:cube",
     "No guests match",
@@ -735,41 +750,119 @@ function installNames() {
   }
 }
 
-/** A list that never loaded shows why in a card. One that loaded before keeps its rows under Proxmox's own box. */
+const ownsPage = (cmp) =>
+  cmp.isPanel && (cmp.hasCls("pt-page") || cmp.hasCls("pt-part"));
+
+/** Some lists clear their mask before they ask, so a cleared mask alone does not mean they loaded. */
+const hasContent = (cmp) => {
+  const view = cmp.isTableView ? cmp : cmp.getView?.();
+  return view?.getNodes ? view.getNodes().length > 0 : true;
+};
+
+export const failureCard = (msg) => {
+  const words = strip(msg);
+  return card([
+    "ph:warning",
+    say("This didn’t load", gettext("Error")),
+    words.charAt(0).toUpperCase() + words.slice(1),
+  ]);
+};
+
+/** A page or list that never loaded shows why in a card. One that loaded before keeps what it has under Proxmox's own box. */
 function installFailures() {
   const U = Proxmox.Utils,
     { setErrorMask } = U;
   U.setErrorMask = function (cmp, msg) {
-    const live = cmp?.el?.dom && cmp.ptTable,
-      failed = live && typeof msg === "string" && !!msg && !cmp.ptLoaded;
+    // Proxmox's log pages pass their controller by mistake, so it never shows their errors.
+    const page = cmp && !cmp.el && cmp.getView?.();
+    if (page) {
+      return page.ptFail?.(msg);
+    }
+    // Task history masks only its rows, with a message while it loads too.
+    const grid = cmp?.isTableView && cmp.ownerGrid?.ptTable && cmp.ownerGrid,
+      live = cmp?.el?.dom && (grid || cmp.ptTable || ownsPage(cmp)),
+      failed =
+        live &&
+        typeof msg === "string" &&
+        !!msg &&
+        !(grid && grid.getViewModel()?.get("loadingOlder")) &&
+        !(cmp.ptLoaded && hasContent(cmp));
     if (live) {
       cmp.ptLoaded ||= !msg;
       cmp.toggleCls("pt-failed", failed);
+      if (!failed && cmp.ptGrown) {
+        const { height } = cmp.ptGrown;
+        cmp.ptGrown = undefined;
+        cmp.setHeight(height);
+      }
     }
     if (!failed) {
       return setErrorMask.call(this, cmp, msg);
     }
-    answered(cmp);
-    cmp.el.dom.style.setProperty(
-      "--pt-top",
-      `${cmp.body.dom.getBoundingClientRect().top - cmp.headerCt.getHeight() - cmp.el.dom.getBoundingClientRect().top}px`
-    );
-    const words = strip(msg);
-    return setErrorMask.call(
-      this,
-      cmp,
-      card([
-        "ph:warning",
-        say("This didn’t load", gettext("Error")),
-        words.charAt(0).toUpperCase() + words.slice(1),
-      ])
-    );
+    answered(grid || cmp);
+    setErrorMask.call(this, cmp, failureCard(msg));
+    if (grid) {
+      return;
+    }
+    const top =
+      cmp.body.dom.getBoundingClientRect().top -
+      (cmp.headerCt?.getHeight() ?? 0) -
+      cmp.el.dom.getBoundingClientRect().top;
+    cmp.el.dom.style.setProperty("--pt-top", `${top}px`);
+    if (cmp.hasCls("pt-part") && !cmp.flex) {
+      cmp.ptGrown ??= { height: cmp.height ?? null };
+      Ext.defer(() => {
+        const shown = cmp.el?.dom.querySelector(
+          ":scope > .x-mask .pt-empty-card"
+        );
+        if (shown && cmp.ptGrown) {
+          cmp.setHeight(top + shown.offsetHeight);
+        }
+      }, 1);
+    }
   };
+}
+
+/** Many Proxmox tables never say that their list failed, so they look empty. */
+function reportFailures(grid, again) {
+  const U = Proxmox.Utils,
+    loaded = (_, __, ok, op) => {
+      if (ok) {
+        if (grid.hasCls("pt-failed")) {
+          U.setErrorMask(grid, false);
+        }
+        grid.ptLoaded = true;
+      } else if (!(grid.ptLoaded || grid.hasCls("pt-failed"))) {
+        U.setErrorMask(grid, U.getResponseErrorMessage(op.getError()));
+      }
+    },
+    store = grid.getStore();
+  grid.mon(store.rstore ?? store, "load", loaded);
+  const storage =
+    grid.xtype === "pveBackupView" && grid.down("pveStorageSelector")?.store;
+  if (storage) {
+    grid.mon(storage, "load", (s, records, ok, op) => {
+      if (!ok) {
+        loaded(s, records, ok, op);
+      } else if (!records.length) {
+        grid.ptIdle = true;
+        again();
+      }
+    });
+  }
 }
 
 export function installGrids() {
   attempt("names", installNames);
   attempt("failures", installFailures);
+  attempt("ACME", () => {
+    // Without an answer Proxmox throws here, and Ext then never lays out a page again.
+    const { controller } = PVE.node.ACME.prototype.config,
+      { onAccountsLoad } = controller;
+    controller.onAccountsLoad = function (store, records, ...rest) {
+      return onAccountsLoad.call(this, store, records ?? [], ...rest);
+    };
+  });
   attempt("empty words", emptyWords);
   const M = Ext.state.Manager,
     own = (id) => (/^(grid|tree|pve-grid)-/.test(id) ? `pt-${id}` : id);
@@ -970,6 +1063,9 @@ export function installGrids() {
           Ext.defer(() => grid.destroyed || again(), ms)
         );
         whenAnswered(grid, again);
+        if (!/ceph/i.test(grid.xtype)) {
+          attempt("failures", () => reportFailures(grid, again));
+        }
         Ext.defer(() => grid.destroyed || again(), 70);
         if (grid.ptDetail) {
           Ext.defer(() => {

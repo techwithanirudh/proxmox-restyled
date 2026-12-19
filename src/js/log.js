@@ -1,4 +1,13 @@
-import { attempt, block, esc, icon, on, tip, whenRendered } from "./dom.js";
+import {
+  attempt,
+  block,
+  esc,
+  icon,
+  on,
+  strip,
+  tip,
+  whenRendered,
+} from "./dom.js";
 import { labelFields } from "./fields.js";
 import { clearSkeleton, logSkeleton } from "./skeleton.js";
 import { say } from "./strings.js";
@@ -188,6 +197,8 @@ export function mountLog(page, name, plain) {
 }
 
 const LATE = "Proxmox didn’t answer in time. Trying again…";
+const refused = (msg) =>
+  say(`This didn’t load. ${strip(msg)}`, `${gettext("Error")}: ${strip(msg)}`);
 
 function plainStates(page, ctl, content) {
   let filled = false;
@@ -211,11 +222,17 @@ function plainStates(page, ctl, content) {
       show(say(LATE, gettext("Connection error")));
     }
   });
+  page.ptFail = (msg) => {
+    if (msg && !(filled || box.dataset.note)) {
+      show(refused(msg));
+    }
+  };
   logSkeleton(box);
 }
 
 function states(page, ctl, vm, body) {
   let failed = false,
+    reason = "",
     answered = false;
   const note = (page.ptNote = () => {
     if (page.destroyed || !page.rendered) {
@@ -228,7 +245,7 @@ function states(page, ctl, vm, body) {
         ? say("No lines match", gettext("No matches found"))
         : ""
       : failed
-        ? say(LATE, gettext("Connection error"))
+        ? reason || say(LATE, gettext("Connection error"))
         : live || ctl.running
           ? answered
             ? say("Nothing logged", gettext("No Data available"))
@@ -264,9 +281,17 @@ function states(page, ctl, vm, body) {
   page.mon(Ext.Ajax, "requestexception", (c, r, o) => {
     if (o.url === page.url || String(o.url).endsWith(page.url)) {
       failed = true;
+      reason = "";
       note();
     }
   });
+  page.ptFail = (msg) => {
+    if (msg && !failed) {
+      failed = true;
+      reason = refused(msg);
+      note();
+    }
+  };
   whenRendered(page, note);
   return note;
 }

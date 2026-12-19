@@ -1,3 +1,4 @@
+@use "sass:list";
 @use "mixins" as *;
 html.pt,
 html.pt body {
@@ -105,7 +106,7 @@ html.pt:not(.pt-keys)
 @function bones($list) {
   $out: ();
   @each $x, $y, $width in $list {
-    $out: append(
+    $out: list.append(
       $out,
       linear-gradient(var(--bone), var(--bone)) #{$x}px #{$y}px / #{$width}px
         8px no-repeat,

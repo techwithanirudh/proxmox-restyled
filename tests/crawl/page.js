@@ -21,6 +21,11 @@
     );
     ce(...a);
   };
+  addEventListener("error", (e) =>
+    (window.__errs ??= []).push(
+      `uncaught: ${String(e.error?.stack || e.message).slice(0, 400)}`
+    )
+  );
   addEventListener("unhandledrejection", (e) => {
     const t = String(e.reason?.stack || e.reason?.message || e.reason);
     if (e.reason && !/^\[object|failed|Promise/.test(t))
@@ -45,8 +50,10 @@
         jsonData: undefined,
       });
     }
-    if (C.net.fail && method === "GET")
-      Object.assign(o2, { url: "/api2/extjs/failed-by-test" });
+    if (C.net.fail && method === "GET" && !/cluster\/resources/.test(o.url))
+      Object.assign(o2, {
+        url: o.url.replace(/(\/api2\/\w+\/).*/, "$1failed-by-test"),
+      });
     return req.call(this, o2);
   };
   const xo = XMLHttpRequest.prototype.open;

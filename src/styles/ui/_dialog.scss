@@ -1273,7 +1273,7 @@
   .x-window
     > .x-window-bodyWrap
     > .x-toolbar-docked-top:not(.pt-logbar, .pt-tab-actions) {
-    padding: 2px 18px;
+    padding: 2px 18px 12px;
     background: var(--base);
     box-shadow:
       -1px 0 0 var(--fill),

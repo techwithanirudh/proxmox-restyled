@@ -161,7 +161,140 @@ const REALMS = {
   openid: "OpenID Connect",
 };
 
+const DAEMON = {
+  running: ["on", "Running"],
+  active: ["on", "Active"],
+  standby: ["off", "Standby"],
+  "standby-replay": ["off", "Standby, replaying"],
+  stopped: ["error", "Stopped"],
+  unknown: ["off", "Unknown"],
+};
+const daemon = (v, r) => {
+  const [s, word] = DAEMON[String(v).replace(/^up:/, "")] ?? ["warn", v],
+    fs = r.data.fs_name;
+  return state(s, fs ? `${word}, ${fs}` : word, true);
+};
+const DAEMONS = [
+  [
+    "Name",
+    "name",
+    0,
+    function (v) {
+      return strong(`${this.type}.${v}`);
+    },
+  ],
+  ["Host", "host", 160, (v) => sub(v)],
+  ["Status", "state", 190, daemon],
+  ["Quorum", "quorum", 100, (v) => yes(v), { optional: true }],
+  ["Address", "addr", 200, (v) => num(v)],
+  ["Version", "version", 120, (v) => num(v)],
+];
+const commonName = (dn) => /CN=([^/]+)/.exec(dn)?.[1] ?? dn;
+const ADDRESS = /^[\da-f.:]+$/i;
+const altNames = (v) => {
+  const names = Ext.Array.from(v),
+    list = [
+      ...names.filter((n) => !ADDRESS.test(n)),
+      ...names.filter((n) => ADDRESS.test(n)),
+    ].join(", ");
+  return hint(list, sub(list));
+};
+const hint = (full, html) => `<span ${tip(full)}>${html}</span>`;
+const dayOf = (v) => Ext.Date.format(new Date(v * 1000), "M j, Y");
+const day = (v) => hint(when(v), num(dayOf(v)));
+/** The same limits as Proxmox: the last week, or the last quarter of a short life. */
+const expiry = (v, r) => {
+  const left = v - Date.now() / 1000;
+  return left > Math.min(7 * 86_400, (v - r.data.notbefore) / 4)
+    ? day(v)
+    : hint(when(v), state(left < 0 ? "error" : "warn", dayOf(v), true));
+};
+/** Only the OSD rows of the tree have these values. Hosts and roots stay blank. */
+const osd = (cell) =>
+  function (v, r) {
+    return r.data.type === "osd" ? cell.call(this, v, r) : "";
+  };
+const ms = (r) =>
+  r.data.apply_latency_ms === r.data.commit_latency_ms
+    ? `${r.data.apply_latency_ms} ms`
+    : `${r.data.apply_latency_ms} / ${r.data.commit_latency_ms} ms`;
+const DISK = { ssd: "SSD", hdd: "HDD", nvme: "NVMe" };
+
 export const PLANS = {
+  pveNodeCephServiceList: DAEMONS,
+  pveNodeCephMDSList: DAEMONS,
+  pveCertView: [
+    ["File", "filename", 160, (v) => strong(v)],
+    ["Issued to", "subject", 0, (v) => hint(v, text(commonName(v)))],
+    ["Issued by", "issuer", 0, (v) => hint(v, sub(commonName(v)))],
+    ["Valid since", "notbefore", 120, (v) => day(v)],
+    ["Expires", "notafter", 140, expiry],
+    ["Names", "san", 0, altNames],
+  ],
+  pveNodeCephOsdTree: [
+    ["Name", "name", 0, null],
+    ["Class", "device_class", 80, osd((v) => sub(DISK[v] ?? v))],
+    [
+      "Status",
+      "status",
+      130,
+      osd((v, r) =>
+        state(
+          v === "down" ? "error" : r.data.in ? "on" : "warn",
+          `${v === "down" ? "Down" : "Up"}, ${r.data.in ? "in" : "out"}`,
+          true
+        )
+      ),
+    ],
+    [
+      "Version",
+      "version",
+      110,
+      function (v) {
+        const newest = this.lookupViewModel()?.get("maxversion");
+        return v && newest && v !== newest
+          ? `<span data-qtip="${esc(say(`Older than ${newest}`, newest))}">${state("warn", v, true)}</span>`
+          : v
+            ? num(v)
+            : "";
+      },
+    ],
+    [
+      "Weight",
+      "crush_weight",
+      90,
+      osd((v) => num(Ext.util.Format.number(v, "0.00##"))),
+    ],
+    ["Used", "percent_used", 170, osd((v) => usage(v / 100))],
+    ["Size", "total_space", 100, osd((v) => num(Proxmox.Utils.render_size(v)))],
+    ["Latency", "apply_latency_ms", 100, osd((_, r) => num(ms(r)))],
+    ["PGs", "pgs", 70, osd((v) => num(v))],
+  ],
+  pveNodeCephPoolList: [
+    [
+      "Name",
+      "pool_name",
+      0,
+      (v) => strong(v),
+      {
+        summaryType: "count",
+        summaryRenderer: () => strong(say("Total", gettext("Total"))),
+      },
+    ],
+    ["ID", "pool", 60, (v) => num(v)],
+    ["Copies", "size", 110, (v, r) => num(`${v}, min ${r.data.min_size}`)],
+    ["PGs", "pg_num", 70, (v) => num(v)],
+    ["Optimal PGs", "pg_num_final", 110, (v) => num(v || "")],
+    [
+      "Autoscaler",
+      "pg_autoscale_mode",
+      110,
+      (v) => sub({ on: "On", off: "Off", warn: "Warn only" }[v] ?? v),
+    ],
+    ["CRUSH rule", "crush_rule_name", 160, (v) => sub(v)],
+    ["Size", "bytes_used", 110, (v) => num(Proxmox.Utils.render_size(v))],
+    ["Used", "percent_used", 150, (v) => usage(v)],
+  ],
   pveAuthView: [
     ["Realm", "realm", 160, (v) => strong(v)],
     ["Type", "type", 160, (v) => sub(REALMS[v] ?? v)],

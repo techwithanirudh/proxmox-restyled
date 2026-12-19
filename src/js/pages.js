@@ -10,7 +10,7 @@ import {
   whenRendered,
 } from "./dom.js";
 import { labelFields } from "./fields.js";
-import { card } from "./grids.js";
+import { card, failureCard } from "./grids.js";
 import { dressHistory } from "./history.js";
 import { mountLog } from "./log.js";
 import { openMenu } from "./menu.js";
@@ -45,7 +45,66 @@ const BARS = {
   pveGuestSnapshotTree: ["Edit", "Rollback", "Remove", "Take Snapshot"],
   pveReplicaView: ["Schedule now", "Log", "Add"],
   pveStorageImageView: ["@search", "Remove"],
+  pveNodeCephOsdTree: ["Details", "Start", "Stop", "Restart", "Create: OSD"],
+  pveNodeCephServiceList: ["Start", "Stop", "Restart", "Destroy", "Create"],
+  pveNodeCephMDSList: ["Start", "Stop", "Restart", "Destroy", "Create"],
   pveStorageBackupView: ["@search", "Restore", "Edit Notes", "Remove"],
+};
+const SHORT = { Out: "Mark out", In: "Mark in" };
+/** Some pages print "Error" and the server's message as if that were their text. */
+function dressErrors(page) {
+  const { update } = page,
+    start = `${gettext("Error")} `;
+  page.update = function (html, ...rest) {
+    const failed = typeof html === "string" && html.startsWith(start);
+    this.toggleCls("pt-text-failed", failed);
+    return update.call(
+      this,
+      failed ? failureCard(html.slice(start.length)) : html,
+      ...rest
+    );
+  };
+}
+const entries = (c) => {
+  if (c.menu) {
+    return c.menu.items.items
+      .filter((i) => i.text)
+      .map((i) => ({
+        label: sentence(strip(i.text)),
+        off: c.disabled || i.disabled,
+        danger: isRemove(i),
+        run: () => i.fireHandler?.() ?? i.handler?.call(i.scope ?? i, i),
+      }));
+  }
+  if (c.isButton) {
+    const text = strip(c.text);
+    return [
+      {
+        label: SHORT[text] ?? (text || "Action"),
+        off: c.disabled,
+        danger: isRemove(c),
+        run: () => c.fireHandler(),
+      },
+    ];
+  }
+  if (c.isXType("checkbox")) {
+    return [
+      {
+        label: sentence(strip(c.boxLabel || c.fieldLabel)),
+        on: c.getValue(),
+        run: () => c.setValue(!c.getValue()),
+      },
+    ];
+  }
+  return [
+    {
+      label: "Filter by name",
+      run: () => {
+        c.removeCls("pt-gone");
+        c.focus();
+      },
+    },
+  ];
 };
 const COUNTED =
   /^(pveResourceGrid|pveStorageView|pveDcBackupView|pveUserView|proxmoxNodeNetworkView|proxmoxNodeAPT|proxmoxNodeAPTHistory|pveFirewallRules|pmxDiskList|pveBackupView|pveGuestSnapshotTree|pveStorageImageView|pveStorageBackupView)$/;
@@ -226,6 +285,14 @@ function pageBar(host, name) {
           : 20;
     };
   const extra = [];
+  let apart = false;
+  const aside = (c) => {
+    c.addCls("pt-gone");
+    c.ptApart = apart;
+    apart = false;
+    extra.push(c);
+    return false;
+  };
   const shown = items.filter((c) => {
     if (c.hasCls("pt-gone")) {
       return false;
@@ -236,12 +303,11 @@ function pageBar(host, name) {
       c.isXType("tbspacer")
     ) {
       c.addCls("pt-gone");
+      apart = extra.length > 0;
       return false;
     }
     if (c === search) {
-      return !known || list.includes("@search")
-        ? true
-        : (c.addCls("pt-gone"), extra.push(c), false);
+      return !known || list.includes("@search") ? true : aside(c);
     }
     if (c === combo && known) {
       return list.includes("@field")
@@ -257,9 +323,7 @@ function pageBar(host, name) {
       (c.isButton || c.isXType("checkbox")) &&
       !list.includes(key.get(c))
     ) {
-      c.addCls("pt-gone");
-      extra.push(c);
-      return false;
+      return aside(c);
     }
     return true;
   });
@@ -283,32 +347,9 @@ function pageBar(host, name) {
         openMenu(
           e.currentTarget,
           extra
-            .filter((c) => !c.hidden || (c.hasCls("pt-gone") && !c.hidden))
-            .map((c) =>
-              c.isButton
-                ? {
-                    icon: "ph:arrow-right",
-                    label: strip(c.text) || "Action",
-                    off: c.disabled,
-                    run: () => c.fireHandler(),
-                  }
-                : c.isXType("checkbox")
-                  ? {
-                      icon: "ph:funnel",
-                      label: sentence(strip(c.boxLabel || c.fieldLabel)),
-                      on: c.getValue(),
-                      run: () => c.setValue(!c.getValue()),
-                    }
-                  : {
-                      icon: "ph:magnifying-glass",
-                      label: "Filter by name",
-                      run: () => {
-                        c.removeCls("pt-gone");
-                        c.focus();
-                      },
-                    }
-            )
-            .map(({ icon: _, ...i }) => i)
+            .filter((c) => !c.hidden)
+            .flatMap((c) => (c.ptApart ? ["-", ...entries(c)] : entries(c)))
+            .flatMap((it) => (it.danger ? ["-", it] : it))
             .concat(viewers),
           { align: "end" }
         )
@@ -524,6 +565,7 @@ const STACKED =
   /^(pveClusterAdministration|pveHAStatus|pveHARulesView|pveSDNStatus|pveSDNOptions|pveACMEClusterView|pmxNotificationConfigView|pveCertificatesView|pveNodeCephMonMgr|pveNodeCephFSPanel|pveNodeCephConfigCrush|pveDcSAN)$/;
 const SIDE =
   /^(pveSDNVnet|pveSDNFirewall|pveSDNPrefixLists|pveSecurityGroups|pveIPSet|pveSDNZoneContentPanel|pveSDNZoneBridgePanel)$/;
+const DAEMONS = { mon: "Monitors", mgr: "Managers" };
 const PART = {
   pveCertView: "Certificates",
   pveAuthView: "Realms",
@@ -582,8 +624,9 @@ function dressParts(page, type, name) {
     if (!c.isPanel) {
       continue;
     }
-    const label = PART[c.xtype]
-        ? say(PART[c.xtype], strip(c.title) || PART[c.xtype])
+    const part = PART[c.xtype] ?? DAEMONS[c.type],
+      label = part
+        ? say(part, strip(c.title) || part)
         : sentence(strip(c.title)),
       list = c.region === "west";
     c.split = false;
@@ -628,6 +671,7 @@ function dressParts(page, type, name) {
     }
     if (!c.isXType("tablepanel")) {
       c.addCls("pt-part-text");
+      dressErrors(c);
       c.bodyPadding = "16 20";
       if (!c.items.getCount()) {
         c.addCls("pt-code");
@@ -673,7 +717,9 @@ export function dressPage(panel, page) {
     return attempt("log", () => mountLog(page, title(type, id)));
   }
   if (page.isXType("proxmoxLogView")) {
-    return attempt("log", () => mountLog(page, title(type, id), true));
+    return attempt("log", () =>
+      mountLog(page, title(type, id) ?? sentence(strip(page.title)), true)
+    );
   }
   page
     .query("panel[title]")
@@ -716,6 +762,7 @@ export function dressPage(panel, page) {
   }
   if (page.xtype === "pmxNotesView" || page.xtype === "pveDcSupport") {
     page.addCls("pt-text-page");
+    dressErrors(page);
     page.bodyPadding = "16 20";
     page.html = waitText;
     const set = page.setNotes;

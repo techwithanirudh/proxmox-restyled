@@ -148,6 +148,8 @@ const LABELS = {
   },
   node: {
     jsconsole: "Shell",
+    "ceph-osdtree": "OSDs",
+    "ceph-log": "Ceph log",
     services: "Services",
     syslog: "System log",
     apt: "Available updates",
