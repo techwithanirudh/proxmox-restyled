@@ -100,7 +100,11 @@ const icon = readFileSync(
   "utf-8"
 ).trim();
 
-const banner = `// ==UserScript==
+const banner = `// Seeing this text instead of an install page? Your browser has no script manager yet.
+// Install Violentmonkey (https://violentmonkey.github.io) or Tampermonkey (https://www.tampermonkey.net),
+// then open this page again. Help: ${site}/docs
+
+// ==UserScript==
 // @name         Proxmox Restyled
 // @namespace    proxmox-restyled
 // @version      ${version}
