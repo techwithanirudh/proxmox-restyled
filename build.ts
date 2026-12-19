@@ -9,7 +9,7 @@ import { version as packageVersion } from "./package.json";
 
 const root = import.meta.dirname;
 const version = process.env.VERSION ?? packageVersion;
-const site = "https://techwithanirudh.github.io/proxmox-restyled";
+const site = "https://proxmox-restyled.vercel.app";
 const modules = join(root, "node_modules");
 
 const iconPath = (name: string) => {

@@ -4,9 +4,5 @@ import press from "fumapress/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  plugins: [
-    press({ basePath: "/proxmox-restyled/" }),
-    fumadocsMdx(),
-    tailwindcss(),
-  ],
+  plugins: [press(), fumadocsMdx(), tailwindcss()],
 });

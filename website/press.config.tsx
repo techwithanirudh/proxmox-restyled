@@ -23,7 +23,7 @@ export const app = createPress(docs.toFumadocsSource());
 
 export default app.config({
   site: {
-    baseUrl: "https://techwithanirudh.github.io/proxmox-restyled",
+    baseUrl: "https://proxmox-restyled.vercel.app",
     git: { branch: "main", repo: "proxmox-restyled", user: "techwithanirudh" },
     name: "Proxmox Restyled",
   },

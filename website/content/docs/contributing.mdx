@@ -35,6 +35,6 @@ If people will notice the change, run `bun run changeset` and describe it in one
 
 ## Release
 
-A workflow on `main` opens a pull request with those sentences and the next version number. When you merge it, the workflow creates the Git tag and a GitHub release with the script attached. It also puts the new script on this site, where userscript managers look for updates.
+A workflow on `main` opens a pull request with those sentences and the next version number. When you merge it, the workflow creates the Git tag and a GitHub release with the script attached. Vercel then builds this site with the new script, and userscript managers get the update from here.
 
 To go back to an older version, run `git checkout v0.3.0 -- src`, add a changeset and release as usual. Managers only install higher version numbers.
