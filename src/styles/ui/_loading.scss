@@ -104,7 +104,7 @@
   .x-mask:focus {
     outline: none;
   }
-  .pt-table:has(> .x-mask.pt-load:not([style*="display: none"])) {
+  .pt-table.pt-masked {
     .x-grid-item-container {
       opacity: 0.5;
       transition: opacity 0.2s ease 0.3s;
@@ -234,10 +234,7 @@
     box-shadow: none;
     background: none;
   }
-  .pt-headless:is(
-    .pt-asking,
-    :has(> .x-mask.pt-load:not([style*="display: none"]))
-  ) {
+  .pt-headless:is(.pt-asking, .pt-masked) {
     > .x-mask.pt-load {
       visibility: hidden;
     }

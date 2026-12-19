@@ -36,7 +36,9 @@ export function installLoading() {
     }
     dom.classList.add("pt-load");
     dom.classList.toggle("pt-bare", !text || waits(text));
+    dom.parentElement?.classList.add("pt-masked");
   };
+  // A class, because a :has() that looks for the mask makes the browser restyle every cell on each layout.
   const M = Ext.LoadMask.prototype,
     { show } = M;
   M.show = function () {
@@ -44,8 +46,30 @@ export function installLoading() {
     mark(this.el?.dom, this.msg);
     return out;
   };
+  // One table can have two masks, so hiding one must not end the other.
+  const settle = (dom) =>
+    dom?.classList.toggle(
+      "pt-masked",
+      [...dom.children].some(
+        (e) => e.classList.contains("pt-load") && e.style.display !== "none"
+      )
+    );
+  for (const name of ["hide", "onDestroy"]) {
+    const stock = M[name];
+    M[name] = function () {
+      const parent = this.el?.dom?.parentElement,
+        out = stock.apply(this, arguments);
+      settle(parent);
+      return out;
+    };
+  }
   const E = Ext.dom.Element.prototype,
-    { mask } = E;
+    { mask, unmask } = E;
+  E.unmask = function () {
+    const out = unmask.apply(this, arguments);
+    settle(this.dom);
+    return out;
+  };
   E.mask = function (msg, cls) {
     const out = mask.apply(this, arguments);
     if (
