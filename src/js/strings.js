@@ -2,6 +2,7 @@ export const english = () =>
   !/PVELangCookie=(?!en|__default__)/.test(document.cookie) &&
   /^en/.test(window.Proxmox?.defaultLang || "en");
 const NAMES = new Set([
+  "Restyled",
   "Linux",
   "Proxmox",
   "Ceph",

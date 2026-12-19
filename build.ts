@@ -10,6 +10,7 @@ import { version as packageVersion } from "./package.json";
 const root = import.meta.dirname;
 const version = process.env.VERSION ?? packageVersion;
 const site = "https://proxmox-restyled.vercel.app";
+const scriptName = "proxmox-restyled.user.js";
 const modules = join(root, "node_modules");
 
 const iconPath = (name: string) => {
@@ -88,8 +89,17 @@ const virtual: Plugin = {
       namespace: "virtual",
       path,
     }));
+    const contents: Record<string, () => unknown> = {
+      "virtual:css": buildCss,
+      "virtual:icons": buildIcons,
+      "virtual:release": () => ({
+        script: `${site}/${scriptName}`,
+        site,
+        version,
+      }),
+    };
     build.onLoad({ filter: /./, namespace: "virtual" }, ({ path }) => ({
-      contents: `export default ${JSON.stringify(path === "virtual:icons" ? buildIcons() : buildCss())}`,
+      contents: `export default ${JSON.stringify(contents[path]?.())}`,
       watchDirs,
     }));
   },
@@ -111,8 +121,7 @@ const banner = `// Seeing this text instead of an install page? Your browser has
 // @description  Restyles the Proxmox VE web interface, in light and dark
 // @icon         data:image/svg+xml,${encodeURIComponent(icon)}
 // @homepageURL  ${site}/
-// @downloadURL  ${site}/proxmox-restyled.user.js
-// @updateURL    ${site}/proxmox-restyled.user.js
+// @downloadURL  none
 // @include      /^https:\\/\\/[^/]+:8006\\//
 // @run-at       document-start
 // @grant        none
@@ -128,7 +137,7 @@ const bundle = await context({
   format: "iife",
   legalComments: "none",
   logLevel: "info",
-  outfile: "dist/proxmox-restyled.user.js",
+  outfile: `dist/${scriptName}`,
   plugins: [virtual],
   target: "es2022",
   // Without this, esbuild reads "strict" from tsconfig.json and adds "use strict", which breaks Ext's callParent.

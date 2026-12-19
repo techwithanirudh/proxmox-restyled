@@ -16,6 +16,12 @@ import { say, sentence } from "./strings.js";
 import { slider } from "./tabs.js";
 import { editTags } from "./tags.js";
 import { mountTasks } from "./tasks.js";
+import {
+  lookForUpdate,
+  newVersion,
+  openUpdate,
+  watchUpdates,
+} from "./update.js";
 
 const stockLogo = () =>
   document
@@ -71,7 +77,7 @@ export function mountShell(ws) {
 
   const head = block(
     "pt-side-head",
-    `<div><img src="${esc(logo)}" alt="Proxmox"><span class="pt-version"></span></div>`,
+    `<div><img src="${esc(logo)}" alt="Proxmox"><button type="button" class="pt-btn ghost sm square pt-update-button" hidden>${icon("ph:download-simple", 14)}</button><span class="pt-version"></span></div>`,
     { height: 58 }
   );
   const searchBox = Ext.create("Ext.container.Container", {
@@ -120,8 +126,16 @@ export function mountShell(ws) {
   const account = () => {
     const el = foot.el?.dom.querySelector(".pt-account");
     if (el) {
-      el.innerHTML = `${icon("ph:user", 14)}${esc(Proxmox.UserName || "")}${icon("ph:caret-up-down", 12)}`;
+      el.innerHTML = `${icon("ph:user", 14)}<span>${esc(Proxmox.UserName || "")}</span>${icon("ph:caret-up-down", 12)}`;
     }
+  };
+  const update = () => {
+    const el = head.el.dom.querySelector(".pt-update-button"),
+      found = newVersion(),
+      text = `Proxmox Restyled ${found} is available`;
+    el.hidden = !found;
+    el.dataset.qtip = text;
+    el.ariaLabel = text;
   };
   const view = () => {
     viewRow.el.dom.querySelector("[data-view]").innerHTML =
@@ -129,6 +143,8 @@ export function mountShell(ws) {
   };
   whenRendered(head, () => {
     version();
+    on(head.el.dom.querySelector(".pt-update-button"), "click", openUpdate);
+    attempt("updates", () => watchUpdates(update));
     whenRendered(search, () =>
       search.el.dom.insertAdjacentHTML(
         "afterbegin",
@@ -147,23 +163,25 @@ export function mountShell(ws) {
       ["ph:sign-out", /log ?out/i],
     ];
     const order = user?.menu ? user.getMenu().items.items : [];
-    on(foot.el.dom.querySelector(".pt-account"), "click", (e) =>
-      openMenu(
-        e.currentTarget,
-        order.filter(visible).map((i, n) =>
-          !i.isXType("menuseparator") && strip(i.text)
-            ? {
-                icon:
-                  (icons.find(([, r]) => r.test(i.text)) ?? icons[n])?.[0] ??
-                  "ph:gear-six",
-                label: sentence(strip(i.text)),
-                run: runItem(i),
-              }
-            : "-"
-        ),
-        { side: "top", fill: true }
-      )
-    );
+    on(foot.el.dom.querySelector(".pt-account"), "click", (e) => {
+      const items = order.filter(visible).map((i, n) =>
+        !i.isXType("menuseparator") && strip(i.text)
+          ? {
+              icon:
+                (icons.find(([, r]) => r.test(i.text)) ?? icons[n])?.[0] ??
+                "ph:gear-six",
+              label: sentence(strip(i.text)),
+              run: runItem(i),
+            }
+          : "-"
+      );
+      items.splice(items.lastIndexOf("-"), 0, "-", {
+        icon: "ph:download-simple",
+        label: "Update Proxmox Restyled",
+        run: openUpdate,
+      });
+      openMenu(e.currentTarget, items, { side: "top", fill: true });
+    });
     const docs = q("proxmoxHelpButton", north)[0];
     on(foot.el.dom.querySelector("[data-docs]"), "click", () =>
       docs ? run(docs)() : open("/pve-docs/", "_blank")
@@ -195,6 +213,7 @@ export function mountShell(ws) {
     updateUserInfo() {
       this.callParent(arguments);
       account();
+      lookForUpdate();
     },
     updateVersionInfo() {
       this.callParent(arguments);

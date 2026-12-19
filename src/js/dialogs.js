@@ -765,12 +765,13 @@ const pack = (grid) => {
   const three =
     cells.length === 3 && grid.getWidth() > 600 && !!grid.up("[cls~=pt-group]");
   let changed = inner.classList.contains("pt-three") !== three;
-  inner.classList.toggle("pt-three", three);
-  inner.classList.toggle("pt-none", !cells.length);
+  // Through Ext: it writes its own class list back on focus, without a class it was not told about.
+  Ext.get(inner).toggleCls("pt-three", three);
+  Ext.get(inner).toggleCls("pt-none", !cells.length);
   cells.forEach((e, i) => {
     const wide = !three && i === cells.length - 1 && i % 2 === 0;
     if (e.classList.contains("pt-wide") !== wide) {
-      e.classList.toggle("pt-wide", wide);
+      Ext.get(e).toggleCls("pt-wide", wide);
       changed = true;
     }
   });

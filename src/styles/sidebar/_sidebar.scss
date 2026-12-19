@@ -33,6 +33,20 @@
 [data-mode="dark"] :is(.pt-side-head img, .pt-login-logo) {
   filter: invert(1) hue-rotate(180deg);
 }
+.pt .pt-update-button {
+  margin-left: 8px;
+  &,
+  &:hover {
+    color: var(--link);
+    background: color-mix(in oklab, var(--brand), transparent 85%);
+  }
+  &:hover {
+    background: color-mix(in oklab, var(--brand), transparent 75%);
+  }
+  &[hidden] {
+    display: none;
+  }
+}
 .pt-version {
   margin-left: auto;
   color: var(--subtle);
@@ -75,6 +89,20 @@
   justify-content: space-between;
   padding: 0 11px;
   background: var(--canvas);
+  > .pt-btn {
+    flex: none;
+  }
+  > .pt-account {
+    flex: 0 1 auto;
+    min-width: 0;
+    > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    > :not(span) {
+      flex: none;
+    }
+  }
 }
 .pt .pt-side .x-tree-view {
   .x-grid-item {
