@@ -146,7 +146,18 @@ export function installMenus() {
     return set.call(this, plain(t) ? sentence(t) : t);
   };
   const m = Ext.menu.Menu.prototype,
-    show = m.beforeShow;
+    show = m.beforeShow,
+    { showBy } = m;
+  m.showBy = function (anchor, at, offset) {
+    if (!at?.startsWith("tl-bl")) {
+      return showBy.call(this, anchor, at, offset);
+    }
+    showBy.call(this, anchor, at, offset ?? [0, 8]);
+    if (this.el.dom.getBoundingClientRect().right > innerWidth - 8) {
+      this.alignTo(anchor, "tr-br?", offset ?? [0, 8]);
+    }
+    return this;
+  };
   m.beforeShow = function () {
     attempt("menu", () => {
       if (!this.maxHeight || this.ptMax) {

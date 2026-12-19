@@ -556,6 +556,16 @@ function dressParts(page, type, name) {
       })
     );
     page.setScrollable("y");
+    page.on("afterlayout", () => {
+      const { padding } = page.layout,
+        body = page.body.dom,
+        right = 24 - (body.offsetWidth - body.clientWidth);
+      if (padding.right !== right) {
+        padding.right = right;
+        padding.width = padding.left + right;
+        requestAnimationFrame(() => page.destroyed || page.updateLayout());
+      }
+    });
   }
   for (const c of page.items.items.slice()) {
     if (c.isXType("splitter")) {

@@ -145,6 +145,30 @@
   .x-menu-item-icon {
     order: -1;
   }
+  @each $name,
+    $glyph
+      in (
+        cdrom: disc,
+        pci: cpu,
+        serial: terminal-window,
+        die: dice-five,
+        openid-logo: fingerprint,
+        novnc: monitor,
+        virt-viewer: monitor-play,
+        xtermjs: terminal-window
+      )
+  {
+    .x-menu-item-icon[class*="itype-icon-#{$name}"] {
+      width: 16px !important;
+      padding: 0 !important;
+      background: none;
+      &::before {
+        content: "";
+        display: block;
+        @include icon($glyph, 16px);
+      }
+    }
+  }
   .x-hmenu-sort-asc,
   .x-hmenu-sort-desc,
   .x-cols-icon {

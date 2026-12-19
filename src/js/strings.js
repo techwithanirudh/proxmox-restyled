@@ -25,6 +25,13 @@ const RENAME = {
   "OpenID Connect Server": "OpenID Connect server",
   "Metadata Servers": "Metadata servers",
   "Single Disk": "Single disk",
+  "Default (Host Architecture)": "Default (host architecture)",
+  "Default(exit)": "Default (exit)",
+  "Maximal Workers/bulk-action": "Workers per bulk action",
+  "Restart Mode": "Restart",
+  "No Realm Sync Job configured": "No realm sync jobs",
+  "No VNet configured": "No VNets",
+  "No zone configured": "No zones",
   "Pool based": "Guests in a pool",
   "Pool to backup": "Pool to back up",
   "Start/Shutdown order": "Start and shutdown order",
@@ -64,6 +71,7 @@ const RENAME = {
   "Total NetIn": "Total network in",
   "Total NetOut": "Total network out",
   "Import Hard Disk": "Import hard disk",
+  "Spice Enhancements": "SPICE enhancements",
   "Spice Port": "SPICE port",
   Modify: "Edit",
   "Font-Family": "Font family",
@@ -85,9 +93,10 @@ const RENAME = {
   "AMD Secure Encrypted Virtualization (SEV)":
     "AMD Secure Encrypted Virtualization (SEV)",
 };
+const FINAL = new Set(Object.values(RENAME));
 export const renamed = (s) => (english() && RENAME[s]) || s;
 export const sentence = (s) => {
-  if (!s || !english()) {
+  if (!s || !english() || FINAL.has(s)) {
     return s;
   }
   if (RENAME[s]) {

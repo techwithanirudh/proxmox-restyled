@@ -111,6 +111,11 @@ const EMPTY = {
     "No DNS servers",
     "Add a PowerDNS server to register guest names.",
   ],
+  pveSDNPrefixListView: [
+    "ph:tray",
+    "No prefix lists",
+    "Add one to filter routes by network.",
+  ],
   vmselector: [
     "ph:cube",
     "No guests match",
@@ -506,6 +511,10 @@ const WORDING = {
   "order=any": "Any",
   now: "Now",
   none: "None",
+  "Default (Disabled)": "Default (disabled)",
+  "Default (Enabled)": "Default (enabled)",
+  "No Overrides": "No overrides",
+  "No Registered Tags": "No registered tags",
   "Default (Enabled for Windows)": "Default (enabled for Windows)",
 };
 function keyValue(grid) {
@@ -537,7 +546,11 @@ function keyValue(grid) {
       : strong(t);
   };
   value.renderer = function (...a) {
-    const shown = String(call(v, this, a) ?? "");
+    const shown =
+      String(call(v, this, a) ?? "").replaceAll(
+        /\b1 (socket|core)s\b/g,
+        "1 $1"
+      ) || (hardware ? "" : say("None", Proxmox.Utils.noneText));
     return `<span class="pt-sub">${WORDING[shown] ? say(WORDING[shown], shown) : shown}</span>`;
   };
 }
@@ -881,7 +894,9 @@ export function installGrids() {
                 ]
               : (e ?? [
                   "ph:tray",
-                  sentence(strip(stock || nothing(grid)).replace(/\.$/, "")),
+                  sentence(
+                    strip(stock || nothing(grid)).replace(/\.$/, "")
+                  ).replace(/ configured$/, ""),
                   "",
                 ]))
         );

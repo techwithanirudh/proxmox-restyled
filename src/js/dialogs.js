@@ -1165,6 +1165,12 @@ export function installDialogs() {
       ...rest,
     ]);
   });
+  if (PVE.Utils.sdndnsSchema?.powerdns) {
+    PVE.Utils.sdndnsSchema.powerdns.name = "PowerDNS";
+  }
+  patch(PVE.window.Migrate, undefined, (w) => {
+    w.lookupReference("migrationMode").renderer = renamed;
+  });
   patch(Ext.toolbar.TextItem, (t) => {
     if (t.text === `${gettext("Search")}:`) {
       t.hidden = true;

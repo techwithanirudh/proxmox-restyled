@@ -153,7 +153,21 @@ const RESOURCES = [
   ],
 ];
 
+const REALMS = {
+  pam: "Linux PAM",
+  pve: "Proxmox VE",
+  ad: "Active Directory",
+  ldap: "LDAP",
+  openid: "OpenID Connect",
+};
+
 export const PLANS = {
+  pveAuthView: [
+    ["Realm", "realm", 160, (v) => strong(v)],
+    ["Type", "type", 160, (v) => sub(REALMS[v] ?? v)],
+    ["Two factor", "tfa", 130, (v) => sub(v)],
+    ["Comment", "comment", 0, (v) => sub(v)],
+  ],
   pveResourceGrid: RESOURCES,
   pvePoolMembers: RESOURCES,
   proxmoxNodeTasks: [
