@@ -1,5 +1,11 @@
 # proxmox-restyled
 
+## v0.6.5
+
+### Improved and fixed
+
+- The Repositories table shares its width better, so types and suites are no longer cut off.
+
 ## v0.6.4
 
 ### Improved and fixed
