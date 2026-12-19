@@ -366,6 +366,7 @@
       overflow: hidden auto !important;
       margin: -4px;
       padding: 4px 16px 4px 4px !important;
+      @include fade;
       > .x-box-inner {
         overflow: visible;
       }
@@ -379,6 +380,9 @@
     box-sizing: border-box;
     background: var(--base);
     box-shadow: 0 -1px var(--fill);
+  }
+  .x-window.pt-scrolls > .x-window-bodyWrap > .x-window-body {
+    @include veil;
   }
   .x-window.pt-no-adv .pt-dlg-adv {
     display: none !important;
@@ -1010,6 +1014,7 @@
   }
   .x-window .pt-squeeze > .x-panel-bodyWrap > .x-panel-body {
     overflow: hidden auto !important;
+    @include fade;
     width: calc(100% + 18px) !important;
     margin: -2px;
     padding: 2px;

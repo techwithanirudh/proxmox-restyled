@@ -292,6 +292,9 @@
     }
   }
   .pt-search {
+    .x-grid-view {
+      @include fade;
+    }
     .x-panel-body,
     .x-grid-view,
     .x-grid-item {
@@ -354,6 +357,9 @@
   .x-boundlist {
     @include panel;
     padding: 6px;
+  }
+  .x-boundlist-list-ct {
+    @include fade;
   }
   .x-boundlist-item {
     @include type(14px, 400, 21px);
